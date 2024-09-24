@@ -1,0 +1,90 @@
+/// \file Game.cpp
+/// \brief Code for the game class CGame.
+
+#include "Game.h"
+
+#include "GameDefines.h"
+#include "ComponentIncludes.h"
+
+#include "shellapi.h"
+
+/// Delete the sprite descriptor. The renderer needs to be deleted before this
+/// destructor runs so it will be done elsewhere.
+
+CGame::~CGame(){
+  delete m_pRenderer;
+  delete m_pObjectManager;
+} //destructor
+
+/// Create the renderer and the sprite descriptor load images and sounds, and
+/// begin the game.
+
+void CGame::Initialize(){
+  m_pRenderer = new CRenderer; 
+  m_pRenderer->Initialize(eSprite::Size); 
+  m_pRenderer->LoadImages(); //load images from xml file list
+
+  m_pObjectManager = new CObjectManager;
+
+  BeginGame();
+} //Initialize
+
+/// Release all of the DirectX12 objects by deleting the renderer.
+
+void CGame::Release(){
+  delete m_pRenderer;
+  m_pRenderer = nullptr; //for safety
+} //Release
+
+/// Call this function to start a new game. This should be re-entrant so that
+/// you can restart a new game without having to shut down and restart the
+/// program.
+
+void CGame::BeginGame(){  
+  m_pObjectManager->clear();
+
+  m_pObjectManager->create(eSprite::LogoSprite, m_vWinCenter);
+
+} //BeginGame
+
+/// Poll the keyboard state and respond to the key presses that happened since
+/// the last frame.
+
+void CGame::KeyboardHandler(){
+  m_pKeyboard->GetState(); //get current keyboard state 
+  
+  if(m_pKeyboard->TriggerDown(VK_SPACE)) //press space to create another player, just to test if multiple objects work
+      m_pObjectManager->create(eSprite::LogoSprite, m_vWinCenter);
+
+  if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
+    BeginGame(); //restart game
+} //KeyboardHandler
+
+/// Draw the game objects. The renderer is notified of the start and end of the
+/// frame so that it can let Direct3D do its pipelining jiggery-pokery.
+
+void CGame::RenderFrame(){
+  m_pRenderer->BeginFrame(); //required before rendering
+  
+  m_pObjectManager->draw(); //draw all objects
+
+  m_pRenderer->EndFrame(); //required after rendering
+} //RenderFrame
+
+/// This function will be called regularly to process and render a frame
+/// of animation, which involves the following. Handle keyboard input.
+/// Notify the  audio player at the start of each frame so that it can prevent
+/// multiple copies of a sound from starting on the same frame.  
+/// Move the game objects. Render a frame of animation.
+
+void CGame::ProcessFrame(){
+  KeyboardHandler(); //handle keyboard input
+  m_pAudio->BeginFrame(); //notify audio player that frame has begun
+
+  m_pTimer->Tick([&](){ //all time-dependent function calls should go here
+      m_pObjectManager->move();
+
+  });
+
+  RenderFrame(); //render a frame of animation
+} //ProcessFrame
