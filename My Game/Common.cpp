@@ -8,3 +8,4 @@
 
 CRenderer* CCommon::m_pRenderer = nullptr;
 CObjectManager* CCommon::m_pObjectManager = nullptr;
+Player* CCommon::m_pPlayer = nullptr;

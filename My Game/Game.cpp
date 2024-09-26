@@ -43,7 +43,7 @@ void CGame::Release(){
 void CGame::BeginGame(){  
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eSprite::LogoSprite, m_vWinCenter);
+  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
 } //BeginGame
 
@@ -52,9 +52,9 @@ void CGame::BeginGame(){
 
 void CGame::KeyboardHandler(){
   m_pKeyboard->GetState(); //get current keyboard state 
-  
-  if(m_pKeyboard->TriggerDown(VK_SPACE)) //press space to create another player, just to test if multiple objects work
-      m_pObjectManager->create(eSprite::LogoSprite, m_vWinCenter);
+
+  if (m_pKeyboard->TriggerDown(VK_SPACE))
+      m_pPlayer->addSegment();
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game

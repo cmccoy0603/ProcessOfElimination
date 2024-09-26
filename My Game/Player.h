@@ -1,36 +1,34 @@
-/// \file Object.h
+/// \file Player.h
 /// \brief Interface for the game object class CObject.
 
 #pragma once
 
-#include "GameDefines.h"
-#include "Renderer.h"
-#include "Common.h"
-#include "Component.h"
-#include "SpriteDesc.h"
-#include "BaseObject.h"
+#include <list>
+
+#include "Object.h"
+#include "Segment.h"
+
+using namespace std;
 
 /// \brief The game object. 
 ///
-/// CObject is the abstract representation of an object.
+/// Player is the abstract representation of an object.
 
-class CObject :
+class Player :
     public CCommon,
-    public LBaseObject
+    public CObject
 {
     friend class CObjectManager;
 
 private:
-    bool m_bDead = false; ///< Is dead or not.
     Vector2 moveDirection = Vector2::Zero;
     float speed = 500.0;
 
+    list<Segment*> segmentList;
+
 public:
-    CObject(eSprite t, const Vector2& pos); ///< Constructor.
+    Player(const Vector2& pos); ///< Constructor.
 
-    void move(); ///< Move object.
-    void kill(); ///< Kill me.
-    bool IsDead(); ///< Query whether dead.
-
-    const Vector2& GetPos(); //< Get position.
-}; //CObject
+    void move(); 
+    void addSegment();
+}; //Player

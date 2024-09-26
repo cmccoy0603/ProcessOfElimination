@@ -1,14 +1,18 @@
-/// \file Object.cpp
-/// \brief Code for the game object class CObject.
+/// \file Player.cpp
+/// \brief Code for the game object class Player.
 
 #include "Player.h"
 #include "ComponentIncludes.h"
 
-CObject::CObject(eSprite t, const Vector2& pos) :
-    LBaseObject(t, pos){
+Player::Player(const Vector2& pos) :
+    CObject(eSprite::LogoSprite, pos){
+    m_fXScale = 0.25;
+    m_fYScale = 0.25;
+
+    m_pPlayer = this;
 } //constructor
 
-void CObject::move() {
+void Player::move() {
     moveDirection = Vector2:: Zero;
 
     if (m_pKeyboard->Down('W'))
@@ -22,21 +26,13 @@ void CObject::move() {
        
     moveDirection.Normalize();
     m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
+
+    for (auto i : segmentList) {
+        i->move();
+    }
 } //move
 
-const Vector2& CObject::GetPos() {
-    return m_vPos;
-} //GetPos
-
-void CObject::kill() {
-    m_bDead = true;
-} //kill
-
-/// Reader function for the "is dead" flag.
-/// \return true if marked as being dead, that is, ready for disposal.
-
-bool CObject::IsDead() {
-    return m_bDead;
-} //IsDead
-
-
+void Player::addSegment() {
+    Segment* b = new Segment(m_vPos);
+    segmentList.push_back(b);
+}

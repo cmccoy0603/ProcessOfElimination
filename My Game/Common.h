@@ -7,6 +7,7 @@
 
 class CObjectManager;
 class CRenderer;
+class Player;
 
 /// \brief The common variables class.
 ///
@@ -23,6 +24,7 @@ class CCommon {
 protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
+    static Player* m_pPlayer; ///< Pointer to the player.
 
 public:
 

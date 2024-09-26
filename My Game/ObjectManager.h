@@ -29,7 +29,7 @@ public:
     CObjectManager(); ///< Constructor.
     ~CObjectManager(); ///< Destructor.
 
-    void create(eSprite, Vector2&); ///< Creates a new object
+    void create(eGameObjects, Vector2&); ///< Creates a new object
 
     void clear(); ///< Reset to initial conditions.
     void move(); ///< Move all objects.

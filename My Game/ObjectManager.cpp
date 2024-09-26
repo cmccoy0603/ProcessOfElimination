@@ -13,10 +13,12 @@ CObjectManager::~CObjectManager() {
         delete p; //delete object
 } //destructor
 
-void CObjectManager::create(eSprite t, Vector2& v) {
-    CObject* b = new CObject(t, v);
-    m_stdObjectList.push_back(b);
-
+void CObjectManager::create(eGameObjects t, Vector2& v) {
+    switch (t) {
+    case eGameObjects::Player:
+        Player* b = new Player(v);
+        m_stdObjectList.push_back(b);
+    }
 }
 
 void CObjectManager::clear() {
