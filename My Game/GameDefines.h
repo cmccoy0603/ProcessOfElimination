@@ -17,7 +17,7 @@ enum class eSprite: UINT{
   Size  //MUST BE LAST
 }; //eSprite
 
-enum class eGameObjects : UINT {
+enum class eGameObjects : UINT {	//possibly not a good implementation, look into other ways of doing this
 	Player, Enemy1, Enemy2
 };	//pass into objectmanager create() to specify which object to make
 

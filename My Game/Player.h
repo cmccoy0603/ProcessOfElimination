@@ -20,8 +20,8 @@ class Player :
     friend class CObjectManager;
 
 private:
-    Vector2 moveDirection = Vector2::Zero;
-    float speed = 500.0;
+    Vector2 moveDirection = Vector2::Zero;  //the direction you will move in this frame
+    float speed = 500.0;    //movement speed
 
     list<Segment*> segmentList; //list of all segments except the head
 

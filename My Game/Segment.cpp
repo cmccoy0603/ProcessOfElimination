@@ -25,7 +25,7 @@ void Segment::move() {
 
 
     nextVec.Normalize();    //nextVec needs to be normalized for the next step, dont use it again after this if you need its magnatude
-    m_vPos = nextSegment->m_vPos + -nextVec * segmentDistance;
+    m_vPos = nextSegment->m_vPos + -nextVec * segmentDistance;  //snap the segment into position behind the one ahead of it
 
 } //move
 

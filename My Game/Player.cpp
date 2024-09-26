@@ -13,10 +13,10 @@ Player::Player(const Vector2& pos) :
 } //constructor
 
 void Player::draw() {
-    Segment::draw();
+    Segment::draw();    //draw this segment using the default draw() function from the segment class
 
-    for (auto i : segmentList) {
-        i->draw();
+    for (auto i : segmentList) {    //then also draw every other segment
+        i->draw();  
     }
 }
 
