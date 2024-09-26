@@ -26,5 +26,6 @@ private:
 public:
     CObject(eSprite t, const Vector2& pos); ///< Constructor.
 
+    void draw();
     void move(); ///< move object.
 }; //CObject#pragma once

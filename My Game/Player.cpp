@@ -5,12 +5,20 @@
 #include "ComponentIncludes.h"
 
 Player::Player(const Vector2& pos) :
-    CObject(eSprite::LogoSprite, pos){
-    m_fXScale = 0.25;
-    m_fYScale = 0.25;
+    Segment(pos){
+
+    tail = nullptr;
 
     m_pPlayer = this;
 } //constructor
+
+void Player::draw() {
+    Segment::draw();
+
+    for (auto i : segmentList) {
+        i->draw();
+    }
+}
 
 void Player::move() {
     moveDirection = Vector2:: Zero;
@@ -34,5 +42,19 @@ void Player::move() {
 
 void Player::addSegment() {
     Segment* b = new Segment(m_vPos);
+    b->player = this;
+
+    if (tail != nullptr) {  //if the head is not the only segment:
+        b->nextSegment = tail;  //this segment points to the current tail
+        tail->prevSegment = b;  //the current tail points to this segment
+        tail = b;   //this segment becomes the tail
+    }
+    else {  //if the head is the only segment:
+        b->nextSegment = this;  //this segment points to the head
+        prevSegment = b;    //the head points to this segment
+        tail = b;   //this segment becomes the tail
+    }
+
     segmentList.push_back(b);
+
 }

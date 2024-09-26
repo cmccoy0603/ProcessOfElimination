@@ -15,8 +15,7 @@ using namespace std;
 /// Player is the abstract representation of an object.
 
 class Player :
-    public CCommon,
-    public CObject
+    public Segment
 {
     friend class CObjectManager;
 
@@ -24,11 +23,14 @@ private:
     Vector2 moveDirection = Vector2::Zero;
     float speed = 500.0;
 
-    list<Segment*> segmentList;
+    list<Segment*> segmentList; //list of all segments except the head
+
+    Segment* tail; // the current last segment
 
 public:
     Player(const Vector2& pos); ///< Constructor.
 
+    void draw();
     void move(); 
     void addSegment();
 }; //Player

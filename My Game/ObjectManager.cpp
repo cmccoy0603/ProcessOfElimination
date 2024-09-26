@@ -30,7 +30,7 @@ void CObjectManager::clear() {
 
 void CObjectManager::draw() {
     for (auto const& p : m_stdObjectList) { //for each object
-        m_pRenderer->Draw(p);
+        p->draw();
     } //for
 } //Draw
 

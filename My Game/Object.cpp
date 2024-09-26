@@ -8,6 +8,11 @@ CObject::CObject(eSprite t, const Vector2& pos) :
     LBaseObject(t, pos) {
 } //constructor
 
+
+void CObject::draw() {
+    m_pRenderer->Draw(this);
+}
+
 void CObject::move() {
 } //move
 
