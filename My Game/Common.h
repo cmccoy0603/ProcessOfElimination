@@ -29,5 +29,5 @@ protected:
     static Vector2* m_mousePos;
 
 public:
-    static float getDegrees(Vector2, Vector2);   ///< This function returns the degrees between two points
+    static float GetDegrees(Vector2, Vector2);   ///< This function returns the degrees between two points
 }; //CCommon
