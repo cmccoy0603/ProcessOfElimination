@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "GameDefines.h"
 
 //forward declarations to make the compiler less stroppy
 
