@@ -13,8 +13,8 @@ void HeadComponent::move() {
 } //move
 
 //Determine if the component should "shoot"
-void HeadComponent::trigger(float elapsed) {
-    TurretComponent::trigger(elapsed);
+void HeadComponent::trigger() {
+    TurretComponent::trigger();
 }
 
 void HeadComponent::shoot(float degrees) {

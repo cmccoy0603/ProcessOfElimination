@@ -2,11 +2,11 @@
 //file PassiveComponent.h
 
 #include "Object.h"
-#include "Component.h"
+#include "SnakeComponent.h"
 
 
 class PassiveComponent :
-    public Component
+    public SnakeComponent
 {
 
 private:
@@ -14,7 +14,7 @@ private:
 
 public:
     PassiveComponent(const Vector2& pos, float); ///< Constructor. Takes if the component is auto and the cooldown
-    void trigger(float); ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
+    void trigger(); ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
     virtual void shoot(float);        ///< The function that determines what the component does upon triggering
     virtual float getTarget();
     virtual void onPlace();

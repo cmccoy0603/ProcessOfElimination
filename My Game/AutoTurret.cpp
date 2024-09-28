@@ -13,8 +13,8 @@ void AutoTurret::move() {
 } //move
 
 //Determine if the component should "shoot"
-void AutoTurret::trigger(float elapsed) {
-    TurretComponent::trigger(elapsed);
+void AutoTurret::trigger() {
+    TurretComponent::trigger();
 }
 
 void AutoTurret::shoot(float degrees) {
@@ -24,5 +24,5 @@ void AutoTurret::shoot(float degrees) {
 float AutoTurret::getTarget() {
     //Get a enemy? Closeby or something idk. This will have to use the Object manager or something
     //TODO: Actually add this when enemies are working.
-    TurretComponent::getTarget();
+    return TurretComponent::getTarget();
 }

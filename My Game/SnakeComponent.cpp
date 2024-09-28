@@ -1,10 +1,10 @@
 /// \file Segment.cpp
 /// \brief Code for the game object class Segment.
 
-#include "Component.h"
+#include "SnakeComponent.h"
 #include "ComponentIncludes.h"
 
-Component::Component(const Vector2& pos, bool isAuto, float cooldown) :
+SnakeComponent::SnakeComponent(const Vector2& pos, bool isAuto, float cooldown) :
     Segment(pos) {
     //Whatever in constructor
     this->isAuto = isAuto;
@@ -12,29 +12,30 @@ Component::Component(const Vector2& pos, bool isAuto, float cooldown) :
     totalTime = 0;
 } //constructor
 
-void Component::move() {
+void SnakeComponent::move() {
+    trigger();
     Segment::move();
 
 } //move
 
 //Determine if the component should "shoot"
-void Component::trigger(float elapsed) {
+void SnakeComponent::trigger() {
     if (isAuto) {
         return;
     }
-    totalTime += elapsed;
+    totalTime += m_pTimer->GetFrameTime();
     //Just do some casting and hope it doesn't kill the preformance (this will)
     if ((int)totalTime % (int)cooldown == 0) {
         shoot(getTarget());
     }
 }
 
-void Component::shoot(float degrees) {
+void SnakeComponent::shoot(float degrees) {
     //Leave empty. Will be defined by any subclasseses
     printf("Shoot in the component class. This shouldn't be called");
 }
 
-float Component::getTarget() {
+float SnakeComponent::getTarget() {
     //Just return something. Will be properly defined by subclasses
     return 0;
 }

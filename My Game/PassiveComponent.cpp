@@ -4,28 +4,28 @@
 #include "ComponentIncludes.h"
 
 PassiveComponent::PassiveComponent(const Vector2& pos, float cooldown) :
-    Component(pos, true, cooldown) {
+    SnakeComponent(pos, true, cooldown) {
     //Whatever in constructor
     onPlace();
 } //constructor
 
 void PassiveComponent::move() {
-    Component::move();
+    SnakeComponent::move();
 
 } //move
 
 //Determine if the component should "shoot"
-void PassiveComponent::trigger(float elapsed) {
-    Component::trigger(elapsed);
+void PassiveComponent::trigger() {
+    SnakeComponent::trigger();
 }
 
 void PassiveComponent::shoot(float degrees) {
-    Component::shoot(degrees);
+    SnakeComponent::shoot(degrees);
     //Pottentially do something only if the specific turret does somehing
 }
 
 float PassiveComponent::getTarget() {
-    Component::getTarget();
+    return SnakeComponent::getTarget();
 }
 
 void PassiveComponent::onPlace() {

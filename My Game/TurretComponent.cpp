@@ -4,7 +4,7 @@
 #include "ComponentIncludes.h"
 
 TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
-    Component(pos, true, cooldown) {
+    SnakeComponent(pos, true, cooldown) {
     //Whatever in constructor
     this->damage = damage;
     projectile = projType;
@@ -12,13 +12,13 @@ TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damag
 } //constructor
 
 void TurretComponent::move() {
-    Component::move();
+    SnakeComponent::move();
 
 } //move
 
 //Determine if the component should "shoot"
-void TurretComponent::trigger(float elapsed) {
-    Component::trigger(elapsed);
+void TurretComponent::trigger() {
+    SnakeComponent::trigger();
 }
 
 void TurretComponent::shoot(float degrees) {
@@ -33,5 +33,5 @@ void TurretComponent::shoot(float degrees) {
 }
 
 float TurretComponent::getTarget() {
-    Component::getTarget();
+    return SnakeComponent::getTarget();
 }

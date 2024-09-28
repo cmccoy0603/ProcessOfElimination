@@ -14,7 +14,7 @@ private:
 
 public:
     AutoTurret(const Vector2& pos, float, float, float, projectileTypes); ///< Constructor. Takes the cooldown and the damage and the projectiles speed and the projectiles type
-    void trigger(float); ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
+    void trigger(); ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
     virtual void shoot(float);        ///< The function that determines what the component does upon triggering
     virtual float getTarget();
     void move();

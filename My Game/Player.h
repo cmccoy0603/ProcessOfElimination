@@ -33,5 +33,4 @@ public:
     void draw();
     void move(); 
     void addSegment();
-    void tickTime(float);
 }; //Player

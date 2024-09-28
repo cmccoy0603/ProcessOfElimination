@@ -6,7 +6,7 @@
 #include "Segment.h"
 
 
-class Component :
+class SnakeComponent :
     public Segment
 {
 
@@ -14,8 +14,8 @@ private:
     //Something
 
 public:
-    Component(const Vector2& pos, bool, float); ///< Constructor. Takes if the component is auto and the cooldown
-    void trigger(float);      ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
+    SnakeComponent(const Vector2& pos, bool, float); ///< Constructor. Takes if the component is auto and the cooldown
+    void trigger();      ///< The components effect (like shooting or buff or something). Takes in float thats the elapsed time
     virtual void shoot(float);        ///< The function that determines what the component does upon triggering. Takes in a direction in degrees (pointing from segment to target)
     void move();
     virtual float getTarget();        ///< This function returns the direction (in degrees) to the target its aiming at

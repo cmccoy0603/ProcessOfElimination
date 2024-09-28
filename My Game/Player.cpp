@@ -2,6 +2,7 @@
 /// \brief Code for the game object class Player.
 
 #include "Player.h"
+#include "SnakeComponent.h"
 #include "ComponentIncludes.h"
 
 Player::Player(const Vector2& pos) :
@@ -57,13 +58,4 @@ void Player::addSegment() {
 
     segmentList.push_back(b);
 
-}
-
-void Player::tickTime(float time) {
-    for (Segment* i : segmentList) {
-        Component* comp = dynamic_cast<Component*>(i);
-        if (comp != nullptr) {
-            comp->trigger(time);
-        }
-    }
 }
