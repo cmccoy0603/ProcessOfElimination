@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "GameDefines.h"
+
 //forward declarations to make the compiler less stroppy
 
 class CObjectManager;
@@ -25,7 +27,8 @@ protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
     static Player* m_pPlayer; ///< Pointer to the player.
+    static Vector2* m_mousePos;
 
 public:
-
+    static float GetDegrees(Vector2, Vector2);   ///< This function returns the degrees between two points
 }; //CCommon

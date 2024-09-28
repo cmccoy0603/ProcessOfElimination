@@ -2,6 +2,7 @@
 /// \brief Code for the game object class Player.
 
 #include "Player.h"
+#include "SnakeComponent.h"
 #include "ComponentIncludes.h"
 
 Player::Player(const Vector2& pos) :

@@ -22,7 +22,7 @@ private:
 
 public:
     Segment(const Vector2& pos); ///< Constructor.
-
+    virtual ~Segment();
     void move();
 
 }; //Segment
