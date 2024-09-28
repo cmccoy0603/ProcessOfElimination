@@ -1,0 +1,36 @@
+/// \file turretComponent.cpp
+
+#include "TurretComponent.h"
+#include "ComponentIncludes.h"
+
+TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
+    Component(pos, true, cooldown) {
+    //Whatever in constructor
+    this->damage = damage;
+    projectile = projType;
+    projSpeed = speed;
+} //constructor
+
+void TurretComponent::move() {
+    Component::move();
+
+} //move
+
+//Determine if the component should "shoot"
+void TurretComponent::trigger(float elapsed) {
+    Component::trigger(elapsed);
+}
+
+void TurretComponent::shoot(float degrees) {
+    //Find the projectiles direction
+    float rads = XMConvertToRadians(degrees);
+    Vector2* vel = new Vector2(cos(rads), sin(rads));
+    vel->Normalize();
+
+    //Then spawn in the projectile and set its velocity/speed
+    //However we want to do that
+}
+
+float TurretComponent::getTarget() {
+    //leave empty. Will be defined
+}

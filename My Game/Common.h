@@ -25,7 +25,8 @@ protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
     static Player* m_pPlayer; ///< Pointer to the player.
+    static Vector2* m_mousePos;
 
 public:
-
+    static float getDegrees(Vector2, Vector2);   ///< This function returns the degrees between two points
 }; //CCommon

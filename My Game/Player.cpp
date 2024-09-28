@@ -58,3 +58,12 @@ void Player::addSegment() {
     segmentList.push_back(b);
 
 }
+
+void Player::tickTime(float time) {
+    for (Segment* i : segmentList) {
+        Component* comp = dynamic_cast<Component*>(i);
+        if (comp != nullptr) {
+            comp->trigger(time);
+        }
+    }
+}

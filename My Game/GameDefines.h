@@ -18,7 +18,10 @@ enum class eSprite: UINT{
 }; //eSprite
 
 enum class eGameObjects : UINT {	//possibly not a good implementation, look into other ways of doing this
-	Player, Enemy1, Enemy2
+	Player, Enemy1, Enemy2, Size
 };	//pass into objectmanager create() to specify which object to make
 
+enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
+	Basic, Size
+};
 #endif //__L4RC_GAME_GAMEDEFINES_H__
