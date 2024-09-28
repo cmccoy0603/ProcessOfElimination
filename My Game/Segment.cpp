@@ -4,6 +4,9 @@
 #include "Segment.h"
 #include "ComponentIncludes.h"
 
+Segment::~Segment() {
+}
+
 Segment::Segment(const Vector2& pos) :
     CObject(eSprite::LogoSprite, pos) {
     player = nullptr;

@@ -3,6 +3,7 @@
 
 #pragma once
 
+
 //forward declarations to make the compiler less stroppy
 
 class CObjectManager;

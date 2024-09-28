@@ -9,6 +9,7 @@ Component::Component(const Vector2& pos, bool isAuto, float cooldown) :
     //Whatever in constructor
     this->isAuto = isAuto;
     this->cooldown = cooldown;
+    totalTime = 0;
 } //constructor
 
 void Component::move() {
@@ -30,8 +31,10 @@ void Component::trigger(float elapsed) {
 
 void Component::shoot(float degrees) {
     //Leave empty. Will be defined by any subclasseses
+    printf("Shoot in the component class. This shouldn't be called");
 }
 
 float Component::getTarget() {
-    //Leave empty. Will be defined by any subclasseses
+    //Just return something. Will be properly defined by subclasses
+    return 0;
 }

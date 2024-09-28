@@ -5,8 +5,7 @@
 /// for CCommon's static member variables.
 
 #include "Common.h"
-
-#include "GameDefines.h"
+#include "Defines.h"
 
 
 CRenderer* CCommon::m_pRenderer = nullptr;

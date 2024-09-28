@@ -27,10 +27,11 @@ void TurretComponent::shoot(float degrees) {
     Vector2* vel = new Vector2(cos(rads), sin(rads));
     vel->Normalize();
 
+    //TODO: Add this
     //Then spawn in the projectile and set its velocity/speed
     //However we want to do that
 }
 
 float TurretComponent::getTarget() {
-    //leave empty. Will be defined
+    Component::getTarget();
 }
