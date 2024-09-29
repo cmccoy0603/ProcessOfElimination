@@ -164,6 +164,7 @@
   <ItemGroup>
     <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Common.cpp" />
+    <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="SnakeComponent.cpp" />
     <ClCompile Include="DefaultHead.cpp" />
     <ClCompile Include="DefaultTurret.cpp" />
@@ -181,6 +182,8 @@
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Common.h" />
+    <ClInclude Include="Projectile.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="SnakeComponent.h" />
     <ClInclude Include="DefaultHead.h" />
     <ClInclude Include="DefaultTurret.h" />
