@@ -28,4 +28,6 @@ public:
 
     void draw();
     void move(); ///< move object.
+    void kill();
+    bool isDead();
 }; //CObject#pragma once

@@ -2,7 +2,9 @@
 //file HeadComponent.h
 
 #include "Object.h"
+#include "Projectile.h"
 #include "TurretComponent.h"
+
 
 
 class HeadComponent :
@@ -18,6 +20,7 @@ public:
     virtual void shoot(float);        ///< The function that determines what the component does upon triggering
     virtual float getTarget();
     void move();
+    void draw();
 
 protected:
 

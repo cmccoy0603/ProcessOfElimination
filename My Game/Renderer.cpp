@@ -22,6 +22,7 @@ void CRenderer::LoadImages() {
 	BeginResourceUpload();
 
 	Load(eSprite::LogoSprite, "logo");
+	Load(eSprite::Ball, "ball");
 
 	EndResourceUpload();
 } //LoadImages

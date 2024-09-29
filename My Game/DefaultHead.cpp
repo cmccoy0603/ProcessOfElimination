@@ -1,4 +1,4 @@
-/// \file HeadComponent.cpp
+/// \file DefaultHead.cpp
 
 #include "DefaultHead.h"
 #include "ComponentIncludes.h"
@@ -11,3 +11,11 @@ void DefaultHead::move() {
     HeadComponent::move();
 
 } //move
+
+void DefaultHead::shoot(float degrees) {
+    HeadComponent::shoot(degrees);
+}
+
+float DefaultHead::getTarget() {
+    return HeadComponent::getTarget();
+}
