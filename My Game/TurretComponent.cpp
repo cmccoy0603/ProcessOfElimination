@@ -2,6 +2,8 @@
 
 #include "TurretComponent.h"
 #include "ComponentIncludes.h"
+#include "Projectile.h"
+#include "ObjectManager.h"
 
 TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
     SnakeComponent(pos, true, cooldown) {
@@ -29,7 +31,10 @@ void TurretComponent::shoot(float degrees) {
 
     //TODO: Add this
     //Then spawn in the projectile and set its velocity/speed
-    //However we want to do that
+    Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
+    proj->m_direction = *vel;
+    proj->m_speed = projSpeed;
+    proj->m_damage = damage;
 }
 
 float TurretComponent::getTarget() {
