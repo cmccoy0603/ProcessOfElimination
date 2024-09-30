@@ -5,27 +5,19 @@
 #include "ObjectManager.h"
 
 HeadComponent::HeadComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
-    TurretComponent(pos, cooldown, damage, speed, projType) {
-
+    Player(pos) {
+    this->cooldown = cooldown;
+    this->damage = damage;
+    this->speed = speed;
+    isAuto = true;
+    type = projType;
+    totalTime = 0;
 } //constructor
 
 void HeadComponent::move() {
-    
-    Vector2 moveDirection = Vector2::Zero;
+    Player::move();
 
-    if (m_pKeyboard->Down('W'))
-        moveDirection.y += 1.0;
-    if (m_pKeyboard->Down('A'))
-        moveDirection.x -= 1.0;
-    if (m_pKeyboard->Down('S'))
-        moveDirection.y -= 1.0;
-    if (m_pKeyboard->Down('D'))
-        moveDirection.x += 1.0;
-
-    moveDirection.Normalize();
-    m_vPos += moveDirection * 250 * m_pTimer->GetFrameTime();
-
-    TurretComponent::trigger();
+    trigger();
     /*
     for (auto i : segmentList) {
         i->move();
@@ -36,17 +28,28 @@ void HeadComponent::move() {
 
 //Determine if the component should "shoot"
 void HeadComponent::trigger() {
-    TurretComponent::trigger();
+    if (!isAuto) {
+        return;
+    }
+    totalTime += m_pTimer->GetFrameTime();
+
+    //See if the cooldown and totaltime are within an acceptable range
+    if ((cooldown - totalTime) < .005) {
+        totalTime = 0;
+        shoot(getTarget());
+    }
 }
 
 void HeadComponent::draw() {
-    Segment::draw();
+    Player::draw();
 }
 
 void HeadComponent::shoot(float degrees) {
     //Spawn projectile
     Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
     proj->m_direction = Vector2(cos(degrees), sin(degrees));
+    proj->m_speed = speed;
+    proj->m_damage = damage;
 }
 
 float HeadComponent::getTarget() {
