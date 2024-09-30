@@ -59,3 +59,21 @@ void Player::addSegment() {
     segmentList.push_back(b);
 
 }
+
+void Player::addSegment(Segment* b) {
+    b->player = this;
+
+    if (tail != nullptr) {  //if the head is not the only segment:
+        b->nextSegment = tail;  //this segment points to the current tail
+        tail->prevSegment = b;  //the current tail points to this segment
+        tail = b;   //this segment becomes the tail
+    }
+    else {  //if the head is the only segment:
+        b->nextSegment = this;  //this segment points to the head
+        prevSegment = b;    //the head points to this segment
+        tail = b;   //this segment becomes the tail
+    }
+
+    segmentList.push_back(b);
+
+}

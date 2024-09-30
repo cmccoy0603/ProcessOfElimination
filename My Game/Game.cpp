@@ -66,6 +66,9 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown(VK_SPACE))
       m_pPlayer->addSegment();
 
+  if (m_pKeyboard->TriggerDown('K'))
+      m_pPlayer->addSegment(new DefaultTurret(m_pPlayer->m_vPos));
+
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
 } //KeyboardHandler
