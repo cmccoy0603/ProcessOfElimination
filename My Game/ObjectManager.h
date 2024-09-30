@@ -5,11 +5,12 @@
 
 #include <list>
 
-#include "Player.h"
-
 #include "Component.h"
 #include "Common.h"
 #include "Settings.h"
+
+#include "Player.h"
+#include "Projectile.h"
 
 using namespace std;
 
@@ -29,7 +30,8 @@ public:
     CObjectManager(); ///< Constructor.
     ~CObjectManager(); ///< Destructor.
 
-    void create(eGameObjects, Vector2&); ///< Creates a new object
+    CObject* create(eGameObjects, Vector2&); ///< Creates a new object
+    void CullDeadObjects();
 
     void clear(); ///< Reset to initial conditions.
     void move(); ///< Move all objects.

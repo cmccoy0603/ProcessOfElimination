@@ -45,7 +45,7 @@ void CGame::Release(){
 void CGame::BeginGame(){  
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
+  m_pObjectManager->create(eGameObjects::HeadComp , m_vWinCenter);
 
 } //BeginGame
 

@@ -14,8 +14,7 @@ Vector2* CCommon::m_mousePos = nullptr;
 
 
 float CCommon::GetDegrees(Vector2 posOne, Vector2 posTwo) {
-	float delta_x = posTwo.x - posOne.x;
-	float delta_y = posTwo.y - posOne.y;
-	float angleRad = atan2f(delta_y, delta_x);
-	return XMConvertToDegrees(angleRad);
+	Vector2 diff = posTwo - posOne;
+	float angleRad = atan2f(diff.y, diff.x);
+	return angleRad;
 }

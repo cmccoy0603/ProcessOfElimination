@@ -20,12 +20,14 @@ void SnakeComponent::move() {
 
 //Determine if the component should "shoot"
 void SnakeComponent::trigger() {
-    if (isAuto) {
+    if (!isAuto) {
         return;
     }
     totalTime += m_pTimer->GetFrameTime();
-    //Just do some casting and hope it doesn't kill the preformance (this will)
-    if ((int)totalTime % (int)cooldown == 0) {
+
+    //See if the cooldown and totaltime are within an acceptable range
+    if ((cooldown - totalTime) < .005) {
+        totalTime = 0;
         shoot(getTarget());
     }
 }

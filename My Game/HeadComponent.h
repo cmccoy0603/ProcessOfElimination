@@ -2,11 +2,13 @@
 //file HeadComponent.h
 
 #include "Object.h"
-#include "TurretComponent.h"
+#include "Projectile.h"
+#include "Player.h"
+
 
 
 class HeadComponent :
-    public TurretComponent
+    public Player
 {
 
 private:
@@ -18,7 +20,14 @@ public:
     virtual void shoot(float);        ///< The function that determines what the component does upon triggering
     virtual float getTarget();
     void move();
+    void draw();
 
 protected:
+    bool isAuto;    ///< Does the component trigger every time its cooldown is up?
+    float cooldown; ///< Time (elapsed) until its ability triggers again. In Seconds presumably
+    float totalTime;     ///< Keeps track of total time segment has been around.
+    float damage;
+    float speed;
+    projectileTypes type;
 
 }; //Turret Component
