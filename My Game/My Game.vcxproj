@@ -162,10 +162,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="RangedEnemy.cpp" />
     <ClCompile Include="SnakeComponent.cpp" />
     <ClCompile Include="DefaultHead.cpp" />
     <ClCompile Include="DefaultTurret.cpp" />
@@ -178,13 +180,16 @@
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Segment.cpp" />
+    <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TurretComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="RangedEnemy.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SnakeComponent.h" />
     <ClInclude Include="DefaultHead.h" />
@@ -198,6 +203,7 @@
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Segment.h" />
+    <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TurretComponent.h" />
   </ItemGroup>
   <ItemGroup>

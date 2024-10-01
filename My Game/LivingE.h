@@ -1,5 +1,4 @@
 #pragma once
-#pragma once
 
 #include "Object.h"
 #include "GameDefines.h"
@@ -11,7 +10,7 @@ public:
 
     void takeDamage(float amount);
     void move();
-    void onDeath();
+    virtual void onDeath();
 
 protected:
     float m_health;

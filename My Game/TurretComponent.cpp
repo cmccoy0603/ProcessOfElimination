@@ -24,12 +24,13 @@ void TurretComponent::trigger() {
 }
 
 void TurretComponent::shoot(float degrees) {
+    if (degrees == -1) {
+        return;
+    }
     //Find the projectiles direction
-    float rads = XMConvertToRadians(degrees);
-    Vector2* vel = new Vector2(cos(rads), sin(rads));
+    Vector2* vel = new Vector2(cos(degrees), sin(degrees));
     vel->Normalize();
 
-    //TODO: Add this
     //Then spawn in the projectile and set its velocity/speed
     Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
     proj->m_direction = *vel;

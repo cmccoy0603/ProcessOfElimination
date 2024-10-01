@@ -10,8 +10,10 @@
 #include "Settings.h"
 
 #include "Player.h"
+#include "AbstractEnemy.h"
 #include "Projectile.h"
 #include "DefaultTurret.h"
+#include "TestEnemy.h"
 
 using namespace std;
 
@@ -26,6 +28,7 @@ class CObjectManager :
 
 private:
     list<CObject*> m_stdObjectList; ///< Object list.
+    vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
 public:
     CObjectManager(); ///< Constructor.
@@ -37,4 +40,8 @@ public:
     void clear(); ///< Reset to initial conditions.
     void move(); ///< Move all objects.
     void draw(); ///< Draw all objects.
+    void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
+    AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
+    AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
+    vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
 }; //CObjectManager
