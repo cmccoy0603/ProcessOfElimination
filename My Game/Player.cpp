@@ -35,6 +35,9 @@ void Player::move() {
     moveDirection.Normalize();
     m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
 
+    nextVec = *m_mousePos - m_vPos;
+    m_fRoll = GetDegrees(Vector2::UnitY, nextVec);
+
     for (auto i : segmentList) {
         i->move();
     }

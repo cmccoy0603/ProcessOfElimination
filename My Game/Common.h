@@ -3,6 +3,13 @@
 
 #pragma once
 
+<<<<<<< Updated upstream
+=======
+#include "GameDefines.h"
+
+#define PI 3.141592653589793
+
+>>>>>>> Stashed changes
 //forward declarations to make the compiler less stroppy
 
 class CObjectManager;
