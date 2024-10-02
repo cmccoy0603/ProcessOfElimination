@@ -16,4 +16,12 @@ void CObject::draw() {
 void CObject::move() {
 } //move
 
+void CObject::kill() {
+    m_bDead = true;
+}
+
+bool CObject::isDead() {
+    return m_bDead;
+}
+
 

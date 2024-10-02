@@ -24,6 +24,8 @@ void CGame::Initialize(){
   m_pRenderer->Initialize(eSprite::Size); 
   m_pRenderer->LoadImages(); //load images from xml file list
 
+  m_mousePos = new Vector2(0, 0);
+
   m_pObjectManager = new CObjectManager;
 
   BeginGame();
@@ -43,7 +45,7 @@ void CGame::Release(){
 void CGame::BeginGame(){  
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
+  m_pObjectManager->create(eGameObjects::HeadComp , m_vWinCenter);
 
 } //BeginGame
 
@@ -53,8 +55,19 @@ void CGame::BeginGame(){
 void CGame::KeyboardHandler(){
   m_pKeyboard->GetState(); //get current keyboard state 
 
+  //Update the mouse position
+  POINT pt;
+  GetCursorPos(&pt);
+  ScreenToClient(m_Hwnd, &pt);
+
+  m_mousePos->x = pt.x;
+  m_mousePos->y = m_nWinHeight - pt.y;
+
   if (m_pKeyboard->TriggerDown(VK_SPACE))
       m_pPlayer->addSegment();
+
+  if (m_pKeyboard->TriggerDown('K'))
+      m_pPlayer->addSegment(new DefaultTurret(m_pPlayer->m_vPos));
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
@@ -63,10 +76,17 @@ void CGame::KeyboardHandler(){
 /// Draw the game objects. The renderer is notified of the start and end of the
 /// frame so that it can let Direct3D do its pipelining jiggery-pokery.
 
+void CGame::DisplayPos() {
+    const std::string s = std::to_string(m_mousePos->x) + " " + std::to_string(m_mousePos->y); //frame rate
+    m_pRenderer->DrawScreenText(s.c_str(), m_vWinCenter); //draw to screen
+}
+
 void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   m_pObjectManager->draw(); //draw all objects
+  //DisplayPos();
+
 
   m_pRenderer->EndFrame(); //required after rendering
 } //RenderFrame

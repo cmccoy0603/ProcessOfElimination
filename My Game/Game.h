@@ -21,6 +21,7 @@
 
 class CGame: 
   public LComponent, 
+  public LWindow,
   public LSettings,
   public CCommon{ 
 
@@ -28,6 +29,7 @@ class CGame:
     void BeginGame(); ///< Begin playing the game.
     void KeyboardHandler(); ///< The keyboard handler.
     void RenderFrame(); ///< Render an animation frame.
+    void DisplayPos();
 
   public:
     ~CGame(); ///< Destructor.

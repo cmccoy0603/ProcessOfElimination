@@ -162,24 +162,43 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Common.cpp" />
+    <ClCompile Include="LivingE.cpp" />
+    <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="SnakeComponent.cpp" />
+    <ClCompile Include="DefaultHead.cpp" />
+    <ClCompile Include="DefaultTurret.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="HeadComponent.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Object.cpp" />
+    <ClCompile Include="PassiveComponent.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Segment.cpp" />
+    <ClCompile Include="TurretComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Common.h" />
+    <ClInclude Include="LivingE.h" />
+    <ClInclude Include="Projectile.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SnakeComponent.h" />
+    <ClInclude Include="DefaultHead.h" />
+    <ClInclude Include="DefaultTurret.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameDefines.h" />
+    <ClInclude Include="HeadComponent.h" />
     <ClInclude Include="Object.h" />
+    <ClInclude Include="PassiveComponent.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Segment.h" />
+    <ClInclude Include="TurretComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

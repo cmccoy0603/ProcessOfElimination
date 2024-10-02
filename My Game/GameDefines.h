@@ -13,12 +13,15 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-  LogoSprite,
+  LogoSprite,Ball,
   Size  //MUST BE LAST
 }; //eSprite
 
-enum class eGameObjects : UINT {
-	Player, Enemy1, Enemy2
+enum class eGameObjects : UINT {	//possibly not a good implementation, look into other ways of doing this
+	Player, Projectile, HeadComp, BasicTurret, Enemy1, Enemy2, Size
 };	//pass into objectmanager create() to specify which object to make
 
+enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
+	Basic, Size
+};
 #endif //__L4RC_GAME_GAMEDEFINES_H__
