@@ -5,7 +5,7 @@
 
 #include "GameDefines.h"
 
-#define PI 3.141592653589793
+#define PI 3.141592653589793f
 
 //forward declarations to make the compiler less stroppy
 
@@ -32,5 +32,7 @@ protected:
     static Vector2* m_mousePos;
 
 public:
-    static float GetDegrees(Vector2, Vector2);   ///< This function returns the degrees between two points
+    static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin
+    static float GetRadiansBetween(Vector2, Vector2);   ///< This function returns the angle from the first vector to the second. note that this angle is signed so order matters
+    static Vector2 RotateVector(Vector2, float);    ///< This function returns the input vector rotated around its origin by the specified amount of radians
 }; //CCommon

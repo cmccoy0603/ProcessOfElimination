@@ -22,7 +22,6 @@
 class CGame: 
   public LComponent, 
   public LWindow,
-  public LSettings,
   public CCommon{ 
 
   private:

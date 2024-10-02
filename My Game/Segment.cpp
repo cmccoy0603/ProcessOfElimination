@@ -14,6 +14,7 @@ Segment::Segment(const Vector2& pos) :
     prevSegment = nullptr;
     m_fXScale = 0.25;
     m_fYScale = 0.25;
+    angle = 0.0;
 } //constructor
 
 void Segment::move() {
@@ -26,18 +27,17 @@ void Segment::move() {
         prevVec = -nextVec;
     }
 
-    angle = GetDegrees(nextVec, nextSegment->nextVec);
-    
+    angle = GetRadiansBetween(nextSegment->nextVec, nextVec);
+
     if (abs(angle) > maxBend) {
-        float correction = maxBend - abs(angle);    //rotates the next segments prevVec back within the bounds to find where this one should go
+        float correction = abs(angle) - maxBend;    //rotates the next segments prevVec back within the bounds to find where this one should go
         if (angle < 0) correction *= -1;
-        m_vPos.x = bendElasticity * (cos(nextSegment->prevVec.x * correction) - sin(nextSegment->prevVec.y * correction));
-        m_vPos.y = bendElasticity * (sin(nextSegment->prevVec.x * correction) + cos(nextSegment->prevVec.y * correction));
+        m_vPos += bendElasticity * RotateVector(nextSegment->prevVec, correction);
     }
     
     Vector2 direction = m_vPos - nextSegment->m_vPos;
     direction.Normalize();
-    m_fRoll = GetDegrees(Vector2::UnitY, direction);
+    m_fRoll = atan2(nextVec.y, nextVec.x);
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
 } //move
 

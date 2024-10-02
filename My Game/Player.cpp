@@ -22,22 +22,18 @@ void Player::draw() {
 }
 
 void Player::move() {
-    moveDirection = Vector2:: Zero;
-
-    if (m_pKeyboard->Down('W'))
-        moveDirection.y += 1.0;
-    if (m_pKeyboard->Down('A'))
-        moveDirection.x -= 1.0;
-    if (m_pKeyboard->Down('S'))
-        moveDirection.y -= 1.0;
-    if (m_pKeyboard->Down('D'))
-        moveDirection.x += 1.0;
-       
-    moveDirection.Normalize();
-    m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
-
     nextVec = *m_mousePos - m_vPos;
-    m_fRoll = GetDegrees(Vector2::UnitY, nextVec);
+    m_fRoll = atan2(nextVec.y, nextVec.x);
+
+    nextVec.Normalize();
+
+    if(m_pKeyboard->Down(VK_LBUTTON) && (*m_mousePos - m_vPos).Length() > 10.0){
+        m_vPos +=  nextVec * speed * m_pTimer->GetFrameTime();
+    }
+
+    if (prevSegment != nullptr) {
+        prevVec = prevSegment->m_vPos - m_vPos;
+    }
 
     for (auto i : segmentList) {
         i->move();

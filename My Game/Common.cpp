@@ -13,8 +13,21 @@ Player* CCommon::m_pPlayer = nullptr;
 Vector2* CCommon::m_mousePos = nullptr;
 
 
-float CCommon::GetDegrees(Vector2 posOne, Vector2 posTwo) {
+float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {
 	Vector2 diff = posTwo - posOne;
 	float angleRad = atan2f(diff.y, diff.x);
 	return angleRad;
+}
+
+float CCommon::GetRadiansBetween(Vector2 posOne, Vector2 posTwo) {
+	Vector2 vec(-posTwo.y, posTwo.x);
+	float b = posOne.Dot(posTwo);
+	float p = posOne.Dot(vec);
+	return atan2f(p, b);
+}
+
+Vector2 CCommon::RotateVector(Vector2 vec, float angle) {
+	Vector2 result = Vector2::Zero;
+	result = vec.x * Vector2(cos(angle), sin(angle)) + vec.y * Vector2(-sin(angle), cos(angle));
+	return result;
 }
