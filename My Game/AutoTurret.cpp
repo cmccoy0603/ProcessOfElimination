@@ -2,6 +2,8 @@
 
 #include "AutoTurret.h"
 #include "ComponentIncludes.h"
+#include "AbstractEnemy.h"
+#include "ObjectManager.h"
 
 AutoTurret::AutoTurret(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
     TurretComponent(pos, cooldown, damage, speed, projType) {
@@ -23,6 +25,9 @@ void AutoTurret::shoot(float degrees) {
 
 float AutoTurret::getTarget() {
     //Get a enemy? Closeby or something idk. This will have to use the Object manager or something
-    //TODO: Actually add this when enemies are working.
-    return 167;
+    AbstractEnemy* enemy = m_pObjectManager->getRandomEnemy();
+    if (enemy == nullptr) {
+        return -1;
+    }
+    return GetDegrees(m_vPos, enemy->m_vPos);
 }
