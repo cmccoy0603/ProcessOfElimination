@@ -29,5 +29,5 @@ float AutoTurret::getTarget() {
     if (enemy == nullptr) {
         return -1;
     }
-    return GetDegrees(m_vPos, enemy->m_vPos);
+    return GetRadians(m_vPos, enemy->m_vPos);
 }

@@ -124,7 +124,7 @@ ShotgunShoot::ShotgunShoot(float period, float delay, float speed, int numShots,
 
 void ShotgunShoot::BehaviorAction() {
 	//Find the target
-	float degreesToTarget = XMConvertToDegrees(GetDegrees(enemy->m_vPos, targetFunc()));
+	float degreesToTarget = XMConvertToDegrees(GetRadians(enemy->m_vPos, targetFunc()));
 	float startDeg = degreesToTarget - spread;
 	//Find the gap between each shot
 	float degGap = (spread * 2) / numShots;
