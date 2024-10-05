@@ -70,7 +70,7 @@ void CGame::KeyboardHandler(){
       m_pPlayer->addSegment(new DefaultTurret(m_pPlayer->m_vPos));
 
   if (m_pKeyboard->TriggerDown('E'))
-      m_pObjectManager->create(eGameObjects::Enemy1, m_vWinCenter + Vector2(m_pRandom->randn(-100, 100), m_pRandom->randn(-100, 100)));
+      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, 900), m_pRandom->randn(0, 800)));
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game

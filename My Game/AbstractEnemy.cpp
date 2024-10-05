@@ -19,12 +19,18 @@ void AbstractEnemy::onDeath() {
 }
 
 void AbstractEnemy::move() {
+    //Tick all of the behaviors
+    for (auto i = behaviors.begin(); i != behaviors.end(); i++) {
+        (*i)->BehaviorTrigger();
+    }
+    /*
     switch (type) {
         case moveType::Moving:
             break;
         case moveType::Stationary:
             break;
     }
+    */
     LivingEntity::move();
 }
 

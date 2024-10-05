@@ -2,6 +2,8 @@
 
 #include "LivingE.h"
 #include "GameDefines.h"
+#include "list"
+#include "Behavior.h"
 
 class AbstractEnemy : public LivingEntity {
 public:
@@ -15,4 +17,5 @@ public:
 protected:
     float m_scrapAmt;
     moveType type;
+    list<Behavior*> behaviors;
 };

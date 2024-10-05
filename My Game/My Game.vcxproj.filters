@@ -19,8 +19,8 @@
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="AbstractEnemy.cpp" />
-    <ClCompile Include="RangedEnemy.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
+    <ClCompile Include="Behavior.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -42,8 +42,8 @@
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="AbstractEnemy.h" />
-    <ClInclude Include="RangedEnemy.h" />
     <ClInclude Include="TestEnemy.h" />
+    <ClInclude Include="Behavior.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
