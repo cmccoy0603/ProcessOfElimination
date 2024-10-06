@@ -44,6 +44,7 @@
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="Behavior.h" />
+    <ClInclude Include="Hitbox.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

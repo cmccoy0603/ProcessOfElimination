@@ -19,10 +19,12 @@ class CObject :
     public LBaseObject
 {
     friend class CObjectManager;
-
-private:
+protected:
     bool m_bDead = false; ///< Is dead or not.
-
+    bool m_bStatic = false;
+    Vector2 m_hitboxSize;
+//private:
+    
 public:
     CObject(eSprite t, const Vector2& pos); ///< Constructor.
 
@@ -30,4 +32,8 @@ public:
     void move(); ///< move object.
     void kill();
     bool isDead();
+    virtual void CollisionResponse(const Vector2&, float,
+        CObject* = nullptr); ///< Collision response.
+    bool CheckCollision(const CObject& other) const;
+    virtual Vector2 getHitboxSize() const = 0;
 }; //CObject#pragma once

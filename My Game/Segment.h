@@ -27,5 +27,7 @@ public:
     Segment(const Vector2& pos); ///< Constructor.
     virtual ~Segment();
     void move();
-
+    Vector2 getHitboxSize() const override {
+        return Vector2(0.0f, 0.0f); // Segments do not have a hitbox
+    }
 }; //Segment

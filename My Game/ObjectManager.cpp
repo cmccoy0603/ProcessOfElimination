@@ -17,25 +17,24 @@ CObjectManager::~CObjectManager() {
 CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
     CObject* obj = nullptr;
     switch (t) {
-        case eGameObjects::Player:
-            obj = new Player(v);
-            break;
-        case eGameObjects::HeadComp:
-            obj = new DefaultHead(v);
-            break;
-        case eGameObjects::Projectile:
-            obj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
-            break;
-        case eGameObjects::Enemy1:
-            obj = new TestEnemy(v);
-            break;
-        default:
-            break;
+    case eGameObjects::Player:
+        obj = new Player(v);
+        break;
+    case eGameObjects::HeadComp:
+        obj = new DefaultHead(v);
+        break;
+    case eGameObjects::Projectile:
+        obj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
+        break;
+    case eGameObjects::Enemy1:
+        obj = new TestEnemy(v);
+        break;
+    default:
+        break;
     }
     m_stdObjectList.push_back(obj);
     return obj;
 }
-
 
 void CObjectManager::CullDeadObjects() {
     //Loop throug the object list and get rid of dead objects
@@ -108,3 +107,10 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
+void CObjectManager::calculateHitboxSizes() {
+    for (auto const& p : m_stdObjectList) { //for each object
+        Vector2 hitboxSize = p->getHitboxSize();
+        // You can store or use the hitboxSize as needed
+    } //for
+} //calculateHitboxSizes

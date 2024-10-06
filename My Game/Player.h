@@ -26,6 +26,8 @@ private:
 
     Segment* tail; // the current last segment
 
+    void CalculateBoundingBox();
+    BoundingBox m_boundingBox;
 public:
     Player(const Vector2& pos); ///< Constructor.
 
@@ -33,4 +35,5 @@ public:
     void move(); 
     void addSegment();
     void addSegment(Segment*);
+    Vector2 getHitboxSize() const override;
 }; //Player

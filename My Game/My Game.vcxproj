@@ -188,6 +188,7 @@
     <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
+    <ClInclude Include="Hitbox.h" />
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
