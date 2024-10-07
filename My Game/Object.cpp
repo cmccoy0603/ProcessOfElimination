@@ -18,10 +18,15 @@ void CObject::move() {
 
 void CObject::kill() {
     m_bDead = true;
+    onDeath();
 }
 
 bool CObject::isDead() {
     return m_bDead;
+}
+
+void CObject::onDeath() {
+    //Should be overriden by children
 }
 
 

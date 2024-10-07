@@ -21,7 +21,7 @@ class CObject :
     friend class CObjectManager;
 
 private:
-    bool m_bDead = false; ///< Is dead or not.
+    //bool m_bDead = false; ///< Is dead or not.
 
 public:
     CObject(eSprite t, const Vector2& pos); ///< Constructor.
@@ -30,4 +30,5 @@ public:
     void move(); ///< move object.
     void kill();
     bool isDead();
+    virtual void onDeath();
 }; //CObject#pragma once
