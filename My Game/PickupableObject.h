@@ -9,6 +9,8 @@ class PickupableObject :
         void move();
         //Somethng
     private:
+        float startTime;
+        float endTime;
         //Something
     protected:
         float pullSpeed = 50;
