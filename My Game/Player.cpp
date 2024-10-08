@@ -76,3 +76,18 @@ void Player::addSegment(Segment* b) {
     segmentList.push_back(b);
 
 }
+
+Segment* Player::getNearestSegment(Vector2 pos) {
+    Segment* closestSegment = this;
+    float closestDist = (m_vPos - pos).Length();
+
+    for (auto i : segmentList) {
+        float dist = (i->m_vPos - pos).Length();
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestSegment = i;
+        }
+    }
+
+    return closestSegment;
+}

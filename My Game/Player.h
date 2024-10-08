@@ -33,4 +33,6 @@ public:
     void move(); 
     void addSegment();
     void addSegment(Segment*);
+
+    Segment* getNearestSegment(Vector2 pos); ///< Returns a pointer to the segment closest to the given position, useful for enemy targeting
 }; //Player
