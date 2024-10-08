@@ -58,6 +58,17 @@ protected:
     float speed;
 }; //Follow Behavior
 
+class RunAwayBehavior :
+    public Behavior {
+
+public:
+    RunAwayBehavior(float speed, AbstractEnemy* self); ///< Constructor.
+    void BehaviorAction();  ///<What the behavior makes them do
+
+protected:
+    float speed;
+}; //Runaway Behavior
+
 class ShootBehavior :
     public Behavior {
 
