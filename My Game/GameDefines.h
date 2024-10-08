@@ -24,4 +24,8 @@ enum class eGameObjects : UINT {	//possibly not a good implementation, look into
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
 	Basic, Size
 };
+
+enum moveType {	//enemy movement type
+	Stationary, Moving
+};
 #endif //__L4RC_GAME_GAMEDEFINES_H__
