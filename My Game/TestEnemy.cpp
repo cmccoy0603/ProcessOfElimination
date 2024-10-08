@@ -26,9 +26,17 @@ TestEnemy::TestEnemy(const Vector2& pos)
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(shotGunBehavior);
 
+    /*
     //Just follows the player
     Behavior* followBehavior = new FollowBehavior(175, this);
     followBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700; });
     followBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(followBehavior);
+    */
+
+    //Testing stayInRange behavior
+    Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, 20, this);
+    //stayInRange->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700; });
+    stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
+    behaviors.push_back(stayInRange);
 }

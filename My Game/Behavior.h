@@ -58,6 +58,21 @@ protected:
     float speed;
 }; //Follow Behavior
 
+class StayInRangeBehavior :
+    public Behavior {
+
+public:
+    StayInRangeBehavior(float speed, float innerRadius, float outerRadius, float stillZone, AbstractEnemy* self); ///< Constructor.
+    void BehaviorAction();  ///<What the behavior makes them do
+
+protected:
+    float maxSpeed;     ///< The max speed the enemy will be in
+    float innerRadius;  ///< The inner radius that the enemy will try to stay out of
+    float outerRadius;  ///< The outer radius that if the enemy is in range of will go towards target
+    float stillZoneWidth;    ///< The width of the zone where the enemy will not move.
+    const float inertiaFactor = 0.1f;   ///< The strength of inertia on the movement
+}; //Follow Behavior
+
 class ShootBehavior :
     public Behavior {
 

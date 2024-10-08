@@ -63,6 +63,42 @@ void FollowBehavior::BehaviorAction() {
 	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
 }
 
+//Stay in range behavior
+StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, float stillZone, AbstractEnemy* self) : Behavior(0, 0, self) {
+	maxSpeed = speed;
+	this->innerRadius = innerRadius;
+	this->outerRadius = outerRadius;
+	stillZoneWidth = stillZone;
+}
+
+void StayInRangeBehavior::BehaviorAction() {
+	//Get the vector to the target
+	Vector2 direction = targetFunc() - enemy->m_vPos;
+	float distance = direction.Length();
+	direction.Normalize();
+	
+	Vector2 velocity = enemy->velocity;
+	float speed = 0.0f;
+
+	//Outside of follow distance
+	if (distance > outerRadius) {
+		speed = 0.0f;
+	}
+	//Inbetween outer radius and inner radius
+	else if (distance > innerRadius) {
+		speed = maxSpeed * ((distance - innerRadius) / (outerRadius - innerRadius));
+	}
+	else if (distance <= innerRadius) {
+		speed = -maxSpeed * ((distance / innerRadius));
+	}
+	velocity.x += ((speed * direction.x) - velocity.x)* inertiaFactor;
+	velocity.y += ((speed * direction.y) - velocity.y) * inertiaFactor;
+
+	enemy->m_vPos += velocity * m_pTimer->GetFrameTime();
+	enemy->velocity = velocity;
+	
+}
+
 //Shoot Behavior
 ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEnemy* self, projectileTypes type) : Behavior(period, delay, self) {
 	this->projectileSpeed = speed;
