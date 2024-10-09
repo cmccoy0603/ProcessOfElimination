@@ -10,7 +10,7 @@ class Segment :
 {
     friend class Player;
 
-private:
+protected:
     Player* player; // pointer to the head. null when this segment is the head
     Segment* nextSegment; // pointer to the segment added before this one. null when this segment is the head
     Segment* prevSegment; // pointer to the segment added after this one. null when this segment is the tail

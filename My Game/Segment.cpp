@@ -15,6 +15,7 @@ Segment::Segment(const Vector2& pos) :
     m_fXScale = 0.25;
     m_fYScale = 0.25;
     angle = 0.0;
+    nextVec = Vector2(0.0, 1.0);
 } //constructor
 
 void Segment::move() {
