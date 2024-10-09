@@ -30,6 +30,7 @@ protected:
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
     static Player* m_pPlayer; ///< Pointer to the player.
     static Vector2* m_mousePos;
+    static int* m_scrapAmt;
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin

@@ -63,12 +63,78 @@ void FollowBehavior::BehaviorAction() {
 	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
 }
 
+//Series Behavior
+SeriesBehavior::SeriesBehavior(float delay, AbstractEnemy* self) : Behavior(0, delay, self) {
+	periodIndex = 0;
+	behaviorIndex = 0;
+	currentPeriod = 10;
+	size = 0;
+
+}
+
+SeriesBehavior::~SeriesBehavior() {
+	delete[] periodList;
+	for(Behavior* var : behaviorList) {
+		delete var;
+	}
+	behaviorList.clear();
+}
+
+void SeriesBehavior::BehaviorTrigger() {
+	//Same thing where we want to wait for the delay to be waited for
+	if (!start && m_pTimer->GetTime() >= (timeStarted + delay)) {
+		start = true;
+		return;
+	}
+
+	//Then check if all the conditions are met
+	for (auto i = conditions.begin(); i != conditions.end(); i++) {
+		//Checks all conditions and if any of them is false, don't run the behavior.
+		if (!(*i)()) {
+			return;
+		}
+	}
+
+	timeElapsed += m_pTimer->GetFrameTime();
+	if (timeElapsed >= currentPeriod) {
+		BehaviorAction();
+		timeElapsed = 0;
+	}
+}
+
+void SeriesBehavior::BehaviorAction() {
+	//Activate the current index's behavior
+	behaviorList.at(behaviorIndex)->BehaviorAction();
+	
+	//Then update the current index
+	periodIndex = ((periodIndex + 1) % size);
+	behaviorIndex = ((behaviorIndex + 1) % behaviorList.size());
+	currentPeriod = periodList[periodIndex];
+	//Some line after
+}
+
+void SeriesBehavior::addPeriods(const std::initializer_list<float>& periods) {
+	//Get the size of the array
+	size = periods.size();
+	periodList = new float[size];
+	
+	std::copy(periods.begin(), periods.end(), periodList);
+
+	currentPeriod = periodList[0];
+	periodIndex = 0;
+	
+}
+void SeriesBehavior::addBehavior(Behavior* behavior) {
+	behaviorList.push_back(behavior);
+}
+
+
+
 //Stay in range behavior
-StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, float stillZone, AbstractEnemy* self) : Behavior(0, 0, self) {
+StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self) : Behavior(0, 0, self) {
 	maxSpeed = speed;
 	this->innerRadius = innerRadius;
 	this->outerRadius = outerRadius;
-	stillZoneWidth = stillZone;
 }
 
 void StayInRangeBehavior::BehaviorAction() {
@@ -86,10 +152,10 @@ void StayInRangeBehavior::BehaviorAction() {
 	}
 	//Inbetween outer radius and inner radius
 	else if (distance > innerRadius) {
-		speed = maxSpeed * ((distance - innerRadius) / (outerRadius - innerRadius));
+		speed = maxSpeed * sqrtf(((distance - innerRadius) / (outerRadius - innerRadius)));
 	}
 	else if (distance <= innerRadius) {
-		speed = -maxSpeed * ((distance / innerRadius));
+		speed = -maxSpeed * sqrtf((1.0f - (distance / innerRadius)));
 	}
 	velocity.x += ((speed * direction.x) - velocity.x)* inertiaFactor;
 	velocity.y += ((speed * direction.y) - velocity.y) * inertiaFactor;

@@ -14,6 +14,7 @@
 #include "Projectile.h"
 #include "DefaultTurret.h"
 #include "TestEnemy.h"
+#include "CurrencyDrop.h"
 
 using namespace std;
 

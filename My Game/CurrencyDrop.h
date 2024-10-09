@@ -4,8 +4,11 @@ class CurrencyDrop :
     public PickupableObject
 {
     public:
-        CurrencyDrop(eSprite sprite, const Vector2& pos);
+        CurrencyDrop(const Vector2& pos);
+        int scrapAmt = scrapConst;
     protected:
         void onPickup();
+    private:
+        const int scrapConst = 5;
 };
 

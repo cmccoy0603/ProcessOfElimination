@@ -29,6 +29,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Enemy1:
             obj = new TestEnemy(v);
             break;
+        case eGameObjects::Scrap:
+            obj = new CurrencyDrop(v);
+            break;
         default:
             break;
     }

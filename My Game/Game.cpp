@@ -25,6 +25,7 @@ void CGame::Initialize(){
   m_pRenderer->LoadImages(); //load images from xml file list
 
   m_mousePos = new Vector2(0, 0);
+  m_scrapAmt = new int(0);
 
   m_pObjectManager = new CObjectManager;
 
