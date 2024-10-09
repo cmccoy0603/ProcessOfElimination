@@ -70,6 +70,12 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('K'))
       m_pPlayer->addSegment(new DefaultTurret(m_pPlayer->m_vPos));
 
+  if (m_pKeyboard->TriggerDown('B')) {
+      FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
+      m_pPlayer->addSegment(fireRate);
+      fireRate->onPlace();
+  }
+
   if (m_pKeyboard->TriggerDown('E'))
       m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, 900), m_pRandom->randn(0, 800)));
 

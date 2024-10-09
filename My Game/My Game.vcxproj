@@ -167,6 +167,7 @@
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
+    <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
@@ -191,6 +192,7 @@
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
+    <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
