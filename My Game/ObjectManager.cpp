@@ -2,7 +2,7 @@
 /// \brief Code for the object manager class CObjectManager.
 
 #include "ObjectManager.h"
-
+#include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
 
@@ -111,15 +111,14 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
 void CObjectManager::BroadPhase() {
-    for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
-        for (auto j = i; j != m_stdObjectList.end(); j++) {
-            if (i == j) {
-                continue;
-            }
+    for (std::list<CObject*>::iterator i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        for (std::list<CObject*>::iterator j = i; (++j) != m_stdObjectList.end();) {
+
             if ((*i)->m_Aabb.Intersects((*j)->m_Aabb)) {
                 Vector2 collisionNormal = (*i)->m_vPos - (*j)->m_vPos;
                 collisionNormal.Normalize();
                 (*i)->CollisionResponse((*j)->m_Aabb, collisionNormal, *j);
+                (*j)->CollisionResponse((*i)->m_Aabb, -collisionNormal, *i);
             }
         }
     }

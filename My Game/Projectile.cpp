@@ -1,4 +1,5 @@
 #include "Projectile.h"
+#include "Player.h"
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
 
@@ -22,6 +23,10 @@ void Projectile::move() {
     m_vPos += m_direction * m_speed * m_pTimer->GetFrameTime();
 }
 void Projectile::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
+    if (dynamic_cast<Player*>(pObj)) {
+        return;
+    }
+
     if (!m_bDead) {
         m_bDead = true; //mark object for deletion
 
