@@ -76,6 +76,8 @@ void CObjectManager::move() {
     for (auto const& p : m_stdObjectList) //for each object
         p->move();
     CullDeadObjects();
+	BroadPhase();
+
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
@@ -108,3 +110,27 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+void CObjectManager::BroadPhase() {
+    for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        for (auto j = i; j != m_stdObjectList.end(); j++) {
+            if (i == j) {
+                continue;
+            }
+            if ((*i)->m_Aabb.Intersects((*j)->m_Aabb)) {
+                Vector2 collisionNormal = (*i)->m_vPos - (*j)->m_vPos;
+                collisionNormal.Normalize();
+                (*i)->CollisionResponse((*j)->m_Aabb, collisionNormal, *j);
+            }
+        }
+    }
+
+} //BroadPhase
+void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
+    if (obj1->m_Sphere.Intersects(obj2->m_Sphere)) {
+        Vector2 norm; // Define the normal vector
+        // Define the other object involved in the collision
+
+        obj1->CollisionResponse(obj2->m_Aabb, norm, obj2);
+        obj2->CollisionResponse(obj1->m_Aabb, norm, obj1);
+    }
+}

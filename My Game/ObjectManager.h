@@ -8,7 +8,7 @@
 #include "Component.h"
 #include "Common.h"
 #include "Settings.h"
-
+#include "BaseObjectManager.h"
 #include "Player.h"
 #include "AbstractEnemy.h"
 #include "Projectile.h"
@@ -24,6 +24,7 @@ using namespace std;
 class CObjectManager :
     public LComponent,
     public CCommon,
+    public LBaseObjectManager<CObject>,
     public LSettings {
 
 private:
@@ -44,4 +45,7 @@ public:
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
+
+    void BroadPhase();
+    void narrowPhase(CObject*, CObject*);
 }; //CObjectManager

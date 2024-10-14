@@ -19,6 +19,8 @@ void AbstractEnemy::onDeath() {
 }
 
 void AbstractEnemy::move() {
+	LivingEntity::move();
+
     //Tick all of the behaviors
     for (auto i = behaviors.begin(); i != behaviors.end(); i++) {
         (*i)->BehaviorTrigger();

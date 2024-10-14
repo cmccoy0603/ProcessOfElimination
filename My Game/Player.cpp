@@ -22,6 +22,7 @@ void Player::draw() {
 }
 
 void Player::move() {
+	CObject::move();
     nextVec = *m_mousePos - m_vPos;
     m_fRoll = atan2(nextVec.y, nextVec.x);
 

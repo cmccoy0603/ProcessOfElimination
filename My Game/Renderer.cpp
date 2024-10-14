@@ -26,5 +26,12 @@ void CRenderer::LoadImages() {
 
 	EndResourceUpload();
 } //LoadImages
+void CRenderer::DrawBox(const Vector2& min, const Vector2& max, const Color& color) {
+	// Implement the logic to draw a box from min to max with the given color
+}
+
+void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
+	// Implement the logic to draw a sphere with the given center and radius with the given color
+}
 
 

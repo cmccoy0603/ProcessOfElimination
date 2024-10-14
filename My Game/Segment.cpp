@@ -18,6 +18,7 @@ Segment::Segment(const Vector2& pos) :
 } //constructor
 
 void Segment::move() {
+	CObject::move();
     nextVec = nextSegment->m_vPos - m_vPos; //difference between next segments position and this segments position
 
     if (prevSegment != nullptr) {
