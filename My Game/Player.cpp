@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "SnakeComponent.h"
 #include "ComponentIncludes.h"
+#include "ObjectManager.h"
 
 Player::Player(const Vector2& pos) :
     Segment(pos){
@@ -26,6 +27,7 @@ void Player::draw() {
 }
 
 void Player::move() {
+	CObject::move();
     if (lastMousePos != *m_mousePos) {  //enable mouse movement if the mouse is in a new position
         mouseMoving = true;
         lastMousePos = *m_mousePos;
@@ -88,6 +90,7 @@ void Player::addSegment() {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
 
 }
 
@@ -106,7 +109,11 @@ void Player::addSegment(Segment* b) {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
+}
 
+void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+    CObject::CollisionResponse(b, v, obj);
 }
 
 Segment* Player::getNearestSegment(Vector2 pos) {

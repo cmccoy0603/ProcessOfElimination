@@ -32,7 +32,7 @@ void TurretComponent::shoot(float degrees) {
     vel->Normalize();
 
     //Then spawn in the projectile and set its velocity/speed
-    Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
+    Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
     proj->m_direction = *vel;
     proj->m_speed = projSpeed;
     proj->m_damage = damage;

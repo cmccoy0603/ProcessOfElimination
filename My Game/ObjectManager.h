@@ -8,7 +8,7 @@
 #include "Component.h"
 #include "Common.h"
 #include "Settings.h"
-
+#include "BaseObjectManager.h"
 #include "Player.h"
 #include "AbstractEnemy.h"
 #include "Projectile.h"
@@ -24,10 +24,12 @@ using namespace std;
 class CObjectManager :
     public LComponent,
     public CCommon,
+    public LBaseObjectManager<CObject>,
     public LSettings {
 
 private:
     list<CObject*> m_stdObjectList; ///< Object list.
+    list<CObject*> m_collisionList; ///< Collision list.
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
 public:
@@ -35,13 +37,18 @@ public:
     ~CObjectManager(); ///< Destructor.
 
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
+    Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
     void CullDeadObjects();
 
     void clear(); ///< Reset to initial conditions.
     void move(); ///< Move all objects.
     void draw(); ///< Draw all objects.
     void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
+    void addCollisionObject(CObject*);
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
+
+    void BroadPhase();
+    void narrowPhase(CObject*, CObject*);
 }; //CObjectManager

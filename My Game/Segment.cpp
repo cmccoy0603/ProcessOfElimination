@@ -15,10 +15,12 @@ Segment::Segment(const Vector2& pos) :
     m_fXScale = 0.25;
     m_fYScale = 0.25;
     angle = 0.0;
+    team = teams::SNAKE;
     nextVec = Vector2(0.0, 1.0);
 } //constructor
 
 void Segment::move() {
+	CObject::move();
     nextVec = nextSegment->m_vPos - m_vPos; //difference between next segments position and this segments position
 
     if (prevSegment != nullptr) {
@@ -41,5 +43,9 @@ void Segment::move() {
     m_fRoll = atan2(nextVec.y, nextVec.x);
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
 } //move
+
+void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject* obj) {
+    //Nothing
+}
 
 

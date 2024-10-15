@@ -2,11 +2,11 @@
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
 
-AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt, moveType type)
+AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt)
     : LivingEntity(health, damage, speed, position, spriteType) {
     m_scrapAmt = scrapAmt;
-    this->type = type;
     m_pObjectManager->addEnemy(this);
+    team = teams::PREY;
 }
 
 AbstractEnemy::~AbstractEnemy() {
@@ -19,6 +19,8 @@ void AbstractEnemy::onDeath() {
 }
 
 void AbstractEnemy::move() {
+	LivingEntity::move();
+
     //Tick all of the behaviors
     for (auto i = behaviors.begin(); i != behaviors.end(); i++) {
         (*i)->BehaviorTrigger();

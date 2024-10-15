@@ -46,7 +46,7 @@ void HeadComponent::draw() {
 
 void HeadComponent::shoot(float degrees) {
     //Spawn projectile
-    Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
+    Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
     Vector2 velocity(cos(degrees), sin(degrees));
     velocity.Normalize();
     proj->m_direction = velocity;
