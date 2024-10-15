@@ -27,5 +27,6 @@ public:
     Segment(const Vector2& pos); ///< Constructor.
     virtual ~Segment();
     void move();
+    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 
 }; //Segment

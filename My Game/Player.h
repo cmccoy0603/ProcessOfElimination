@@ -33,4 +33,5 @@ public:
     void move(); 
     void addSegment();
     void addSegment(Segment*);
+    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 }; //Player

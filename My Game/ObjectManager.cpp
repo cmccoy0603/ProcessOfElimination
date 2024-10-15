@@ -12,6 +12,8 @@ CObjectManager::CObjectManager() {
 CObjectManager::~CObjectManager() {
     for (auto const& p : m_stdObjectList) //for each object
         delete p; //delete object
+    for (auto const& p : m_collisionList) //for each object
+        delete p; //delete object
 } //destructor
 
 CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
@@ -33,6 +35,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
     }
     m_stdObjectList.push_back(obj);
+    addCollisionObject(obj);
     return obj;
 }
 
@@ -45,10 +48,30 @@ Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject
     return proj;
 }
 
+void CObjectManager::addCollisionObject(CObject* obj) {
+    m_collisionList.push_back(obj);
+}
+
 
 void CObjectManager::CullDeadObjects() {
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
+        if ((*i)->isDead()) {
+            delete* i; //delete object
+
+            //Remove it from the collision list aswell as the obj list
+            auto itCollision = std::find(m_collisionList.begin(), m_collisionList.end(), *i);
+            if (itCollision != m_collisionList.end()) {
+                m_collisionList.erase(itCollision);
+            }
+            i = m_stdObjectList.erase(i);
+        } //if
+
+        else ++i; //advance to next object
+    } //for
+
+    //Loop through the collision list and get rid of dead objects
+    for (auto i = m_collisionList.begin(); i != m_collisionList.end();) {
         if ((*i)->isDead()) {
             delete* i; //delete object
             i = m_stdObjectList.erase(i); //remove from object list and advance to next object
@@ -121,8 +144,8 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
 } //Gets all enemies in a certain range from a point from the enemy list
 
 void CObjectManager::BroadPhase() {
-    for (std::list<CObject*>::iterator i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
-        for (std::list<CObject*>::iterator j = i; (++j) != m_stdObjectList.end();) {
+    for (std::list<CObject*>::iterator i = m_collisionList.begin(); i != m_collisionList.end(); i++) {
+        for (std::list<CObject*>::iterator j = i; (++j) != m_collisionList.end();) {
             narrowPhase(*i, *j);
         }
     }

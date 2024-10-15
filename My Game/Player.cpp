@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "SnakeComponent.h"
 #include "ComponentIncludes.h"
+#include "ObjectManager.h"
 
 Player::Player(const Vector2& pos) :
     Segment(pos){
@@ -57,6 +58,7 @@ void Player::addSegment() {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
 
 }
 
@@ -75,5 +77,9 @@ void Player::addSegment(Segment* b) {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
+}
 
+void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+    CObject::CollisionResponse(b, v, obj);
 }

@@ -43,4 +43,8 @@ void Segment::move() {
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
 } //move
 
+void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject* obj) {
+    //Nothing
+}
+
 
