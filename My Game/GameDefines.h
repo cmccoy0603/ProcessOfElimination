@@ -25,7 +25,7 @@ enum class projectileTypes : UINT {	//Projectile types, can be used to match wit
 	Basic, Size
 };
 
-enum moveType {	//enemy movement type
-	Stationary, Moving
+enum teams {
+	SNAKE, PREY
 };
 #endif //__L4RC_GAME_GAMEDEFINES_H__

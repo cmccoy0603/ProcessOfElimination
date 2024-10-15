@@ -37,6 +37,15 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
 }
 
 
+//Creates a projectile by calling the create function and assigns its team
+Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject* source) {
+    CObject* obj = create(t, v);
+    Projectile* proj = dynamic_cast<Projectile*>(obj);
+    proj->team = source->team;
+    return proj;
+}
+
+
 void CObjectManager::CullDeadObjects() {
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
@@ -110,26 +119,21 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
 void CObjectManager::BroadPhase() {
     for (std::list<CObject*>::iterator i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
         for (std::list<CObject*>::iterator j = i; (++j) != m_stdObjectList.end();) {
-
-            if ((*i)->m_Aabb.Intersects((*j)->m_Aabb)) {
-                Vector2 collisionNormal = (*i)->m_vPos - (*j)->m_vPos;
-                collisionNormal.Normalize();
-                (*i)->CollisionResponse((*j)->m_Aabb, collisionNormal, *j);
-                (*j)->CollisionResponse((*i)->m_Aabb, -collisionNormal, *i);
-            }
+            narrowPhase(*i, *j);
         }
     }
 
 } //BroadPhase
-void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
-    if (obj1->m_Sphere.Intersects(obj2->m_Sphere)) {
-        Vector2 norm; // Define the normal vector
-        // Define the other object involved in the collision
 
-        obj1->CollisionResponse(obj2->m_Aabb, norm, obj2);
-        obj2->CollisionResponse(obj1->m_Aabb, norm, obj1);
+void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
+    if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
+        Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
+        collisionNormal.Normalize();
+        obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
+        obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
     }
-}
+}//Narrow Phase

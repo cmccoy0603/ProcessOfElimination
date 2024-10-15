@@ -36,6 +36,7 @@ public:
     ~CObjectManager(); ///< Destructor.
 
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
+    Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
     void CullDeadObjects();
 
     void clear(); ///< Reset to initial conditions.

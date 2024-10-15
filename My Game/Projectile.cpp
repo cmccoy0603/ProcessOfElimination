@@ -7,7 +7,8 @@ Projectile::Projectile(float damage, float speed, const Vector2& position, const
     : CObject(eSprite::Ball, position), m_damage(damage), m_speed(speed), m_direction(direction), m_type(type) {
     lifeTime = m_pTimer->GetTime();
     m_direction.Normalize();
-	m_bStatic = false;
+	m_bStatic = true;
+    m_shouldPush = false;
 }
 
 Projectile::~Projectile() {
@@ -23,18 +24,15 @@ void Projectile::move() {
     m_vPos += m_direction * m_speed * m_pTimer->GetFrameTime();
 }
 void Projectile::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
-    if (dynamic_cast<Player*>(pObj)) {
+    if (dynamic_cast<Projectile*>(pObj) != nullptr || pObj->team == team) {
         return;
     }
 
+    //Could call all projectile on hit effects (if those exist)
+
+    //Just kill the projectile when it hits something
     if (!m_bDead) {
         m_bDead = true; //mark object for deletion
 
-    }  //if
-   
-
-
-        //bullets die on collision
-
-        
+    }
 }

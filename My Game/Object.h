@@ -21,6 +21,7 @@ class CObject :
     friend class CObjectManager;
 protected:
 	bool m_bStatic = true; ///< Is static or not.
+    bool m_shouldPush = true;   ///<If the object should push another object in collision (no projectiles)
     bool m_bDead = false; ///< Is dead or not.
     virtual void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 private:
@@ -39,6 +40,6 @@ public:
     
     void kill();
     bool isDead();
-    //void drawBoundingBox();
-    //void drawBoundingSphere();
+
+    teams team;
 }; //CObject#pragma once

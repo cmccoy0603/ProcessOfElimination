@@ -37,28 +37,29 @@ void CObject::CreateBoundingShapes() {
 void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
     if (m_bDead) return; // dead, bail out
 
-    // Calculate the min and max points of the bounding boxes
-    Vector2 A_min = Vector2(m_Aabb.Center.x - m_Aabb.Extents.x, m_Aabb.Center.y - m_Aabb.Extents.y);
-    Vector2 A_max = Vector2(m_Aabb.Center.x + m_Aabb.Extents.x, m_Aabb.Center.y + m_Aabb.Extents.y);
-    Vector2 B_min = Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y - aabb.Extents.y);
-    Vector2 B_max = Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y + aabb.Extents.y);
+    if (pObj->m_shouldPush) {
+        // Calculate the min and max points of the bounding boxes
+        Vector2 A_min = Vector2(m_Aabb.Center.x - m_Aabb.Extents.x, m_Aabb.Center.y - m_Aabb.Extents.y);
+        Vector2 A_max = Vector2(m_Aabb.Center.x + m_Aabb.Extents.x, m_Aabb.Center.y + m_Aabb.Extents.y);
+        Vector2 B_min = Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y - aabb.Extents.y);
+        Vector2 B_max = Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y + aabb.Extents.y);
 
-    // Calculate the overlap on each axis
-    float overlapX = std::min(A_max.x, B_max.x) - std::max(A_min.x, B_min.x);
-    float overlapY = std::min(A_max.y, B_max.y) - std::max(A_min.y, B_min.y);
+        // Calculate the overlap on each axis
+        float overlapX = std::min(A_max.x, B_max.x) - std::max(A_min.x, B_min.x);
+        float overlapY = std::min(A_max.y, B_max.y) - std::max(A_min.y, B_min.y);
 
-    // Calculate the overlap distance (d) as the minimum overlap
-    float d = std::min(overlapX, overlapY);
+        // Calculate the overlap distance (d) as the minimum overlap
+        float d = std::min(overlapX, overlapY);
 
-    const Vector2 vOverlap = d * norm; // overlap in direction of this
-    const bool bStatic = !pObj || pObj->m_bStatic; // whether other object is static
+        const Vector2 vOverlap = d * norm; // overlap in direction of this
+        const bool bStatic = !pObj || pObj->m_bStatic; // whether other object is static
 
-    if (!m_bStatic && !bStatic) // both objects are dynamic
-        m_vPos += vOverlap / 2; // back off this object by half
-    else if (!m_bStatic && bStatic) // only this object is dynamic
-        m_vPos += vOverlap; // back off this object
+        if (!m_bStatic && !bStatic) // both objects are dynamic
+            m_vPos += vOverlap / 2; // back off this object by half
+        else if (!m_bStatic && bStatic) // only this object is dynamic
+            m_vPos += vOverlap; // back off this object
 
-    
+    }
 }
 
 
