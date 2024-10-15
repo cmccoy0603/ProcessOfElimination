@@ -57,5 +57,5 @@ void HeadComponent::shoot(float degrees) {
 float HeadComponent::getTarget() {
     //Get the mouse pos
     //Call the function to get the degree diff between two points
-    return GetRadians(m_vPos, *m_mousePos);
+    return GetRadians(Vector2::Zero, nextVec);
 }

@@ -63,6 +63,18 @@ void FollowBehavior::BehaviorAction() {
 	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
 }
 
+//Run away Behavior
+RunAwayBehavior::RunAwayBehavior(float speed, AbstractEnemy* self) : Behavior(0, 0, self) {
+	this->speed = speed;
+}
+
+void RunAwayBehavior::BehaviorAction() {
+	//Go Away the target
+	Vector2 velocity = -(targetFunc() - enemy->m_vPos);
+	velocity.Normalize();
+	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
+}
+
 //Shoot Behavior
 ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEnemy* self, projectileTypes type) : Behavior(period, delay, self) {
 	this->projectileSpeed = speed;

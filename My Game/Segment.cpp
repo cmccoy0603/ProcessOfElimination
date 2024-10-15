@@ -16,6 +16,7 @@ Segment::Segment(const Vector2& pos) :
     m_fYScale = 0.25;
     angle = 0.0;
     team = teams::SNAKE;
+    nextVec = Vector2(0.0, 1.0);
 } //constructor
 
 void Segment::move() {
