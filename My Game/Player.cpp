@@ -12,10 +12,11 @@ Player::Player(const Vector2& pos) :
     tail = nullptr;
 
     m_pPlayer = this;
-
+    /*
     for (int i = 0; i < 20; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
         addSegment();
     }
+    */
 } //constructor
 
 void Player::draw() {

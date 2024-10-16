@@ -15,7 +15,10 @@ void CObject::draw() {
 }
 
 void CObject::move() {
-
+    //Don't preform any code if you're dead
+    if (isDead()) {
+        return;
+    }
 	CreateBoundingShapes();
 } //move
 void CObject::CreateBoundingShapes() {
@@ -65,15 +68,12 @@ void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CO
 
 void CObject::kill() {
     m_bDead = true;
-    onDeath();
 }
 
-bool CObject::isDead() {
-    return m_bDead;
-}
 
 void CObject::onDeath() {
     //Should be overriden by children
+    kill();
 }
 
 

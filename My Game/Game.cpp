@@ -25,7 +25,8 @@ void CGame::Initialize(){
   m_pRenderer->LoadImages(); //load images from xml file list
 
   m_mousePos = new Vector2(0, 0);
-  m_scrapAmt = new int(0);
+  m_scrapAmt = new int;
+  *m_scrapAmt = 0;
 
   m_pObjectManager = new CObjectManager;
 
@@ -77,7 +78,7 @@ void CGame::KeyboardHandler(){
   }
 
   if (m_pKeyboard->TriggerDown('E'))
-      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, 900), m_pRandom->randn(0, 800)));
+      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
@@ -91,10 +92,26 @@ void CGame::DisplayPos() {
     m_pRenderer->DrawScreenText(s.c_str(), m_vWinCenter); //draw to screen
 }
 
+void CGame::DisplayScrap() {
+    //Create the wide string we want to display
+    if (m_scrapAmt == nullptr) {
+        return;
+    }
+    std::wstring wideString = L"Scrap: " + std::to_wstring(*m_scrapAmt);
+    //get how wide it'd be if we displayed it
+    float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
+    //calculate padding from the right hand side of the screen
+    float topPadding = 30;   ///<Just some arbitrary number for how far from the tp[ it should be
+    float rightPadding = (m_nWinWidth - width) - 40;    ///<Get how far from the right side to start displaying. And some other arbitrary padding
+    m_pRenderer->DrawScreenText(wideString.c_str(), Vector2(rightPadding, topPadding)); //draw to screen
+}
+
+
 void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   m_pObjectManager->draw(); //draw all objects
+  DisplayScrap();
   //DisplayPos();
 
 

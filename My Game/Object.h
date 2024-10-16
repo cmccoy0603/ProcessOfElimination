@@ -36,9 +36,10 @@ public:
 
     void draw();
     void move(); ///< move object.
+    BoundingSphere GetSphere() { return m_Sphere; }
     
     void kill();
-    bool isDead();
+    bool isDead() { return m_bDead; }
     virtual void onDeath();
 
     teams team;

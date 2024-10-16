@@ -14,7 +14,7 @@ class PickupableObject :
         //Something
     protected:
         float pullSpeed = 50;
-        const float pickupRadius = 5;
+        float pickupRadius = 20;
         float pullRadius;
         bool isPulled;
         float lifeTime;

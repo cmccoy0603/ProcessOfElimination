@@ -67,13 +67,21 @@ void CObjectManager::CullDeadObjects() {
             if (itCollision != m_collisionList.end()) {
                 m_collisionList.erase(itCollision);
             }
+
+            //Also remove it from the enemy list (we need to stop having so many lists)
+            auto itEnemy = std::find(m_enemyList.begin(), m_enemyList.end(), *i);
+            if (itEnemy != m_enemyList.end()) {
+                m_enemyList.erase(itEnemy);
+            }
+
+            //And finally delete the poiner
             i = m_stdObjectList.erase(i);
         } //if
 
         else ++i; //advance to next object
     } //for
 
-    //Loop through the collision list and get rid of dead objects
+    //Loop through the collision list and get rid of dead objects (anything that we missed the first pass)
     for (auto i = m_collisionList.begin(); i != m_collisionList.end();) {
         if ((*i)->isDead()) {
             delete* i; //delete object
@@ -83,15 +91,6 @@ void CObjectManager::CullDeadObjects() {
         else ++i; //advance to next object
     } //for
 
-    //Also remove from the enemy list if they're dead
-    for (auto i = m_enemyList.begin(); i != m_enemyList.end();) {
-        if ((*i)->isDead()) {
-            delete* i; //delete object
-            i = m_enemyList.erase(i); //remove from object list and advance to next object
-        } //if
-
-        else ++i; //advance to next object
-    } //for
 } //CullDeadObjects
 
 void CObjectManager::clear() {
@@ -108,11 +107,10 @@ void CObjectManager::draw() {
 } //Draw
 
 void CObjectManager::move() {
+    CullDeadObjects();
     for (auto const& p : m_stdObjectList) //for each object
         p->move();
-    CullDeadObjects();
 	BroadPhase();
-
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {

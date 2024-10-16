@@ -42,8 +42,6 @@ float AutoTurret::getTarget() {
     float angleRad = acosf(dotProduct);
     float angleDegree = XMConvertToDegrees(angleRad);
 
-    printf("Facing Vector %.2f x %.2f y. At %.2f degrees or %.2f radians\n", facingDir.x, facingDir.y, angleDegree, angleRad);
-
     float targetDeg = NULL;
     for (vector<float> angleRange : validAngles) {
         if (angleRange.at(0) <= angleDegree && angleDegree <= angleRange.at(1)) {
