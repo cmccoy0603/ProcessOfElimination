@@ -20,7 +20,7 @@ protected:
     float angle;    //angle between nextVec and the next segments nextVec
     
     const float segmentDistance = 50.0; //the distance segments will maintain between eachother 
-    const float maxBend = PI/6.0; //the max angle a segment can have between the next segment
+    const float maxBend = PI/8.0; //the max angle a segment can have between the next segment
     const float bendElasticity = 0.2;   //how quickly a segment will return within the max bend limit (1.0 is instant)
 
 public:

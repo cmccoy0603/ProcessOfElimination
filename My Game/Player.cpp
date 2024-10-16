@@ -32,25 +32,25 @@ void Player::move() {
         mouseMoving = true;
         lastMousePos = *m_mousePos;
     }
-    if (m_pKeyboard->Down('W') || m_pKeyboard->Down('A') || m_pKeyboard->Down('D')) {   //disable mouse movement if keyboard movement inputs are held
+    if (m_pKeyboard->Down('A') || m_pKeyboard->Down('D')) {   //disable mouse movement if keyboard movement inputs are held
         mouseMoving = false;
     }
 
     float angleDiff = GetRadiansBetween(nextVec, *m_mousePos - m_vPos); //angle between current direction and desired direction
     if (mouseMoving && abs(angleDiff) > 0.1) {
         if (signbit(angleDiff)) {
-            nextVec = RotateVector(nextVec, rotationSpeed); //rotate counterclockwise
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
         }
         else {
-            nextVec = RotateVector(nextVec, -rotationSpeed);    //rotate clockwise
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
         }
     }
     else {
         if (m_pKeyboard->Down('A')) {
-            nextVec = RotateVector(nextVec, rotationSpeed); //rotate counterclockwise
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
         }
         if (m_pKeyboard->Down('D')) {
-            nextVec = RotateVector(nextVec, -rotationSpeed);    //rotate clockwise
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
         }
     }
 

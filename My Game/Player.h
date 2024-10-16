@@ -21,7 +21,7 @@ class Player :
 
 private:
     float speed = 500.0;    // movement speed
-    float rotationSpeed = 0.07;    // speed that the head rotates when aiming
+    float rotationSpeed = 5.0;    // speed that the head rotates when aiming
 
     list<Segment*> segmentList; // list of all segments except the head
 
