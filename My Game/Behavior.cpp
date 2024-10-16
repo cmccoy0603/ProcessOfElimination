@@ -141,7 +141,7 @@ void StayInRangeBehavior::BehaviorAction() {
 	Vector2 direction = targetFunc() - enemy->m_vPos;
 	float distance = direction.Length();
 	direction.Normalize();
-	
+
 	Vector2 velocity = enemy->velocity;
 	float speed = 0.0f;
 
@@ -156,12 +156,13 @@ void StayInRangeBehavior::BehaviorAction() {
 	else if (distance <= innerRadius) {
 		speed = -maxSpeed * sqrtf((1.0f - (distance / innerRadius)));
 	}
-	velocity.x += ((speed * direction.x) - velocity.x)* inertiaFactor;
+	velocity.x += ((speed * direction.x) - velocity.x) * inertiaFactor;
 	velocity.y += ((speed * direction.y) - velocity.y) * inertiaFactor;
 
 	enemy->m_vPos += velocity * m_pTimer->GetFrameTime();
 	enemy->velocity = velocity;
-	
+}
+
 //Run away Behavior
 RunAwayBehavior::RunAwayBehavior(float speed, AbstractEnemy* self) : Behavior(0, 0, self) {
 	this->speed = speed;

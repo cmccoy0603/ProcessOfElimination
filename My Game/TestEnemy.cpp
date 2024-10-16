@@ -24,7 +24,7 @@ TestEnemy::TestEnemy(const Vector2& pos)
     Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 3, 20, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->getNearestSegment(m_vPos)->m_vPos; });
-    behaviors.push_back(shotGunBehavior);
+    //behaviors.push_back(shotGunBehavior);
 
     SeriesBehavior* series = new SeriesBehavior(1.0, this);
     series->addPeriods({ 2.0f, 3.0f });
