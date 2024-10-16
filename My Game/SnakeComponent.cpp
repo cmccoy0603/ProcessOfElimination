@@ -28,7 +28,11 @@ void SnakeComponent::trigger() {
     //See if the cooldown and totaltime are within an acceptable range
     if ((cooldown - totalTime) < .005) {
         totalTime = 0;
-        shoot(getTarget());
+        float degree = getTarget();
+        //See if the degree should be shot
+        if (degree != NULL) {
+            shoot(degree);
+        }
     }
 }
 
@@ -40,4 +44,18 @@ void SnakeComponent::shoot(float degrees) {
 float SnakeComponent::getTarget() {
     //Just return something. Will be properly defined by subclasses
     return 0;
+}
+
+//Get the angles from [0-180] and extend that to 360.
+void SnakeComponent::addAngle(const vector<vector<float>>& angleList) {
+    for (vector<float> angleRange : angleList) {
+        //Translate the angle to 360 aswell
+        float lowRange = 360 - angleRange.at(1);
+        float highRange = 360 - angleRange.at(0);
+        vector<float> newAngle;
+        newAngle.push_back(lowRange);
+        newAngle.push_back(highRange);
+        validAngles.push_back(angleRange);
+        validAngles.push_back(newAngle);
+    }
 }

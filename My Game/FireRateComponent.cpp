@@ -24,29 +24,22 @@ float FireRateComponent::getTarget() {
 }
 
 void FireRateComponent::onPlace() {
-    std::function<void(SnakeComponent*)> comp = [](SnakeComponent* component) {
-            component->decreaseCooldown(100.0f);
-        };
     SnakeComponent* nextSeg = dynamic_cast<SnakeComponent*>(GetNextSegment());
     SnakeComponent* prevSeg = dynamic_cast<SnakeComponent*>(GetPrevSegment());
     if (nextSeg != nullptr) {
-        nextSeg->addEffect(comp);
+        effectedSegments.push_back(nextSeg);
     }
     if (prevSeg != nullptr) {
-        prevSeg->addEffect(comp);
+        effectedSegments.push_back(nextSeg);
+    }
+
+    for (auto i = effectedSegments.begin(); i != effectedSegments.end(); i++) {
+        (*i)->decreaseCooldown(.5f);
     }
 }
 
 void FireRateComponent::onRemove() {
-    std::function<void(SnakeComponent*)> comp = [](SnakeComponent* component) {
-        component->increaseCooldown(1.0f);
-        };
-    SnakeComponent* nextSeg = dynamic_cast<SnakeComponent*>(GetNextSegment());
-    SnakeComponent* prevSeg = dynamic_cast<SnakeComponent*>(GetPrevSegment());
-    if (nextSeg != nullptr) {
-        nextSeg->removeEffect(comp);
-    }
-    if (prevSeg != nullptr) {
-        prevSeg->removeEffect(comp);
+    for (auto i = effectedSegments.begin(); i != effectedSegments.end(); i++) {
+        (*i)->increaseCooldown(.5f);
     }
 }

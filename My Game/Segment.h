@@ -24,10 +24,12 @@ private:
     const float bendElasticity = 0.2;   //how quickly a segment will return within the max bend limit (1.0 is instant)
 
 protected:
+
     Segment* GetNextSegment() { 
         return nextSegment; 
     }
     Segment* GetPrevSegment() { return prevSegment; }
+    Vector2 GetNextVec() { return nextVec; }
 public:
     Segment(const Vector2& pos); ///< Constructor.
     virtual ~Segment();

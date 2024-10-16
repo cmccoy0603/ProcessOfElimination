@@ -24,7 +24,7 @@ void TurretComponent::trigger() {
 }
 
 void TurretComponent::shoot(float degrees) {
-    if (degrees == -1) {
+    if (degrees == NULL) {
         return;
     }
     //Find the projectiles direction

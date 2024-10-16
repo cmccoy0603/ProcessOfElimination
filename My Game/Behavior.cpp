@@ -47,7 +47,6 @@ void Behavior::BehaviorTrigger() {
 
 void Behavior::BehaviorAction() {
 	//Yeah
-	printf("Yeah\n");
 }
 
 
@@ -172,7 +171,7 @@ ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEne
 }
 
 void ShootBehavior::BehaviorAction() {
-	printf("Yeah\n");
+	//yeah
 }
 
 void ShootBehavior::GetProjectile(std::function<projectileTypes()> projFunc) {

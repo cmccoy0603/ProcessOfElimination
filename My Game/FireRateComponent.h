@@ -23,5 +23,4 @@ public:
     void move();
 
 protected:
-
 }; //Turret Component

@@ -24,5 +24,5 @@ public:
     void move();
 
 protected:
-
+    list<SnakeComponent*> effectedSegments;
 }; //Turret Component

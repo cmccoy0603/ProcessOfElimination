@@ -20,6 +20,12 @@ float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {
 	return angleRad;
 }
 
+float CCommon::GetDegrees(Vector2 posOne, Vector2 posTwo) {
+	Vector2 diff = posTwo - posOne;
+	float angleRad = atan2f(diff.y, diff.x);
+	return XMConvertToDegrees(angleRad);
+}
+
 float CCommon::GetRadiansBetween(Vector2 posOne, Vector2 posTwo) {
 	Vector2 vec(-posTwo.y, posTwo.x);
 	float b = posOne.Dot(posTwo);
