@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "SnakeComponent.h"
 #include "ComponentIncludes.h"
+#include "ObjectManager.h"
 
 Player::Player(const Vector2& pos) :
     Segment(pos){
@@ -11,6 +12,10 @@ Player::Player(const Vector2& pos) :
     tail = nullptr;
 
     m_pPlayer = this;
+
+    for (int i = 0; i < 20; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
+        addSegment();
+    }
 } //constructor
 
 void Player::draw() {
@@ -22,12 +27,41 @@ void Player::draw() {
 }
 
 void Player::move() {
-    nextVec = *m_mousePos - m_vPos;
-    m_fRoll = atan2(nextVec.y, nextVec.x);
+	CObject::move();
+    if (lastMousePos != *m_mousePos) {  //enable mouse movement if the mouse is in a new position
+        mouseMoving = true;
+        lastMousePos = *m_mousePos;
+    }
+    if (m_pKeyboard->Down('A') || m_pKeyboard->Down('D')) {   //disable mouse movement if keyboard movement inputs are held
+        mouseMoving = false;
+    }
+
+    float angleDiff = GetRadiansBetween(nextVec, *m_mousePos - m_vPos); //angle between current direction and desired direction
+    if (mouseMoving && abs(angleDiff) > 0.1) {
+        if (signbit(angleDiff)) {
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
+        }
+        else {
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
+        }
+    }
+    else {
+        if (m_pKeyboard->Down('A')) {
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
+        }
+        if (m_pKeyboard->Down('D')) {
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
+        }
+    }
+
+    m_fRoll = atan2(nextVec.y, nextVec.x);  //set the sprites rotation to match
 
     nextVec.Normalize();
 
-    if(m_pKeyboard->Down(VK_LBUTTON) && (*m_mousePos - m_vPos).Length() > 10.0){
+    bool moving = m_pKeyboard->Down(VK_LBUTTON) || m_pKeyboard->Down('W');  //moving forward
+    bool notNearMouse = !mouseMoving || (*m_mousePos - m_vPos).Length() > 10.0; //stop moving when you reach the mouse, for mouse movement only
+
+    if(moving && notNearMouse){
         m_vPos +=  nextVec * speed * m_pTimer->GetFrameTime();
     }
 
@@ -56,6 +90,7 @@ void Player::addSegment() {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
 
 }
 
@@ -74,5 +109,24 @@ void Player::addSegment(Segment* b) {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
+}
 
+void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+    CObject::CollisionResponse(b, v, obj);
+}
+
+Segment* Player::getNearestSegment(Vector2 pos) {
+    Segment* closestSegment = this;
+    float closestDist = (m_vPos - pos).Length();
+
+    for (auto i : segmentList) {
+        float dist = (i->m_vPos - pos).Length();
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestSegment = i;
+        }
+    }
+
+    return closestSegment;
 }

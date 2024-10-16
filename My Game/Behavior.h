@@ -99,6 +99,17 @@ protected:
     const float inertiaFactor = 0.1f;   ///< The strength of inertia on the movement
 }; //Follow Behavior
 
+class RunAwayBehavior :
+    public Behavior {
+
+public:
+    RunAwayBehavior(float speed, AbstractEnemy* self); ///< Constructor.
+    void BehaviorAction();  ///<What the behavior makes them do
+
+protected:
+    float speed;
+}; //Runaway Behavior
+
 class ShootBehavior :
     public Behavior {
 

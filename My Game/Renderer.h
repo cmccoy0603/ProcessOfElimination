@@ -16,4 +16,7 @@ public:
     CRenderer(); ///< Constructor.
 
     void LoadImages(); ///< Load images.
+    void DrawBox(const Vector2& min, const Vector2& max, const Color& color);
+    void DrawSphere(const Vector2& center, float radius, const Color& color);
+
 }; //CRenderer

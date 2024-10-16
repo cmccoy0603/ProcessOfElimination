@@ -2,7 +2,7 @@
 /// \brief Code for the object manager class CObjectManager.
 
 #include "ObjectManager.h"
-
+#include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
 
@@ -11,6 +11,8 @@ CObjectManager::CObjectManager() {
 
 CObjectManager::~CObjectManager() {
     for (auto const& p : m_stdObjectList) //for each object
+        delete p; //delete object
+    for (auto const& p : m_collisionList) //for each object
         delete p; //delete object
 } //destructor
 
@@ -36,13 +38,43 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
     }
     m_stdObjectList.push_back(obj);
+    addCollisionObject(obj);
     return obj;
+}
+
+
+//Creates a projectile by calling the create function and assigns its team
+Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject* source) {
+    CObject* obj = create(t, v);
+    Projectile* proj = dynamic_cast<Projectile*>(obj);
+    proj->team = source->team;
+    return proj;
+}
+
+void CObjectManager::addCollisionObject(CObject* obj) {
+    m_collisionList.push_back(obj);
 }
 
 
 void CObjectManager::CullDeadObjects() {
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
+        if ((*i)->isDead()) {
+            delete* i; //delete object
+
+            //Remove it from the collision list aswell as the obj list
+            auto itCollision = std::find(m_collisionList.begin(), m_collisionList.end(), *i);
+            if (itCollision != m_collisionList.end()) {
+                m_collisionList.erase(itCollision);
+            }
+            i = m_stdObjectList.erase(i);
+        } //if
+
+        else ++i; //advance to next object
+    } //for
+
+    //Loop through the collision list and get rid of dead objects
+    for (auto i = m_collisionList.begin(); i != m_collisionList.end();) {
         if ((*i)->isDead()) {
             delete* i; //delete object
             i = m_stdObjectList.erase(i); //remove from object list and advance to next object
@@ -79,6 +111,8 @@ void CObjectManager::move() {
     for (auto const& p : m_stdObjectList) //for each object
         p->move();
     CullDeadObjects();
+	BroadPhase();
+
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
@@ -111,3 +145,21 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
+void CObjectManager::BroadPhase() {
+    for (std::list<CObject*>::iterator i = m_collisionList.begin(); i != m_collisionList.end(); i++) {
+        for (std::list<CObject*>::iterator j = i; (++j) != m_collisionList.end();) {
+            narrowPhase(*i, *j);
+        }
+    }
+
+} //BroadPhase
+
+void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
+    if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
+        Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
+        collisionNormal.Normalize();
+        obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
+        obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
+    }
+}//Narrow Phase

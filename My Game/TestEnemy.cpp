@@ -23,8 +23,8 @@ TestEnemy::TestEnemy(const Vector2& pos)
     //Add shotgun shoot
     Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 3, 20, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
-    shotGunBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
-    //behaviors.push_back(shotGunBehavior);
+    shotGunBehavior->SetTarget([&]() {return m_pPlayer->getNearestSegment(m_vPos)->m_vPos; });
+    behaviors.push_back(shotGunBehavior);
 
     SeriesBehavior* series = new SeriesBehavior(1.0, this);
     series->addPeriods({ 2.0f, 3.0f });
@@ -34,8 +34,8 @@ TestEnemy::TestEnemy(const Vector2& pos)
 
     /*
     //Just follows the player
-    Behavior* followBehavior = new FollowBehavior(175, this);
-    followBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700; });
+    Behavior* followBehavior = new FollowBehavior(125, this);
+    followBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700 && m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) > 300; });
     followBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(followBehavior);
     */

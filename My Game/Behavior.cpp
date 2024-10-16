@@ -162,6 +162,16 @@ void StayInRangeBehavior::BehaviorAction() {
 	enemy->m_vPos += velocity * m_pTimer->GetFrameTime();
 	enemy->velocity = velocity;
 	
+//Run away Behavior
+RunAwayBehavior::RunAwayBehavior(float speed, AbstractEnemy* self) : Behavior(0, 0, self) {
+	this->speed = speed;
+}
+
+void RunAwayBehavior::BehaviorAction() {
+	//Go Away the target
+	Vector2 velocity = -(targetFunc() - enemy->m_vPos);
+	velocity.Normalize();
+	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
 }
 
 //Shoot Behavior
@@ -184,7 +194,7 @@ LinearShoot::LinearShoot(float period, float delay, float speed, AbstractEnemy* 
 }
 
 void LinearShoot::BehaviorAction() {
-	Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+	Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
@@ -205,7 +215,7 @@ void RadialShoot::BehaviorAction() {
 	float degs = 0;
 	Vector2 velocity;
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 		
 		float rads = XMConvertToRadians(degs + (degreeBetween * i));
 
@@ -232,7 +242,7 @@ void ShotgunShoot::BehaviorAction() {
 	Vector2 velocity;
 	//Shoot all of the shots
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 
 		//Get the radians of the current 
 		float rads = XMConvertToRadians(startDeg + (degGap * i));
