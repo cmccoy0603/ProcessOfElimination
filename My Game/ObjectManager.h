@@ -13,7 +13,9 @@
 #include "AbstractEnemy.h"
 #include "Projectile.h"
 #include "DefaultTurret.h"
+#include "FireRateComponent.h"
 #include "TestEnemy.h"
+#include "CurrencyDrop.h"
 
 using namespace std;
 

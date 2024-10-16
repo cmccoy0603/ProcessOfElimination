@@ -28,7 +28,6 @@ private:
     Vector2 m_vVelocity = Vector2::Zero;  ///< Velocity of the object.
 	BoundingSphere m_Sphere; ///< Bounding sphere.
 	BoundingBox m_Aabb; ///< Axis-aligned bounding box.
-    //bool m_bDead = false; ///< Is dead or not.
     //bool CheckOverlap(const BoundingBox& , const BoundingBox&, Vector2& , Vector2& ) const;
 
 	void CreateBoundingShapes(); ///< Create bounding shapes.
@@ -40,6 +39,7 @@ public:
     
     void kill();
     bool isDead();
+    virtual void onDeath();
 
     teams team;
 }; //CObject#pragma once

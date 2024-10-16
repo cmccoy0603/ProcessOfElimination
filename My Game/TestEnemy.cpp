@@ -16,24 +16,32 @@ TestEnemy::TestEnemy(const Vector2& pos)
     */
 
     //Add radial shoot
-    Behavior* radialBehavior = new RadialShoot(1, 1.5, 375, 6, this);
+    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 375, 6, this);
     //radialBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
-    behaviors.push_back(radialBehavior);
+    //behaviors.push_back(radialBehavior);
 
     //Add shotgun shoot
-    Behavior* shotGunBehavior = new ShotgunShoot(1, 1.0, 450, 4, 20, this);
+    Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 3, 20, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->getNearestSegment(m_vPos)->m_vPos; });
     behaviors.push_back(shotGunBehavior);
 
+    SeriesBehavior* series = new SeriesBehavior(1.0, this);
+    series->addPeriods({ 2.0f, 3.0f });
+    series->addBehavior(shotGunBehavior);
+    series->addBehavior(radialBehavior);
+    behaviors.push_back(series);
+
+    /*
     //Just follows the player
     Behavior* followBehavior = new FollowBehavior(125, this);
     followBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700 && m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) > 300; });
     followBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(followBehavior);
+    */
 
-    Behavior* notFollow = new RunAwayBehavior(100, this);
-    notFollow->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 300 && !(m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) > 300); });
-    notFollow->SetTarget([&]() {return m_pPlayer->m_vPos; });
-    behaviors.push_back(notFollow);
+    //Testing stayInRange behavior
+    Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, this);
+    stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
+    behaviors.push_back(stayInRange);
 }

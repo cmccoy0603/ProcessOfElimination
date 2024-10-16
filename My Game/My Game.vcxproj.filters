@@ -21,6 +21,9 @@
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="Behavior.cpp" />
+    <ClCompile Include="CurrencyDrop.cpp" />
+    <ClCompile Include="PickupableObject.cpp" />
+    <ClCompile Include="FireRateComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -44,6 +47,9 @@
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="Behavior.h" />
+    <ClInclude Include="CurrencyDrop.h" />
+    <ClInclude Include="PickupableObject.h" />
+    <ClInclude Include="FireRateComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

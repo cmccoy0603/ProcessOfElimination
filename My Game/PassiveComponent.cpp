@@ -3,8 +3,8 @@
 #include "PassiveComponent.h"
 #include "ComponentIncludes.h"
 
-PassiveComponent::PassiveComponent(const Vector2& pos, float cooldown) :
-    SnakeComponent(pos, true, cooldown) {
+PassiveComponent::PassiveComponent(const Vector2& pos, bool isAuto, float cooldown) :
+    SnakeComponent(pos, isAuto, cooldown) {
     //Whatever in constructor
     onPlace();
 } //constructor
@@ -29,5 +29,9 @@ float PassiveComponent::getTarget() {
 }
 
 void PassiveComponent::onPlace() {
+    //Do nothing, should be overrided by its children?
+}
+
+void PassiveComponent::onRemove() {
     //Do nothing, should be overrided by its children?
 }

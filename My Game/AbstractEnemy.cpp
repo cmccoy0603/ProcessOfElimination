@@ -10,6 +10,10 @@ AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vect
 }
 
 AbstractEnemy::~AbstractEnemy() {
+    for (Behavior* behavior : behaviors) {
+        delete behavior;
+    }
+    behaviors.clear();
 }
 
 void AbstractEnemy::onDeath() {
@@ -25,17 +29,15 @@ void AbstractEnemy::move() {
     for (auto i = behaviors.begin(); i != behaviors.end(); i++) {
         (*i)->BehaviorTrigger();
     }
-    /*
-    switch (type) {
-        case moveType::Moving:
-            break;
-        case moveType::Stationary:
-            break;
-    }
-    */
     LivingEntity::move();
 }
 
 void AbstractEnemy::dropScrap() {
-    //Drop scrap at position... somehow
+    //Drop scrap at position
+    CObject* object = m_pObjectManager->create(eGameObjects::Scrap, m_vPos);
+    CurrencyDrop* scrapDrop = dynamic_cast<CurrencyDrop*>(object);
+    if (scrapDrop != nullptr) {
+        scrapDrop->scrapAmt = m_scrapAmt;
+    }
+    //TODO: Play a sound
 }

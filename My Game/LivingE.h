@@ -11,8 +11,12 @@ public:
     void takeDamage(float amount);
     void move();
     virtual void onDeath();
+    void heal(float healAmt);
+    void setHealth(float healthAmt);
+    Vector2 velocity;
 
 protected:
+    float m_maxHealth;
     float m_health;
     float m_damage;
     float m_speed;

@@ -8,6 +8,7 @@
 #include "Component.h"
 #include "Common.h"
 #include "Settings.h"
+#include <vector>
 
 using namespace std;
 
@@ -24,26 +25,52 @@ class Behavior :
 
 private:
     float period;
-    float delay;
-    float timeStarted;
-    float timeElapsed;
-    bool start = false;
 
 protected:
     AbstractEnemy* enemy;
     list <std::function<bool()>> conditions;
     std::function<Vector2()> targetFunc;
     Vector2 target;
+    float delay;
+    float timeStarted;
+    float timeElapsed;
+    bool start = false;
 
 public:
     Behavior(float period, float delay, AbstractEnemy* self); ///< Constructor.
     void AddCondition(std::function<bool()> condition);    ///<Add a condition to the Behavior. So it only triggers when the condition is true (kind of terrible)
     void SetTarget(std::function<Vector2()> targetFunc);
-    void BehaviorTrigger(); ///<Should be called every move update. Checks period to see if the action should be triggered
+    virtual void BehaviorTrigger(); ///<Should be called every move update. Checks period to see if the action should be triggered
     virtual void BehaviorAction();  ///<What the behavior makes them do
 
 
 }; //Behavior
+
+//Series Behavior
+//The idea is that this takes in a list of behaviors and preforms each of their actions after a period
+//Can also take a custom period between each behavior (ie. 3 seconds, 4 seconds, 2 seconds, back to the first one)
+//This will be so that an enemy can go between shooting different patterns... yeah
+class SeriesBehavior :
+    public Behavior {
+
+public:
+    SeriesBehavior(float delay, AbstractEnemy* self); ///< Constructor.
+    ~SeriesBehavior();
+    void BehaviorAction();  ///<What the behavior makes them do
+    void BehaviorTrigger();
+    void addPeriods(const std::initializer_list<float>& periods);  ///< The list of periods that the 
+    void addBehavior(Behavior* behavior);
+
+private:
+    vector<Behavior*> behaviorList;
+    float* periodList;
+    int periodIndex;
+    int behaviorIndex;
+    int size;
+    float currentPeriod;
+
+    
+}; //Series Behavior
 
 //Follow Behavior
 
@@ -56,6 +83,20 @@ public:
 
 protected:
     float speed;
+}; //Follow Behavior
+
+class StayInRangeBehavior :
+    public Behavior {
+
+public:
+    StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self); ///< Constructor.
+    void BehaviorAction();  ///<What the behavior makes them do
+
+protected:
+    float maxSpeed;     ///< The max speed the enemy will be in
+    float innerRadius;  ///< The inner radius that the enemy will try to stay out of
+    float outerRadius;  ///< The outer radius that if the enemy is in range of will go towards target
+    const float inertiaFactor = 0.1f;   ///< The strength of inertia on the movement
 }; //Follow Behavior
 
 class RunAwayBehavior :

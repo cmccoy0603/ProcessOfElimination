@@ -65,16 +65,17 @@ void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CO
 
 void CObject::kill() {
     m_bDead = true;
+    onDeath();
 }
 
 bool CObject::isDead() {
     return m_bDead;
 }
 
-//void CObject::drawBoundingBox() {
-//    // Assuming m_pRenderer is a pointer to your renderer and it has a method to draw a box
-//    m_pRenderer->DrawBox(m_Aabb.min, m_Aabb.max, Color::Red); // Replace Color::Red with your color class
-//}
+void CObject::onDeath() {
+    //Should be overriden by children
+}
+
 
 //void CObject::drawBoundingSphere() {
 //    // Assuming m_pRenderer is a pointer to your renderer and it has a method to draw a sphere
