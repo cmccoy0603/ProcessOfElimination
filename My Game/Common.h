@@ -37,4 +37,5 @@ public:
     static float GetDegrees(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin in degrees
     static float GetRadiansBetween(Vector2, Vector2);   ///< This function returns the angle from the first vector to the second. note that this angle is signed so order matters
     static Vector2 RotateVector(Vector2, float);    ///< This function returns the input vector rotated around its origin by the specified amount of radians
+    static float MeasureTextWidth(const wchar_t* text);
 }; //CCommon

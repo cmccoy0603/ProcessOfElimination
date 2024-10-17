@@ -29,6 +29,7 @@ class CGame:
     void KeyboardHandler(); ///< The keyboard handler.
     void RenderFrame(); ///< Render an animation frame.
     void DisplayPos();
+    void DisplayScrap();
 
   public:
     ~CGame(); ///< Destructor.

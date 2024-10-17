@@ -17,9 +17,8 @@ AbstractEnemy::~AbstractEnemy() {
 }
 
 void AbstractEnemy::onDeath() {
-    LivingEntity::onDeath();
-    //TODO: Drop scrap at this position
     dropScrap();
+    LivingEntity::onDeath();
 }
 
 void AbstractEnemy::move() {

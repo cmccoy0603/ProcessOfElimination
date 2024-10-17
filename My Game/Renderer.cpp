@@ -34,4 +34,16 @@ void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& col
 	// Implement the logic to draw a sphere with the given center and radius with the given color
 }
 
+float CRenderer::MeasureTextWidth(const wchar_t* text) {
+    //Make sure the font is real
+    if (m_pFont == nullptr) {
+        return 0.0f;
+    }
+
+    //Get the bounds using the fun font method
+    RECT bounds = m_pFont->MeasureDrawBounds(text, XMFLOAT2(0.0f, 0.0f));
+    //Return the width
+    return static_cast<float>(bounds.right - bounds.left);
+}
+
 

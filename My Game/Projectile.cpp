@@ -19,7 +19,7 @@ void Projectile::move() {
 	CObject::move();
     //Delete the projectile after 10 seconds of being on the screen
     if (m_pTimer->GetTime() - lifeTime > 5) {
-        kill();
+        onDeath();
     }
     m_vPos += m_direction * m_speed * m_pTimer->GetFrameTime();
 }
@@ -32,7 +32,7 @@ void Projectile::CollisionResponse(const BoundingBox& aabb, const Vector2& norm,
 
     //Just kill the projectile when it hits something
     if (!m_bDead) {
-        m_bDead = true; //mark object for deletion
+        onDeath();  ///<Kill the projectile by calling onDeath :)
 
     }
 }
