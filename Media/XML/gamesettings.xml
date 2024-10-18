@@ -12,6 +12,7 @@
   <sprites path="Media\Images">
     <sprite name="logo" file="logo.png"/>
     <sprite name="ball" file="ball.tif"/>
+    <sprite name="line" file="line.png"/>
   </sprites>
 
   <!-- sound -->

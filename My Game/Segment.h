@@ -18,6 +18,8 @@ protected:
     Vector2 nextVec;    //vector towards the next segment
     Vector2 prevVec;    //vector towards the previous segment
     float angle;    //angle between nextVec and the next segments nextVec
+
+    bool isEmpty = true;    ///<See if the segment has been replaced already. 
     
     const float segmentDistance = 50.0; //the distance segments will maintain between eachother 
     const float maxBend = PI/8.0; //the max angle a segment can have between the next segment
@@ -35,5 +37,6 @@ public:
     virtual ~Segment();
     void move();
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+    bool getIsEmpty() { return isEmpty; }
 
 }; //Segment

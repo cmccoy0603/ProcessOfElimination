@@ -131,3 +131,39 @@ Segment* Player::getNearestSegment(Vector2 pos) {
 
     return closestSegment;
 }
+
+bool Player::replaceSegment(Segment* newSeg) {
+    bool replaced = false;
+    //Loop through all of the segments
+    for (auto i = segmentList.begin(); i != segmentList.end(); i++) {
+        //Find one that can be updated
+        if ((*i)->getIsEmpty() && !replaced) {
+            //Set up the new segments pointers
+            Segment* old = (*i);
+            Segment* prev = old->GetPrevSegment();
+            newSeg->nextSegment = old->nextSegment;
+            newSeg->prevSegment = old->prevSegment;
+            if (prev != nullptr) {
+                prev->nextSegment = newSeg;
+            }
+            else {
+                //This segment must be the tail, so set it as the tail.
+                tail = newSeg;
+            }
+            newSeg->nextSegment->prevSegment = newSeg;
+
+            //Replace the old segment with the new one
+            *i = newSeg;
+            //Add the new segment to the object manager
+            m_pObjectManager->addCollisionObject(newSeg);
+            //Delete the old segment to free up space
+            old->kill();
+            replaced = true;
+
+        }
+    }
+    if (!replaced) {
+        delete newSeg;
+    }
+    return replaced;
+}

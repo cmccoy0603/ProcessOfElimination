@@ -10,6 +10,8 @@ SnakeComponent::SnakeComponent(const Vector2& pos, bool isAuto, float cooldown) 
     this->isAuto = isAuto;
     this->cooldown = cooldown;
     totalTime = 0;
+
+    isEmpty = false;
 } //constructor
 
 void SnakeComponent::move() {

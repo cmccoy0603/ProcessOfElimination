@@ -10,6 +10,7 @@
 //forward declarations to make the compiler less stroppy
 
 class CObjectManager;
+class UIManager;
 class CRenderer;
 class Player;
 
@@ -28,6 +29,7 @@ class CCommon {
 protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
+    static UIManager* m_pUIManager;
     static Player* m_pPlayer; ///< Pointer to the player.
     static Vector2* m_mousePos;
     static int* m_scrapAmt;
