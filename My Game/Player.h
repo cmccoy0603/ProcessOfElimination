@@ -39,5 +39,7 @@ public:
     void addSegment(Segment*);
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 
+    bool replaceSegment(Segment*);  ///<Replaces first empty segment
+
     Segment* getNearestSegment(Vector2 pos); ///< Returns a pointer to the segment closest to the given position, useful for enemy targeting
 }; //Player

@@ -6,6 +6,8 @@
 #include "GameDefines.h"
 #include "SpriteRenderer.h"
 
+using namespace std;
+
 /// \brief The renderer.
 ///
 /// CRenderer handles the game-specific rendering tasks, relying on
@@ -16,8 +18,11 @@ public:
     CRenderer(); ///< Constructor.
 
     void LoadImages(); ///< Load images.
-    void DrawBox(const Vector2& min, const Vector2& max, const Color& color);
+    void DrawBox(const Vector2& center, float length);
     void DrawSphere(const Vector2& center, float radius, const Color& color);
 
+    void DrawScreenTextScaled(const wchar_t* text, const Vector2& p, float scale, XMVECTORF32 color = Colors::Black);
+
     float MeasureTextWidth(const wchar_t* text);
+    float GetTextScale(float constraintWidth, float constraintHeight, wstring text);
 }; //CRenderer

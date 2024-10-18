@@ -85,7 +85,7 @@ void CObjectManager::CullDeadObjects() {
     for (auto i = m_collisionList.begin(); i != m_collisionList.end();) {
         if ((*i)->isDead()) {
             delete* i; //delete object
-            i = m_stdObjectList.erase(i); //remove from object list and advance to next object
+            i = m_collisionList.erase(i); //remove from object list and advance to next object
         } //if
 
         else ++i; //advance to next object

@@ -24,6 +24,7 @@
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="FireRateComponent.cpp" />
+    <ClCompile Include="UIManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -50,6 +51,7 @@
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="FireRateComponent.h" />
+    <ClInclude Include="UIManager.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

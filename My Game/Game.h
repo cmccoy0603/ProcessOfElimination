@@ -8,6 +8,7 @@
 #include "Settings.h"
 #include "Common.h"
 #include "ObjectManager.h"
+#include "UIManager.h"
 #include "Renderer.h"
 
 /// \brief The game class.

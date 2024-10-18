@@ -10,6 +10,7 @@
 
 CRenderer* CCommon::m_pRenderer = nullptr;
 CObjectManager* CCommon::m_pObjectManager = nullptr;
+UIManager* CCommon::m_pUIManager = nullptr;
 Player* CCommon::m_pPlayer = nullptr;
 Vector2* CCommon::m_mousePos = nullptr;
 int* CCommon::m_scrapAmt = nullptr;

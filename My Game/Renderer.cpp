@@ -5,6 +5,8 @@
 #include "ComponentIncludes.h"
 #include "Abort.h"
 
+using namespace std;
+
 CRenderer::CRenderer() :
 	LSpriteRenderer(eSpriteMode::Batched2D) {
 } //constructor
@@ -23,11 +25,23 @@ void CRenderer::LoadImages() {
 
 	Load(eSprite::LogoSprite, "logo");
 	Load(eSprite::Ball, "ball");
+    Load(eSprite::Line, "line");
 
 	EndResourceUpload();
 } //LoadImages
-void CRenderer::DrawBox(const Vector2& min, const Vector2& max, const Color& color) {
+void CRenderer::DrawBox(const Vector2& center, float length) {
 	// Implement the logic to draw a box from min to max with the given color
+    //Get the four points
+    Vector2 topLeft = Vector2(center.x - length, center.y + length);
+    Vector2 topRight = Vector2(center.x + length, center.y + length);
+    Vector2 bottomLeft = Vector2(center.x - length, center.y - length);
+    Vector2 bottomRight = Vector2(center.x + length, center.y - length);
+
+    //Draw the lines connecting all the points
+    DrawLine(eSprite::Line, topLeft, topRight); ///<The top line
+    DrawLine(eSprite::Line, bottomLeft, bottomRight); ///<The bottom line
+    DrawLine(eSprite::Line, topLeft, bottomLeft); ///<The left line
+    DrawLine(eSprite::Line, topRight, bottomRight); ///<The right line
 }
 
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
@@ -40,10 +54,26 @@ float CRenderer::MeasureTextWidth(const wchar_t* text) {
         return 0.0f;
     }
 
+
     //Get the bounds using the fun font method
     RECT bounds = m_pFont->MeasureDrawBounds(text, XMFLOAT2(0.0f, 0.0f));
     //Return the width
     return static_cast<float>(bounds.right - bounds.left);
 }
 
+//Returns a font scale so it can fit within a certain box constraint
+float CRenderer::GetTextScale(float constraintWidth, float constraintHeight, wstring text) {
+    Vector2 textSize = m_pFont->MeasureString(text.c_str());
+    float scaleWidth = constraintWidth / textSize.x;
+    float scaleHeight = constraintHeight / textSize.y;
+    return std::fmin(scaleWidth, scaleHeight);
+}
 
+void CRenderer::DrawScreenTextScaled(const wchar_t* text, const Vector2& p, float scale, XMVECTORF32 color) {
+    if (m_pFont == nullptr) {
+        return;
+    }
+
+    //Draw the string with the scale
+    m_pFont->DrawString(m_pSpriteBatch.get(), text, p, color, 0.0f, Vector2::Zero, scale);
+}
