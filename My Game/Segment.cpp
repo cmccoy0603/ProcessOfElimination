@@ -45,14 +45,17 @@ void Segment::move() {
     m_fRoll = atan2(nextVec.y, nextVec.x);
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
 
+    segmenthealth += regenRate * m_pTimer->GetFrameTime();
     if (disabled) {
-        segmenthealth += regenRate * m_pTimer->GetFrameTime();
         if (segmenthealth >= segmentMaxHealth){
             segmenthealth = segmentMaxHealth;
             disabled = false;
             printf("segment regenerated\n");
             m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
         }
+    }
+    else if (segmenthealth >= segmentMaxHealth) {
+        segmenthealth = segmentMaxHealth;
     }
 } //move
 

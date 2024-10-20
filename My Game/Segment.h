@@ -27,7 +27,7 @@ protected:
 
     float segmentMaxHealth = 20.0;
     float segmenthealth = segmentMaxHealth;
-    float regenRate = 0.5;
+    float regenRate = 1.0;
     bool disabled = false;
 
 protected:
