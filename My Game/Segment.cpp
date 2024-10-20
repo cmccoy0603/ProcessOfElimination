@@ -4,6 +4,7 @@
 #include "Segment.h"
 #include "Player.h"
 #include "ComponentIncludes.h"
+#include "Projectile.h"
 
 Segment::~Segment() {
 }
@@ -56,17 +57,15 @@ void Segment::move() {
 } //move
 
 void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject* obj) {
-    if (obj->team == team) {
-        return;
-    }
-    
-    if (!disabled) {
-        segmenthealth -= 1;
+    if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && obj->team != team) {
+        if (!disabled) {
+            segmenthealth -= proj->m_damage;
         
-        if (segmenthealth <= 0) {
-            player->takeDamage(segmentMaxHealth);
-            disabled = true;
-            m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
+            if (segmenthealth <= 0) {
+                player->takeDamage(segmentMaxHealth);
+                disabled = true;
+                m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
+            }
         }
     }
 }
