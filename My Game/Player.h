@@ -23,6 +23,9 @@ private:
     float speed = 500.0;    // movement speed
     float rotationSpeed = 5.0;    // speed that the head rotates when aiming
 
+    float maxHealth = 100.0;
+    float currentHealth = 100.0;
+
     list<Segment*> segmentList; // list of all segments except the head
 
     Segment* tail; // the current last segment
@@ -38,6 +41,9 @@ public:
     void addSegment();
     void addSegment(Segment*);
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+
+    void takeDamage(int);
+    void death();
 
     bool replaceSegment(Segment*);  ///<Replaces first empty segment
 

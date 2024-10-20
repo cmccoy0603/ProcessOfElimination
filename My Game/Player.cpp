@@ -143,6 +143,11 @@ bool Player::replaceSegment(Segment* newSeg) {
             Segment* prev = old->GetPrevSegment();
             newSeg->nextSegment = old->nextSegment;
             newSeg->prevSegment = old->prevSegment;
+            newSeg->player = old->player;
+
+            newSeg->m_vPos = old->m_vPos;   //set the new segments position and rotation so it doesnt pop in
+            newSeg->nextVec = old->nextVec;
+
             if (prev != nullptr) {
                 prev->nextSegment = newSeg;
             }
@@ -166,4 +171,18 @@ bool Player::replaceSegment(Segment* newSeg) {
         delete newSeg;
     }
     return replaced;
+}
+
+void Player::takeDamage(int damage) {
+    currentHealth -= damage;
+
+    printf("segment disabled, took %d damage\n", damage);
+
+    if (currentHealth <= 0) {
+        death();
+    }
+}
+
+void Player::death() {
+    printf("you died :(\n");  //make this do something later
 }

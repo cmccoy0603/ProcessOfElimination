@@ -2,6 +2,7 @@
 /// \brief Code for the game object class Segment.
 
 #include "Segment.h"
+#include "Player.h"
 #include "ComponentIncludes.h"
 
 Segment::~Segment() {
@@ -42,10 +43,32 @@ void Segment::move() {
     direction.Normalize();
     m_fRoll = atan2(nextVec.y, nextVec.x);
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
+
+    if (disabled) {
+        segmenthealth += regenRate * m_pTimer->GetFrameTime();
+        if (segmenthealth >= segmentMaxHealth){
+            segmenthealth = segmentMaxHealth;
+            disabled = false;
+            printf("segment regenerated\n");
+            m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+        }
+    }
 } //move
 
 void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject* obj) {
-    //Nothing
+    if (obj->team == team) {
+        return;
+    }
+    
+    if (!disabled) {
+        segmenthealth -= 1;
+        
+        if (segmenthealth <= 0) {
+            player->takeDamage(segmentMaxHealth);
+            disabled = true;
+            m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
+        }
+    }
 }
 
 

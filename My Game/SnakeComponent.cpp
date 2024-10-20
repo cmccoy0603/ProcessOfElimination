@@ -25,6 +25,9 @@ void SnakeComponent::trigger() {
     if (!isAuto) {
         return;
     }
+    if (disabled) {
+        return;
+    }
     totalTime += m_pTimer->GetFrameTime();
 
     //See if the cooldown and totaltime are within an acceptable range

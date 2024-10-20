@@ -25,6 +25,11 @@ protected:
     const float maxBend = PI/8.0; //the max angle a segment can have between the next segment
     const float bendElasticity = 0.2;   //how quickly a segment will return within the max bend limit (1.0 is instant)
 
+    float segmentMaxHealth = 5.0;
+    float segmenthealth = segmentMaxHealth;
+    float regenRate = 0.5;
+    bool disabled = false;
+
 protected:
 
     Segment* GetNextSegment() { 
