@@ -32,5 +32,5 @@ public:
     void draw();
     void move(); 
     void addSegment();
-    void addSegment(Segment*);
+    //void addSegment();
 }; //Player

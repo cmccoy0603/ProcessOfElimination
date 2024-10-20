@@ -23,6 +23,9 @@ void CRenderer::LoadImages() {
 
 	Load(eSprite::LogoSprite, "logo");
 	Load(eSprite::Ball, "ball");
+	Load(eSprite::Rat, "rat");
+	Load(eSprite::Snake_head, "snake_head");
+	Load(eSprite::Snake_tail, "snake_tail");
 
 	EndResourceUpload();
 } //LoadImages

@@ -5,7 +5,7 @@
 #include "ComponentIncludes.h"
 
 SnakeComponent::SnakeComponent(const Vector2& pos, bool isAuto, float cooldown) :
-    Segment(pos) {
+    Segment(pos, eSprite::Snake_head) {  // Pass the appropriate sprite type here
     //Whatever in constructor
     this->isAuto = isAuto;
     this->cooldown = cooldown;
