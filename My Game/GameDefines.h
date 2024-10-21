@@ -13,21 +13,22 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-  LogoSprite,Ball,Rat,Snake_head,Snake_tail,
+<<<<<<< My Game/GameDefines.h
+  LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail,
   Size  //MUST BE LAST
 }; //eSprite
 
 
 
 enum class eGameObjects : UINT {	//possibly not a good implementation, look into other ways of doing this
-	Player, Projectile, HeadComp, BasicTurret, Enemy1, Enemy2, Size
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, Scrap, Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
 	Basic, Size
 };
 
-enum moveType {	//enemy movement type
-	Stationary, Moving
+enum teams {
+	SNAKE, PREY
 };
 #endif //__L4RC_GAME_GAMEDEFINES_H__

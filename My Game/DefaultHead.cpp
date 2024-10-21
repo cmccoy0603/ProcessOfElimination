@@ -4,5 +4,5 @@
 #include "ComponentIncludes.h"
 
 DefaultHead::DefaultHead(const Vector2& pos) :
-    HeadComponent(pos, .5f, 5, 150, projectileTypes::Basic) {
+    HeadComponent(pos, .75, 5, 450, projectileTypes::Basic) {
 } //constructor

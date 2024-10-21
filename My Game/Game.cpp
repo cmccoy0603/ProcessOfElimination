@@ -14,6 +14,7 @@
 CGame::~CGame(){
   delete m_pRenderer;
   delete m_pObjectManager;
+  delete m_pUIManager;
 } //destructor
 
 /// Create the renderer and the sprite descriptor load images and sounds, and
@@ -25,8 +26,11 @@ void CGame::Initialize(){
   m_pRenderer->LoadImages(); //load images from xml file list
 
   m_mousePos = new Vector2(0, 0);
+  m_scrapAmt = new int;
+  *m_scrapAmt = 0;
 
   m_pObjectManager = new CObjectManager;
+  m_pUIManager = new UIManager;
 
   BeginGame();
 } //Initialize
@@ -66,11 +70,100 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown(VK_SPACE))
       m_pPlayer->addSegment();
 
+  //Handle buying stuff. This should be called done elsewhere after milestone 1
+  if (m_pKeyboard->TriggerDown('1')) {
+      //Buy basic turret
+      //see if the player has enough money to buy whatever
+      if (*m_scrapAmt >= 20) {
+          //See if there is an empty spot
+          if (m_pPlayer->replaceSegment(new DefaultTurret(m_pPlayer->m_vPos))) {
+              *m_scrapAmt -= 20;
+          }
+          else {
+              printf("No empty segments");
+          }
+      }
+      else {
+          printf("Not enough money");
+      }
+  }
+
+  //Handle buying stuff. This should be called done elsewhere after milestone 1
+  if (m_pKeyboard->TriggerDown('2')) {
+      //Buy fireRate
+      //see if the player has enough money to buy whatever
+      if (*m_scrapAmt >= 30) {
+          FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
+          //See if there is an empty spot
+          if (m_pPlayer->replaceSegment(fireRate)) {
+              *m_scrapAmt -= 30;
+              fireRate->onPlace();
+          }
+          else {
+              printf("No empty segments");
+          }
+      }
+      else {
+          printf("Not enough money");
+      }
+  }
+
+  //Handle buying stuff. This should be called done elsewhere after milestone 1
+  if (m_pKeyboard->TriggerDown('3')) {
+      //Buy shotgun turret
+      //see if the player has enough money to buy whatever
+      if (*m_scrapAmt >= 25) {
+          //See if there is an empty spot
+          //TODO: Replace this with a shotgun turret
+          if (m_pPlayer->replaceSegment(new DefaultTurret(m_pPlayer->m_vPos))) {
+              *m_scrapAmt -= 25;
+          }
+          else {
+              printf("No empty segments");
+          }
+      }
+      else {
+          printf("Not enough money");
+      }
+  }
+
+  //Handle buying stuff. This should be called done elsewhere after milestone 1
+  if (m_pKeyboard->TriggerDown('4')) {
+      //Buy sniper turret
+      //see if the player has enough money to buy whatever
+      if (*m_scrapAmt >= 40) {
+          //See if there is an empty spot
+          //TODO: Replace this with a sniper turret
+          if (m_pPlayer->replaceSegment(new DefaultTurret(m_pPlayer->m_vPos))) {
+              *m_scrapAmt -= 40;
+          }
+          else {
+              printf("No empty segments");
+          }
+      }
+      else {
+          printf("Not enough money");
+      }
+  }
+
+
+
+  /*
   if (m_pKeyboard->TriggerDown('K'))
       m_pPlayer->addSegment();  //new DefaultTurret(m_pPlayer->m_vPos)
 
+  if (m_pKeyboard->TriggerDown('B')) {
+      FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
+      m_pPlayer->addSegment(fireRate);
+      fireRate->onPlace();
+  }
+  */
+
   if (m_pKeyboard->TriggerDown('E'))
-      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, 900), m_pRandom->randn(0, 800)));
+      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+
+  if (m_pKeyboard->TriggerDown('M'))
+      *m_scrapAmt += 20;
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
@@ -84,10 +177,12 @@ void CGame::DisplayPos() {
     m_pRenderer->DrawScreenText(s.c_str(), m_vWinCenter); //draw to screen
 }
 
+
 void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   m_pObjectManager->draw(); //draw all objects
+  m_pUIManager->draw();
   //DisplayPos();
 
 

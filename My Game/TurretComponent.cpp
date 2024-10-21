@@ -8,6 +8,7 @@
 TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
     SnakeComponent(pos, true, cooldown) {
     //Whatever in constructor
+    m_f4Tint = Vector4(1.0, 0.5, 0.5, 1.0); //make turrets red so you can tell where they are, remove once they have unique sprites
     this->damage = damage;
     projectile = projType;
     projSpeed = speed;
@@ -24,7 +25,7 @@ void TurretComponent::trigger() {
 }
 
 void TurretComponent::shoot(float degrees) {
-    if (degrees == -1) {
+    if (degrees == NULL) {
         return;
     }
     //Find the projectiles direction
@@ -32,7 +33,7 @@ void TurretComponent::shoot(float degrees) {
     vel->Normalize();
 
     //Then spawn in the projectile and set its velocity/speed
-    Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
+    Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
     proj->m_direction = *vel;
     proj->m_speed = projSpeed;
     proj->m_damage = damage;

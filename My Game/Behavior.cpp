@@ -47,7 +47,6 @@ void Behavior::BehaviorTrigger() {
 
 void Behavior::BehaviorAction() {
 	//Yeah
-	printf("Yeah\n");
 }
 
 
@@ -63,6 +62,119 @@ void FollowBehavior::BehaviorAction() {
 	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
 }
 
+//Series Behavior
+SeriesBehavior::SeriesBehavior(float delay, AbstractEnemy* self) : Behavior(0, delay, self) {
+	periodIndex = 0;
+	behaviorIndex = 0;
+	currentPeriod = 10;
+	size = 0;
+
+}
+
+SeriesBehavior::~SeriesBehavior() {
+	delete[] periodList;
+	for(Behavior* var : behaviorList) {
+		delete var;
+	}
+	behaviorList.clear();
+}
+
+void SeriesBehavior::BehaviorTrigger() {
+	//Same thing where we want to wait for the delay to be waited for
+	if (!start && m_pTimer->GetTime() >= (timeStarted + delay)) {
+		start = true;
+		return;
+	}
+
+	//Then check if all the conditions are met
+	for (auto i = conditions.begin(); i != conditions.end(); i++) {
+		//Checks all conditions and if any of them is false, don't run the behavior.
+		if (!(*i)()) {
+			return;
+		}
+	}
+
+	timeElapsed += m_pTimer->GetFrameTime();
+	if (timeElapsed >= currentPeriod) {
+		BehaviorAction();
+		timeElapsed = 0;
+	}
+}
+
+void SeriesBehavior::BehaviorAction() {
+	//Activate the current index's behavior
+	behaviorList.at(behaviorIndex)->BehaviorAction();
+	
+	//Then update the current index
+	periodIndex = ((periodIndex + 1) % size);
+	behaviorIndex = ((behaviorIndex + 1) % behaviorList.size());
+	currentPeriod = periodList[periodIndex];
+	//Some line after
+}
+
+void SeriesBehavior::addPeriods(const std::initializer_list<float>& periods) {
+	//Get the size of the array
+	size = periods.size();
+	periodList = new float[size];
+	
+	std::copy(periods.begin(), periods.end(), periodList);
+
+	currentPeriod = periodList[0];
+	periodIndex = 0;
+	
+}
+void SeriesBehavior::addBehavior(Behavior* behavior) {
+	behaviorList.push_back(behavior);
+}
+
+
+
+//Stay in range behavior
+StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self) : Behavior(0, 0, self) {
+	maxSpeed = speed;
+	this->innerRadius = innerRadius;
+	this->outerRadius = outerRadius;
+}
+
+void StayInRangeBehavior::BehaviorAction() {
+	//Get the vector to the target
+	Vector2 direction = targetFunc() - enemy->m_vPos;
+	float distance = direction.Length();
+	direction.Normalize();
+
+	Vector2 velocity = enemy->velocity;
+	float speed = 0.0f;
+
+	//Outside of follow distance
+	if (distance > outerRadius) {
+		speed = 0.0f;
+	}
+	//Inbetween outer radius and inner radius
+	else if (distance > innerRadius) {
+		speed = maxSpeed * sqrtf(((distance - innerRadius) / (outerRadius - innerRadius)));
+	}
+	else if (distance <= innerRadius) {
+		speed = -maxSpeed * sqrtf((1.0f - (distance / innerRadius)));
+	}
+	velocity.x += ((speed * direction.x) - velocity.x) * inertiaFactor;
+	velocity.y += ((speed * direction.y) - velocity.y) * inertiaFactor;
+
+	enemy->m_vPos += velocity * m_pTimer->GetFrameTime();
+	enemy->velocity = velocity;
+}
+
+//Run away Behavior
+RunAwayBehavior::RunAwayBehavior(float speed, AbstractEnemy* self) : Behavior(0, 0, self) {
+	this->speed = speed;
+}
+
+void RunAwayBehavior::BehaviorAction() {
+	//Go Away the target
+	Vector2 velocity = -(targetFunc() - enemy->m_vPos);
+	velocity.Normalize();
+	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
+}
+
 //Shoot Behavior
 ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEnemy* self, projectileTypes type) : Behavior(period, delay, self) {
 	this->projectileSpeed = speed;
@@ -70,7 +182,7 @@ ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEne
 }
 
 void ShootBehavior::BehaviorAction() {
-	printf("Yeah\n");
+	//yeah
 }
 
 void ShootBehavior::GetProjectile(std::function<projectileTypes()> projFunc) {
@@ -83,7 +195,7 @@ LinearShoot::LinearShoot(float period, float delay, float speed, AbstractEnemy* 
 }
 
 void LinearShoot::BehaviorAction() {
-	Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+	Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
@@ -104,7 +216,7 @@ void RadialShoot::BehaviorAction() {
 	float degs = 0;
 	Vector2 velocity;
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 		
 		float rads = XMConvertToRadians(degs + (degreeBetween * i));
 
@@ -131,7 +243,7 @@ void ShotgunShoot::BehaviorAction() {
 	Vector2 velocity;
 	//Shoot all of the shots
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, enemy->m_vPos));
+		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
 
 		//Get the radians of the current 
 		float rads = XMConvertToRadians(startDeg + (degGap * i));

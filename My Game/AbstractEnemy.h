@@ -7,7 +7,7 @@
 
 class AbstractEnemy : public LivingEntity {
 public:
-    AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt, moveType type);
+    AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt);
     ~AbstractEnemy();
 
     void move();
@@ -16,6 +16,5 @@ public:
 
 protected:
     float m_scrapAmt;
-    moveType type;
     list<Behavior*> behaviors;
 };

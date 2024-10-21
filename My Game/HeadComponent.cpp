@@ -46,7 +46,7 @@ void HeadComponent::draw() {
 
 void HeadComponent::shoot(float degrees) {
     //Spawn projectile
-    Projectile* proj = dynamic_cast<Projectile*>(m_pObjectManager->create(eGameObjects::Projectile, m_vPos));
+    Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
     Vector2 velocity(cos(degrees), sin(degrees));
     velocity.Normalize();
     proj->m_direction = velocity;
@@ -57,5 +57,5 @@ void HeadComponent::shoot(float degrees) {
 float HeadComponent::getTarget() {
     //Get the mouse pos
     //Call the function to get the degree diff between two points
-    return GetRadians(m_vPos, *m_mousePos);
+    return GetRadians(Vector2::Zero, nextVec);
 }

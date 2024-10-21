@@ -27,7 +27,26 @@ float AutoTurret::getTarget() {
     //Get a enemy? Closeby or something idk. This will have to use the Object manager or something
     AbstractEnemy* enemy = m_pObjectManager->getRandomEnemy();
     if (enemy == nullptr) {
-        return -1;
+        return NULL;
     }
-    return GetRadians(m_vPos, enemy->m_vPos);
+    //Get the vector to the enemy from the position
+    Vector2 to = enemy->m_vPos - m_vPos;
+    to.Normalize();
+    //Also get the direction the segment is facing
+    Vector2 facingDir = GetNextVec();
+    facingDir.Normalize();
+    //Get the dot product between them
+    float dotProduct = facingDir.Dot(to);
+    //Make sure it doesn't break acos
+    dotProduct = std::clamp(dotProduct, -1.0f, 1.0f);
+    float angleRad = acosf(dotProduct);
+    float angleDegree = XMConvertToDegrees(angleRad);
+
+    float targetDeg = NULL;
+    for (vector<float> angleRange : validAngles) {
+        if (angleRange.at(0) <= angleDegree && angleDegree <= angleRange.at(1)) {
+            targetDeg = GetRadians(m_vPos, enemy->m_vPos);
+        }
+    }
+    return targetDeg;
 }

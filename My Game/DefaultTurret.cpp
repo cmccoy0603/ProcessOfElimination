@@ -4,7 +4,9 @@
 #include "ComponentIncludes.h"
 
 DefaultTurret::DefaultTurret(const Vector2& pos) :
-    AutoTurret(pos, .25f, 10, 200, projectileTypes::Basic)  ///< Constructor. Takes the cooldown and the damage and the projectiles speed and the projectiles type
-{
-
+    AutoTurret(pos, 2.0f, 10, 200, projectileTypes::Basic) {
+    //The angle that the tower can fire at
+    addAngle({
+        {0,180}
+        });
 } //constructor

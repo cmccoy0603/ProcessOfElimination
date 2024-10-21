@@ -8,6 +8,7 @@
 #include "Settings.h"
 #include "Common.h"
 #include "ObjectManager.h"
+#include "UIManager.h"
 #include "Renderer.h"
 
 /// \brief The game class.
@@ -29,6 +30,7 @@ class CGame:
     void KeyboardHandler(); ///< The keyboard handler.
     void RenderFrame(); ///< Render an animation frame.
     void DisplayPos();
+    void DisplayScrap();
 
   public:
     ~CGame(); ///< Destructor.

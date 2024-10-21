@@ -15,6 +15,7 @@
 	<sprite name="snake_head" file="snake_head.png"/>
 	<sprite name="snake_tail" file="snake_tail.png"/>
     <sprite name="ball" file="ball.tif"/>
+    <sprite name="line" file="line.png"/>
   </sprites>
 
   <!-- sound -->

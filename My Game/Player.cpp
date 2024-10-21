@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "SnakeComponent.h"
 #include "ComponentIncludes.h"
+#include "ObjectManager.h"
 
 Player::Player(const Vector2& pos) :
     Segment(pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
@@ -11,6 +12,11 @@ Player::Player(const Vector2& pos) :
     tail = nullptr;
 
     m_pPlayer = this;
+    /*
+    for (int i = 0; i < 20; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
+        addSegment();
+    }
+    */
 } //constructor
 
 void Player::draw() {
@@ -25,12 +31,41 @@ void Player::draw() {
 
 
 void Player::move() {
-    nextVec = *m_mousePos - m_vPos;
-    m_fRoll = atan2(nextVec.y, nextVec.x);
+	CObject::move();
+    if (lastMousePos != *m_mousePos) {  //enable mouse movement if the mouse is in a new position
+        mouseMoving = true;
+        lastMousePos = *m_mousePos;
+    }
+    if (m_pKeyboard->Down('A') || m_pKeyboard->Down('D')) {   //disable mouse movement if keyboard movement inputs are held
+        mouseMoving = false;
+    }
+
+    float angleDiff = GetRadiansBetween(nextVec, *m_mousePos - m_vPos); //angle between current direction and desired direction
+    if (mouseMoving && abs(angleDiff) > 0.1) {
+        if (signbit(angleDiff)) {
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
+        }
+        else {
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
+        }
+    }
+    else {
+        if (m_pKeyboard->Down('A')) {
+            nextVec = RotateVector(nextVec, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
+        }
+        if (m_pKeyboard->Down('D')) {
+            nextVec = RotateVector(nextVec, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
+        }
+    }
+
+    m_fRoll = atan2(nextVec.y, nextVec.x);  //set the sprites rotation to match
 
     nextVec.Normalize();
 
-    if(m_pKeyboard->Down(VK_LBUTTON) && (*m_mousePos - m_vPos).Length() > 10.0){
+    bool moving = m_pKeyboard->Down(VK_LBUTTON) || m_pKeyboard->Down('W');  //moving forward
+    bool notNearMouse = !mouseMoving || (*m_mousePos - m_vPos).Length() > 10.0; //stop moving when you reach the mouse, for mouse movement only
+
+    if(moving && notNearMouse){
         m_vPos +=  nextVec * speed * m_pTimer->GetFrameTime();
     }
 
@@ -60,6 +95,7 @@ void Player::addSegment() {
     }
 
     segmentList.push_back(b);
+    m_pObjectManager->addCollisionObject(b);
 
 }
 
@@ -98,9 +134,80 @@ void Player::addSegment() {
 
     tail = newTail;  // Update the tail pointer to the new tail
     segmentList.push_back(newTail);  // Add the new tail to the segment list
-
+    m_pObjectManager->addCollisionObject(b);
    
 }
 
+void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+    CObject::CollisionResponse(b, v, obj);
+}
 
+Segment* Player::getNearestSegment(Vector2 pos) {
+    Segment* closestSegment = this;
+    float closestDist = (m_vPos - pos).Length();
 
+    for (auto i : segmentList) {
+        float dist = (i->m_vPos - pos).Length();
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestSegment = i;
+        }
+    }
+
+    return closestSegment;
+}
+
+bool Player::replaceSegment(Segment* newSeg) {
+    bool replaced = false;
+    //Loop through all of the segments
+    for (auto i = segmentList.begin(); i != segmentList.end(); i++) {
+        //Find one that can be updated
+        if ((*i)->getIsEmpty() && !replaced) {
+            //Set up the new segments pointers
+            Segment* old = (*i);
+            Segment* prev = old->GetPrevSegment();
+            newSeg->nextSegment = old->nextSegment;
+            newSeg->prevSegment = old->prevSegment;
+            newSeg->player = old->player;
+
+            newSeg->m_vPos = old->m_vPos;   //set the new segments position and rotation so it doesnt pop in
+            newSeg->nextVec = old->nextVec;
+
+            if (prev != nullptr) {
+                prev->nextSegment = newSeg;
+            }
+            else {
+                //This segment must be the tail, so set it as the tail.
+                tail = newSeg;
+            }
+            newSeg->nextSegment->prevSegment = newSeg;
+
+            //Replace the old segment with the new one
+            *i = newSeg;
+            //Add the new segment to the object manager
+            m_pObjectManager->addCollisionObject(newSeg);
+            //Delete the old segment to free up space
+            old->kill();
+            replaced = true;
+
+        }
+    }
+    if (!replaced) {
+        delete newSeg;
+    }
+    return replaced;
+}
+
+void Player::takeDamage(int damage) {
+    currentHealth -= damage;
+
+    printf("segment disabled, took %d damage\n", damage);
+
+    if (currentHealth <= 0) {
+        death();
+    }
+}
+
+void Player::death() {
+    printf("you died :(\n");  //make this do something later
+}

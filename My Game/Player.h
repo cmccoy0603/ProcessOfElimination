@@ -20,11 +20,18 @@ class Player :
     friend class CObjectManager;
 
 private:
-    float speed = 500.0;    //movement speed
+    float speed = 500.0;    // movement speed
+    float rotationSpeed = 5.0;    // speed that the head rotates when aiming
 
-    list<Segment*> segmentList; //list of all segments except the head
+    float maxHealth = 500.0;
+    float currentHealth = 100.0;
+
+    list<Segment*> segmentList; // list of all segments except the head
 
     Segment* tail; // the current last segment
+
+    bool mouseMoving = true;   // true while moving using the mouse, false while moving using keyboard controls
+    Vector2 lastMousePos;   // used for checking if the mouse moved recently
 
 public:
     Player(const Vector2& pos); ///< Constructor.
@@ -32,5 +39,13 @@ public:
     void draw();
     void move(); 
     void addSegment();
-    //void addSegment();
+    void addSegment(Segment*);
+    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+
+    void takeDamage(int);
+    void death();
+
+    bool replaceSegment(Segment*);  ///<Replaces first empty segment
+
+    Segment* getNearestSegment(Vector2 pos); ///< Returns a pointer to the segment closest to the given position, useful for enemy targeting
 }; //Player
