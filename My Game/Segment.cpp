@@ -25,6 +25,8 @@ Segment::Segment(const Vector2& pos, eSprite spriteType) :
 
 void Segment::SetSprite(eSprite newSprite) {
     m_eSprite = newSprite;  // Update the segment's sprite
+    m_nSpriteIndex = (UINT)m_eSprite;
+
 }
 
 void Segment::move() {
