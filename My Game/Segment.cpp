@@ -9,8 +9,9 @@
 Segment::~Segment() {
 }
 
-Segment::Segment(const Vector2& pos) :
-    CObject(eSprite::LogoSprite, pos) {
+Segment::Segment(const Vector2& pos, eSprite spriteType) :
+    //CObject(isHead ? eSprite::Snake_head : eSprite::LogoSprite, pos) {  // Select Snake_head for the head, Snake_body for the rest
+    CObject(spriteType, pos) {  // Use the spriteType passed in  to pick what the sprite to get (head, body or tail)
     player = nullptr;
     nextSegment = nullptr;
     prevSegment = nullptr;
@@ -20,6 +21,11 @@ Segment::Segment(const Vector2& pos) :
     team = teams::SNAKE;
     nextVec = Vector2(0.0, 1.0);
 } //constructor
+
+
+void Segment::SetSprite(eSprite newSprite) {
+    m_eSprite = newSprite;  // Update the segment's sprite
+}
 
 void Segment::move() {
 	CObject::move();

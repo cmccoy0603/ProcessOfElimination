@@ -21,8 +21,14 @@ protected:
 
     bool isEmpty = true;    ///<See if the segment has been replaced already. 
     
+    /*
+    const float segmentDistance = 30.0; //the distance segments will maintain between eachother 
+    const float maxBend = PI/6.0; //the max angle a segment can have between the next segment
+    */
+
     const float segmentDistance = 50.0; //the distance segments will maintain between eachother 
     const float maxBend = PI/8.0; //the max angle a segment can have between the next segment
+
     const float bendElasticity = 0.2;   //how quickly a segment will return within the max bend limit (1.0 is instant)
 
     float segmentMaxHealth = 20.0;
@@ -38,7 +44,10 @@ protected:
     Segment* GetPrevSegment() { return prevSegment; }
     Vector2 GetNextVec() { return nextVec; }
 public:
-    Segment(const Vector2& pos); ///< Constructor.
+    Segment(const Vector2& pos, eSprite spriteType); ///< Constructor.
+    void SetSprite(eSprite newSprite);
+    eSprite m_eSprite;  // Declare m_eSprite to store the sprite type
+
     virtual ~Segment();
     void move();
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
