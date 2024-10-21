@@ -13,7 +13,6 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-<<<<<<< My Game/GameDefines.h
   LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail,
   Size  //MUST BE LAST
 }; //eSprite
