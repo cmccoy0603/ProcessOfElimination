@@ -161,7 +161,9 @@ void CGame::KeyboardHandler(){
 
   if (m_pKeyboard->TriggerDown('E'))
       m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
-
+      
+      if (m_pKeyboard->TriggerDown('R'))    
+       m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;
 

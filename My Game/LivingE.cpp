@@ -28,7 +28,7 @@ void LivingEntity::CollisionResponse(const BoundingBox& aabb, const Vector2& nor
     //See if it collided with a projectile and damage
     if (Projectile* proj = dynamic_cast<Projectile*>(pObj); proj && proj->team != team) {
         takeDamage(proj->m_damage);
-    }
+    } 
     
 
 }
