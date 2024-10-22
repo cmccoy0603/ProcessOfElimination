@@ -104,49 +104,17 @@ void Player::addSegment() {
 
 //changes
 void Player::addSegment() {
-    // If there is a tail, update it to be a body segment (LogoSprite)
-    if (tail != nullptr) {
-        tail->SetSprite(eSprite::LogoSprite);  // Make the current tail a body segment
-    }
-
-    // Determine the position for the new segment
-    Vector2 newSegmentPos;
-    if (tail != nullptr) {
-        newSegmentPos = tail->m_vPos;  // Set to current tail's position
-    }
-    else {
-        newSegmentPos = m_vPos;  // Only head exists, set to head's position
-    }
-
-    // Create the new segment as the new tail
-    Segment* newTail = new Segment(newSegmentPos, eSprite::Snake_tail);  // The new segment becomes the tail
-
-    newTail->player = this;
-
-    if (tail != nullptr) {  // If there are existing segments:
-        newTail->nextSegment = tail;          // Link the new tail to the current tail
-        tail->prevSegment = newTail;          // Link the current tail back to the new tail
-    }
-    else {  // If the head is the only segment:
-        newTail->nextSegment = this;          // Link the new tail to the head
-        this->prevSegment = newTail;          // Link the head back to the new tail
-    }
-
-    tail = newTail;  // Update the tail pointer to the new tail
-    segmentList.push_back(newTail);  // Add the new tail to the segment list
-    m_pObjectManager->addCollisionObject(newTail);
-   
+    Segment* newTail = new Segment(Vector2(), eSprite::Snake_tail);
+    addSegment(newTail);
 }
 
 void Player::addSegment(Segment* newTail) {
-    // If there is a tail, update it to be a body segment (LogoSprite)
-    if (tail != nullptr) {
-        tail->SetSprite(eSprite::LogoSprite);  // Make the current tail a body segment
-    }
-
     // Determine the position for the new segment
     Vector2 newSegmentPos;
+
+    // If there is a tail, update it to be a body segment (LogoSprite)
     if (tail != nullptr) {
+        tail->SetSprite(eSprite::Snake_body);  // Make the current tail a body segment
         newSegmentPos = tail->m_vPos;  // Set to current tail's position
     }
     else {
@@ -210,19 +178,23 @@ bool Player::replaceSegment(Segment* newSeg) {
 
             if (prev != nullptr) {
                 prev->nextSegment = newSeg;
+                newSeg->SetSprite(eSprite::Snake_body);
             }
             else {
                 //This segment must be the tail, so set it as the tail.
                 tail = newSeg;
+                newSeg->SetSprite(eSprite::Snake_tail);
             }
             newSeg->nextSegment->prevSegment = newSeg;
+
+            //Delete the old segment to free up space
+            old->kill();
 
             //Replace the old segment with the new one
             *i = newSeg;
             //Add the new segment to the object manager
             m_pObjectManager->addCollisionObject(newSeg);
-            //Delete the old segment to free up space
-            old->kill();
+            
             replaced = true;
 
         }

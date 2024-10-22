@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="AutoTurret.cpp" />
@@ -25,6 +25,8 @@
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
+    <ClCompile Include="ShotgunTurret.cpp" />
+    <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="SniperE.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -53,6 +55,8 @@
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="UIManager.h" />
+    <ClInclude Include="ShotgunTurret.h" />
+    <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="SniperE.h" />
   </ItemGroup>
   <ItemGroup>

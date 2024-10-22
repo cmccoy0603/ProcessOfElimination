@@ -28,6 +28,7 @@ void CRenderer::LoadImages() {
 	Load(eSprite::Rat, "rat");
 	Load(eSprite::Snake_head, "snake_head");
 	Load(eSprite::Snake_tail, "snake_tail");
+    Load(eSprite::Snake_body, "snake_body");
     Load(eSprite::Line, "line");
 
 	EndResourceUpload();

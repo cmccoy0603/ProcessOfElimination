@@ -16,12 +16,12 @@ TestEnemy::TestEnemy(const Vector2& pos)
     */
 
     //Add radial shoot
-    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 375, 6, this);
+    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 375, 5, 6, this);
     //radialBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     //behaviors.push_back(radialBehavior);
 
     //Add shotgun shoot
-    Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 3, 20, this);
+    Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 5, 3, 20, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->getNearestSegment(m_vPos)->m_vPos; });
     //behaviors.push_back(shotGunBehavior);

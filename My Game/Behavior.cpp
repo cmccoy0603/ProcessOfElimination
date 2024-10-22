@@ -128,6 +128,14 @@ void SeriesBehavior::addBehavior(Behavior* behavior) {
 }
 
 
+//Operation behavior
+OperationBehavior::OperationBehavior(float period, float delay, AbstractEnemy* self, std::function<void()> op) : Behavior(period, delay, self) {
+	operationFunction = op;
+}
+
+void OperationBehavior::BehaviorAction() {
+	operationFunction();
+}
 
 //Stay in range behavior
 StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self) : Behavior(0, 0, self) {
@@ -176,8 +184,9 @@ void RunAwayBehavior::BehaviorAction() {
 }
 
 //Shoot Behavior
-ShootBehavior::ShootBehavior(float period, float delay, float speed, AbstractEnemy* self, projectileTypes type) : Behavior(period, delay, self) {
+ShootBehavior::ShootBehavior(float period, float delay, float speed, float damage, AbstractEnemy* self, projectileTypes type) : Behavior(period, delay, self) {
 	this->projectileSpeed = speed;
+	projDamage = damage;
 	projType = type;
 }
 
@@ -190,7 +199,7 @@ void ShootBehavior::GetProjectile(std::function<projectileTypes()> projFunc) {
 }
 
 //Default linear shoot (just goes toward target)
-LinearShoot::LinearShoot(float period, float delay, float speed, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, self, type) {
+LinearShoot::LinearShoot(float period, float delay, float speed, float damage, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, damage, self, type) {
 
 }
 
@@ -201,12 +210,12 @@ void LinearShoot::BehaviorAction() {
 	velocity.Normalize();
 	proj->m_direction = velocity;
 	proj->m_speed = projectileSpeed;
-	proj->m_damage = 15;
+	proj->m_damage = projDamage;
 }
 
 
 //Radiates from all directions from entity
-RadialShoot::RadialShoot(float period, float delay, float speed, int numShots, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, self, type) {
+RadialShoot::RadialShoot(float period, float delay, float speed, float damage, int numShots, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, damage, self, type) {
 	this->numShots = numShots;
 }
 
@@ -224,12 +233,12 @@ void RadialShoot::BehaviorAction() {
 		velocity.Normalize();
 		proj->m_direction = velocity;
 		proj->m_speed = projectileSpeed;
-		proj->m_damage = 5;
+		proj->m_damage = projDamage;
 	}
 }
 
 //Shoots at target for number of shots spread around the spread
-ShotgunShoot::ShotgunShoot(float period, float delay, float speed, int numShots, float spread, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, self, type) {
+ShotgunShoot::ShotgunShoot(float period, float delay, float speed, float damage, int numShots, float spread, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, damage, self, type) {
 	this->numShots = numShots;
 	this->spread = spread;
 }
@@ -252,6 +261,6 @@ void ShotgunShoot::BehaviorAction() {
 		velocity.Normalize();
 		proj->m_direction = velocity;
 		proj->m_speed = projectileSpeed;
-		proj->m_damage = 5;
+		proj->m_damage = projDamage;
 	}
 }

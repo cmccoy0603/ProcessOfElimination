@@ -18,11 +18,6 @@ void HeadComponent::move() {
     Player::move();
 
     trigger();
-    /*
-    for (auto i : segmentList) {
-        i->move();
-    }
-    */
 
 } //move
 

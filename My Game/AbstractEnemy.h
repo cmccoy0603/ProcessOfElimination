@@ -17,4 +17,8 @@ public:
 protected:
     float m_scrapAmt;
     list<Behavior*> behaviors;
+    Vector2 facingDir;
+    float rotationSpeed = 2.5;    // speed that the enemy rotates when moving
+    float rotationOffset = 0.25;
+    bool lockRotation = false;
 };

@@ -170,8 +170,10 @@
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="LivingE.cpp" />
+    <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="SnakeComponent.cpp" />
     <ClCompile Include="DefaultHead.cpp" />
     <ClCompile Include="DefaultTurret.cpp" />
@@ -198,9 +200,11 @@
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="LivingE.h" />
+    <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="SnakeComponent.h" />
     <ClInclude Include="DefaultHead.h" />
     <ClInclude Include="DefaultTurret.h" />
