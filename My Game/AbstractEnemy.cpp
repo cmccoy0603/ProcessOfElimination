@@ -7,6 +7,7 @@ AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vect
     m_scrapAmt = scrapAmt;
     m_pObjectManager->addEnemy(this);
     team = teams::PREY;
+    facingDir = Vector2(0.0, 1.0);
 }
 
 AbstractEnemy::~AbstractEnemy() {
@@ -28,7 +29,23 @@ void AbstractEnemy::move() {
     for (auto i = behaviors.begin(); i != behaviors.end(); i++) {
         (*i)->BehaviorTrigger();
     }
-    LivingEntity::move();
+
+    if (lockRotation) {
+        return;
+    }
+
+    //Rotate the enemy to the player
+    float angleDiff = GetRadiansBetween(facingDir, m_pPlayer->m_vPos - m_vPos); //angle between current direction and desired direction
+    if (abs(angleDiff) > 0.1) {
+        if (signbit(angleDiff)) {
+            facingDir = RotateVector(facingDir, rotationSpeed * m_pTimer->GetFrameTime()); //rotate counterclockwise
+        }
+        else {
+            facingDir = RotateVector(facingDir, -rotationSpeed * m_pTimer->GetFrameTime());    //rotate clockwise
+        }
+    }
+
+    m_fRoll = atan2(facingDir.y, facingDir.x);  //set the sprites rotation to match
 }
 
 void AbstractEnemy::dropScrap() {

@@ -25,6 +25,8 @@
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
+    <ClCompile Include="ShotgunTurret.cpp" />
+    <ClCompile Include="MachineGunner.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -52,6 +54,8 @@
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="UIManager.h" />
+    <ClInclude Include="ShotgunTurret.h" />
+    <ClInclude Include="MachineGunner.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

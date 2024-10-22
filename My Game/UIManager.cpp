@@ -12,7 +12,7 @@ UIManager::~UIManager() {
 
 void UIManager::draw() {
     drawScrap();
-    m_pRenderer->DrawBox(m_vWinCenter, 50);
+    //m_pRenderer->DrawBox(m_vWinCenter, 50);
     drawShop();
 }
 

@@ -128,6 +128,14 @@ void SeriesBehavior::addBehavior(Behavior* behavior) {
 }
 
 
+//Operation behavior
+OperationBehavior::OperationBehavior(float period, float delay, AbstractEnemy* self, std::function<void()> op) : Behavior(period, delay, self) {
+	operationFunction = op;
+}
+
+void OperationBehavior::BehaviorAction() {
+	operationFunction();
+}
 
 //Stay in range behavior
 StayInRangeBehavior::StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self) : Behavior(0, 0, self) {
@@ -200,7 +208,7 @@ void LinearShoot::BehaviorAction() {
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
 	proj->m_direction = velocity;
-	proj->m_speed = 200;
+	proj->m_speed = projectileSpeed;
 	proj->m_damage = 5;
 }
 

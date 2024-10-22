@@ -72,6 +72,21 @@ private:
     
 }; //Series Behavior
 
+//Operation Behavior
+//The idea is that this takes in a function to just execute every time the behavior is executed
+//Can be used for things like power upping every 2 seconds, or stuff along those lines
+class OperationBehavior :
+    public Behavior {
+
+public:
+    OperationBehavior(float period, float delay, AbstractEnemy* self, std::function<void()> op); ///< Constructor.
+    void BehaviorAction();  ///<What the behavior makes them do
+
+private:
+    std::function<void()> operationFunction;
+
+}; //Series Behavior
+
 //Follow Behavior
 
 class FollowBehavior :
