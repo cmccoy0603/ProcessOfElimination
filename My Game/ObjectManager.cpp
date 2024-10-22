@@ -33,6 +33,8 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
         case eGameObjects::MachineGunner:
             obj = new MachineGunner(v);
+        case eGameObjects::Enemy2:
+            obj = new SniperE(v);
             break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);

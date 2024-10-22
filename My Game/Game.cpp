@@ -133,7 +133,7 @@ void CGame::KeyboardHandler(){
       if (*m_scrapAmt >= 40) {
           //See if there is an empty spot
           //TODO: Replace this with a sniper turret
-          if (m_pPlayer->replaceSegment(new DefaultTurret(m_pPlayer->m_vPos))) {
+          if (m_pPlayer->replaceSegment(new SniperTurret(m_pPlayer->m_vPos))) {
               *m_scrapAmt -= 40;
           }
           else {
@@ -161,6 +161,9 @@ void CGame::KeyboardHandler(){
 
   if (m_pKeyboard->TriggerDown('L'))
       m_pObjectManager->create(eGameObjects::MachineGunner, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+      
+  if (m_pKeyboard->TriggerDown('R'))    
+       m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;
