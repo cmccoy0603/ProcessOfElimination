@@ -6,6 +6,7 @@
 PassiveComponent::PassiveComponent(const Vector2& pos, bool isAuto, float cooldown) :
     SnakeComponent(pos, isAuto, cooldown) {
     //Whatever in constructor
+    m_f4Tint = Vector4(0.5, 1.0, 0.5, 1.0); //make passives green so you can tell where they are, remove once they have unique sprites
     onPlace();
 } //constructor
 

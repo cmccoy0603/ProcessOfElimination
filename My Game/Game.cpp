@@ -148,20 +148,20 @@ void CGame::KeyboardHandler(){
 
 
 
-  /*
   if (m_pKeyboard->TriggerDown('K'))
-      m_pPlayer->addSegment(new DefaultTurret(m_pPlayer->m_vPos));
+      m_pPlayer->addSegment();  //new DefaultTurret(m_pPlayer->m_vPos)
 
   if (m_pKeyboard->TriggerDown('B')) {
       FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
       m_pPlayer->addSegment(fireRate);
       fireRate->onPlace();
   }
-  */
 
   if (m_pKeyboard->TriggerDown('E'))
       m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
-
+      
+      if (m_pKeyboard->TriggerDown('R'))    
+       m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;
 

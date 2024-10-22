@@ -2,13 +2,16 @@
 /// \brief Code for the game object class Segment.
 
 #include "Segment.h"
+#include "Player.h"
 #include "ComponentIncludes.h"
+#include "Projectile.h"
 
 Segment::~Segment() {
 }
 
-Segment::Segment(const Vector2& pos) :
-    CObject(eSprite::LogoSprite, pos) {
+Segment::Segment(const Vector2& pos, eSprite spriteType) :
+    //CObject(isHead ? eSprite::Snake_head : eSprite::LogoSprite, pos) {  // Select Snake_head for the head, Snake_body for the rest
+    CObject(spriteType, pos) {  // Use the spriteType passed in  to pick what the sprite to get (head, body or tail)
     player = nullptr;
     nextSegment = nullptr;
     prevSegment = nullptr;
@@ -18,6 +21,11 @@ Segment::Segment(const Vector2& pos) :
     team = teams::SNAKE;
     nextVec = Vector2(0.0, 1.0);
 } //constructor
+
+
+void Segment::SetSprite(eSprite newSprite) {
+    m_eSprite = newSprite;  // Update the segment's sprite
+}
 
 void Segment::move() {
 	CObject::move();
@@ -42,10 +50,33 @@ void Segment::move() {
     direction.Normalize();
     m_fRoll = atan2(nextVec.y, nextVec.x);
     m_vPos = nextSegment->m_vPos + direction * segmentDistance;  //snap the segment into position behind the one ahead of it
+
+    segmenthealth += regenRate * m_pTimer->GetFrameTime();
+    if (disabled) {
+        if (segmenthealth >= segmentMaxHealth){
+            segmenthealth = segmentMaxHealth;
+            disabled = false;
+            printf("segment regenerated\n");
+            m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+        }
+    }
+    else if (segmenthealth >= segmentMaxHealth) {
+        segmenthealth = segmentMaxHealth;
+    }
 } //move
 
 void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject* obj) {
-    //Nothing
+    if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && obj->team != team) {
+        if (!disabled) {
+            segmenthealth -= proj->m_damage;
+        
+            if (segmenthealth <= 0) {
+                player->takeDamage(segmentMaxHealth);
+                disabled = true;
+                m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
+            }
+        }
+    }
 }
 
 

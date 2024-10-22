@@ -7,7 +7,7 @@
 #include "ObjectManager.h"
 
 Player::Player(const Vector2& pos) :
-    Segment(pos){
+    Segment(pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
 
     tail = nullptr;
 
@@ -20,12 +20,15 @@ Player::Player(const Vector2& pos) :
 } //constructor
 
 void Player::draw() {
-    Segment::draw();    //draw this segment using the default draw() function from the segment class
-
-    for (auto i : segmentList) {    //then also draw every other segment
+    // Draw all body segments first
+    for (auto i : segmentList) {    
         i->draw();  
     }
+
+    // Draw the head last to ensure it appears on top
+    Segment::draw();    // Draw this segment using the default draw() function from the segment class
 }
+
 
 void Player::move() {
 	CObject::move();
@@ -75,8 +78,9 @@ void Player::move() {
     }
 } //move
 
+/*
 void Player::addSegment() {
-    Segment* b = new Segment(m_vPos);
+    Segment* b = new Segment(m_vPos, eSprite::LogoSprite); // Pass LogoSprite for body segments
     b->player = this;
 
     if (tail != nullptr) {  //if the head is not the only segment:
@@ -95,22 +99,78 @@ void Player::addSegment() {
 
 }
 
-void Player::addSegment(Segment* b) {
-    b->player = this;
+*/
 
-    if (tail != nullptr) {  //if the head is not the only segment:
-        b->nextSegment = tail;  //this segment points to the current tail
-        tail->prevSegment = b;  //the current tail points to this segment
-        tail = b;   //this segment becomes the tail
-    }
-    else {  //if the head is the only segment:
-        b->nextSegment = this;  //this segment points to the head
-        prevSegment = b;    //the head points to this segment
-        tail = b;   //this segment becomes the tail
+
+//changes
+void Player::addSegment() {
+    // If there is a tail, update it to be a body segment (LogoSprite)
+    if (tail != nullptr) {
+        tail->SetSprite(eSprite::LogoSprite);  // Make the current tail a body segment
     }
 
-    segmentList.push_back(b);
-    m_pObjectManager->addCollisionObject(b);
+    // Determine the position for the new segment
+    Vector2 newSegmentPos;
+    if (tail != nullptr) {
+        newSegmentPos = tail->m_vPos;  // Set to current tail's position
+    }
+    else {
+        newSegmentPos = m_vPos;  // Only head exists, set to head's position
+    }
+
+    // Create the new segment as the new tail
+    Segment* newTail = new Segment(newSegmentPos, eSprite::Snake_tail);  // The new segment becomes the tail
+
+    newTail->player = this;
+
+    if (tail != nullptr) {  // If there are existing segments:
+        newTail->nextSegment = tail;          // Link the new tail to the current tail
+        tail->prevSegment = newTail;          // Link the current tail back to the new tail
+    }
+    else {  // If the head is the only segment:
+        newTail->nextSegment = this;          // Link the new tail to the head
+        this->prevSegment = newTail;          // Link the head back to the new tail
+    }
+
+    tail = newTail;  // Update the tail pointer to the new tail
+    segmentList.push_back(newTail);  // Add the new tail to the segment list
+    m_pObjectManager->addCollisionObject(newTail);
+   
+}
+
+void Player::addSegment(Segment* newTail) {
+    // If there is a tail, update it to be a body segment (LogoSprite)
+    if (tail != nullptr) {
+        tail->SetSprite(eSprite::LogoSprite);  // Make the current tail a body segment
+    }
+
+    // Determine the position for the new segment
+    Vector2 newSegmentPos;
+    if (tail != nullptr) {
+        newSegmentPos = tail->m_vPos;  // Set to current tail's position
+    }
+    else {
+        newSegmentPos = m_vPos;  // Only head exists, set to head's position
+    }
+
+    // Create the new segment as the new tail
+    newTail->m_vPos = newSegmentPos;
+
+    newTail->player = this;
+
+    if (tail != nullptr) {  // If there are existing segments:
+        newTail->nextSegment = tail;          // Link the new tail to the current tail
+        tail->prevSegment = newTail;          // Link the current tail back to the new tail
+    }
+    else {  // If the head is the only segment:
+        newTail->nextSegment = this;          // Link the new tail to the head
+        this->prevSegment = newTail;          // Link the head back to the new tail
+    }
+
+    tail = newTail;  // Update the tail pointer to the new tail
+    segmentList.push_back(newTail);  // Add the new tail to the segment list
+    m_pObjectManager->addCollisionObject(newTail);
+
 }
 
 void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
@@ -143,6 +203,11 @@ bool Player::replaceSegment(Segment* newSeg) {
             Segment* prev = old->GetPrevSegment();
             newSeg->nextSegment = old->nextSegment;
             newSeg->prevSegment = old->prevSegment;
+            newSeg->player = old->player;
+
+            newSeg->m_vPos = old->m_vPos;   //set the new segments position and rotation so it doesnt pop in
+            newSeg->nextVec = old->nextVec;
+
             if (prev != nullptr) {
                 prev->nextSegment = newSeg;
             }
@@ -166,4 +231,18 @@ bool Player::replaceSegment(Segment* newSeg) {
         delete newSeg;
     }
     return replaced;
+}
+
+void Player::takeDamage(int damage) {
+    currentHealth -= damage;
+
+    printf("segment disabled, took %d damage\n", damage);
+
+    if (currentHealth <= 0) {
+        death();
+    }
+}
+
+void Player::death() {
+    printf("you died :(\n");  //make this do something later
 }

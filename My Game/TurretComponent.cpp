@@ -8,6 +8,7 @@
 TurretComponent::TurretComponent(const Vector2& pos, float cooldown, float damage, float speed, projectileTypes projType) :
     SnakeComponent(pos, true, cooldown) {
     //Whatever in constructor
+    m_f4Tint = Vector4(1.0, 0.5, 0.5, 1.0); //make turrets red so you can tell where they are, remove once they have unique sprites
     this->damage = damage;
     projectile = projType;
     projSpeed = speed;
