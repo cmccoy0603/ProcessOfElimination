@@ -42,6 +42,7 @@ public:
     ~CObjectManager(); ///< Destructor.
 
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
+    CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
     Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
     void CullDeadObjects();
 

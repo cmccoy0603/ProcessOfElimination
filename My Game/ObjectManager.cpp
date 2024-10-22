@@ -33,6 +33,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
         case eGameObjects::MachineGunner:
             obj = new MachineGunner(v);
+            break;
         case eGameObjects::Enemy2:
             obj = new SniperE(v);
             break;
@@ -44,6 +45,19 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
     }
     m_stdObjectList.push_back(obj);
     addCollisionObject(obj);
+    return obj;
+}
+
+CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
+    CObject* obj = nullptr;
+    switch (t) {
+    case eGameObjects::Scrap:
+        obj = new CurrencyDrop(v);
+        break;
+    default:
+        break;
+    }
+    m_stdObjectList.push_back(obj);
     return obj;
 }
 

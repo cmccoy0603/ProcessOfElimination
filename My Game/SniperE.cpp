@@ -3,13 +3,13 @@
 #include "Player.h"
 
 SniperE::SniperE(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::LogoSprite, 5) {
-    m_fXScale = 0.40;
-    m_fYScale = 0.40;
+    : AbstractEnemy(25, 5, 150, pos, eSprite::Rat, 5) {
+    m_fXScale = 0.5;
+    m_fYScale = 0.5;
 
     
     //Add linear shoot
-    Behavior* SniperBehavior = new LinearShoot(4,1.0, 150, this);
+    Behavior* SniperBehavior = new LinearShoot(4,1.0, 150, 15, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     SniperBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(SniperBehavior);

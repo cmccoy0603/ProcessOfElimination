@@ -50,7 +50,7 @@ void AbstractEnemy::move() {
 
 void AbstractEnemy::dropScrap() {
     //Drop scrap at position
-    CObject* object = m_pObjectManager->create(eGameObjects::Scrap, m_vPos);
+    CObject* object = m_pObjectManager->createPickup(eGameObjects::Scrap, m_vPos);
     CurrencyDrop* scrapDrop = dynamic_cast<CurrencyDrop*>(object);
     if (scrapDrop != nullptr) {
         scrapDrop->scrapAmt = m_scrapAmt;
