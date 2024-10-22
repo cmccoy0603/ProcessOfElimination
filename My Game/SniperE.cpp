@@ -26,11 +26,11 @@ SniperE::SniperE(const Vector2& pos)
     //shotGunBehavior->SetTarget([&]() {return m_pPlayer->getNearestSegment(m_vPos)->m_vPos; });
     //behaviors.push_back(shotGunBehavior);
 
-    SeriesBehavior* series = new SeriesBehavior(1.0, this);
-    series->addPeriods({ 2.0f, 3.0f });
-    series->addBehavior(SniperBehavior);
-    //series->addBehavior(radialBehavior);
-    behaviors.push_back(series);
+    //SeriesBehavior* series = new SeriesBehavior(1.0, this);
+    //series->addPeriods({ 2.0f, 3.0f });
+    //series->addBehavior(SniperBehavior);
+    ////series->addBehavior(radialBehavior);
+    //behaviors.push_back(series);
 
     
     //Just follows the player
