@@ -5,7 +5,7 @@
 #include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
-#include "SniperE.h"
+
 CObjectManager::CObjectManager() {
 } //constructor
 
