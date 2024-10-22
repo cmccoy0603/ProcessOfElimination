@@ -8,7 +8,7 @@ MachineGunner::MachineGunner(const Vector2& pos)
     m_fYScale = 0.30;
 
     //Add linear shoot
-    Behavior* newBehavior = new LinearShoot(0.15,0, 400, this);
+    Behavior* newBehavior = new LinearShoot(0.15,0, 375, 3, this);
     newBehavior->AddCondition([&]() {return isFiring; });
     newBehavior->SetTarget([&]() {
         return firePos; });
@@ -16,14 +16,14 @@ MachineGunner::MachineGunner(const Vector2& pos)
 
     //Start firing if the enemy is within a certain range
     OperationBehavior* startFiring = new OperationBehavior(0, 0, this, ([&]() { 
-        isFiring = true; printf("Started firing\n");
+        isFiring = true;
         firePos = m_pPlayer->m_vPos;
         lockRotation = true; }));
     startFiring->AddCondition([&]() { return !isFiring; });
     startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 175; });
     behaviors.push_back(startFiring);
 
-    OperationBehavior* stopFiring = new OperationBehavior(1.25, 0, this, ([&]() { isFiring = false; printf("Stopped firing\n"); lockRotation = false; }));
+    OperationBehavior* stopFiring = new OperationBehavior(1.25, 0, this, ([&]() { isFiring = false; lockRotation = false; }));
     stopFiring->AddCondition([&]() { return isFiring; });
     behaviors.push_back(stopFiring);
 

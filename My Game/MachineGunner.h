@@ -10,6 +10,5 @@ public:
 protected:
     int i = 0;
     bool isFiring = false;
-    Vector2 firePos;
-    float fireDeg;
+    Vector2 firePos = Vector2(0,0);
 };

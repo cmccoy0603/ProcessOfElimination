@@ -129,11 +129,12 @@ class ShootBehavior :
     public Behavior {
 
 public:
-    ShootBehavior(float period, float delay, float projectileSpeed, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    ShootBehavior(float period, float delay, float projectileSpeed, float projectileDamage, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     virtual void BehaviorAction();  ///<What the behavior makes them do
     void GetProjectile(std::function<projectileTypes()> projFunc);
 protected:
     float projectileSpeed;
+    float projDamage;
     std::function<projectileTypes()> projFunc;
     projectileTypes projType;
 }; //Shoot Behavior
@@ -143,7 +144,7 @@ class LinearShoot :
     public ShootBehavior {
 
 public:
-    LinearShoot(float period, float delay, float projectileSpeed, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    LinearShoot(float period, float delay, float projectileSpeed, float projectileDamage, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
 }; //Linear Shoot Behavior
@@ -152,7 +153,7 @@ class RadialShoot :
     public ShootBehavior {
 
 public:
-    RadialShoot(float period, float delay, float projectileSpeed, int numShots, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    RadialShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
     int numShots;
@@ -163,7 +164,7 @@ class ShotgunShoot :
     public ShootBehavior {
 
 public:
-    ShotgunShoot(float period, float delay, float projectileSpeed, int numShots, float spread, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    ShotgunShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, float spread, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
     int numShots;
