@@ -16,6 +16,7 @@
 #include "FireRateComponent.h"
 #include "TestEnemy.h"
 #include "CurrencyDrop.h"
+#include "SniperTurret.h" 
 
 using namespace std;
 
