@@ -5,7 +5,7 @@
 #include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
-
+#include "SniperE.h"
 CObjectManager::CObjectManager() {
 } //constructor
 
@@ -30,6 +30,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
         case eGameObjects::Enemy1:
             obj = new TestEnemy(v);
+            break;
+        case eGameObjects::Enemy2:
+            obj = new SniperE(v);
             break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);

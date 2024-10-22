@@ -200,8 +200,8 @@ void LinearShoot::BehaviorAction() {
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
 	proj->m_direction = velocity;
-	proj->m_speed = 200;
-	proj->m_damage = 5;
+	proj->m_speed = projectileSpeed;
+	proj->m_damage = 15;
 }
 
 
