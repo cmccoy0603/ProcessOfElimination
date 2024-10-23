@@ -23,6 +23,7 @@ CRenderer::CRenderer() :
 void CRenderer::LoadImages() {
 	BeginResourceUpload();
 
+    //Place to add images for sprites
 	Load(eSprite::LogoSprite, "logo");
 	Load(eSprite::Ball, "ball");
 	Load(eSprite::Rat, "rat");
@@ -30,6 +31,8 @@ void CRenderer::LoadImages() {
 	Load(eSprite::Snake_tail, "snake_tail");
     Load(eSprite::Snake_body, "snake_body");
     Load(eSprite::Line, "line");
+    Load(eSprite::Background_image, "background_image");
+
 
 	EndResourceUpload();
 } //LoadImages

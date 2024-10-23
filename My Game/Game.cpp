@@ -184,6 +184,9 @@ void CGame::DisplayPos() {
 void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
+  //Draw the background image for window
+  m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();
   //DisplayPos();
