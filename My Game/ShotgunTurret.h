@@ -11,7 +11,7 @@ class ShotgunTurret :
 
 private:
     //Something
-    float spread = 30;
+    float spread = 15;
     int numShots = 3;
 public:
     ShotgunTurret(const Vector2& pos); ///< Constructor. Takes the cooldown and the damage and the projectiles speed and the projectiles type

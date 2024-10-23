@@ -8,7 +8,7 @@ MachineGunner::MachineGunner(const Vector2& pos)
     m_fYScale = 0.30;
 
     //Add linear shoot
-    Behavior* newBehavior = new LinearShoot(0.15,0, 375, 3, this);
+    Behavior* newBehavior = new LinearShoot(.2,.1, 400, 3, this);
     newBehavior->AddCondition([&]() {return isFiring; });
     newBehavior->SetTarget([&]() {
         return firePos; });
@@ -19,13 +19,25 @@ MachineGunner::MachineGunner(const Vector2& pos)
         isFiring = true;
         firePos = m_pPlayer->m_vPos;
         lockRotation = true; }));
-    startFiring->AddCondition([&]() { return !isFiring; });
-    startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 175; });
+    startFiring->AddCondition([&]() { return !isFiring && !isCooldown; });
+    startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 200; });
     behaviors.push_back(startFiring);
 
-    OperationBehavior* stopFiring = new OperationBehavior(1.25, 0, this, ([&]() { isFiring = false; lockRotation = false; }));
+    OperationBehavior* stopFiring = new OperationBehavior(.75, 0, this, ([&]() { isFiring = false; lockRotation = false; }));
     stopFiring->AddCondition([&]() { return isFiring; });
     behaviors.push_back(stopFiring);
+
+    OperationBehavior* startCooldown = new OperationBehavior(0, 0, this, ([&]() {
+            isCooldown = true;
+        }));
+    startCooldown->AddCondition([&]() { return !isFiring && !isCooldown; });
+    behaviors.push_back(startCooldown);
+
+    OperationBehavior* stopCooldown = new OperationBehavior(2, 0, this, ([&]() {
+            isCooldown = false;
+        }));
+    stopCooldown->AddCondition([&]() { return isCooldown; });
+    behaviors.push_back(stopCooldown);
 
     //Testing stayInRange behavior
     Behavior* stayInRange = new StayInRangeBehavior(275, 50, 800, this);
