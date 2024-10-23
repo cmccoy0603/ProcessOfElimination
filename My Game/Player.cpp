@@ -11,10 +11,18 @@ Player::Player(const Vector2& pos) :
     tail = nullptr;
 
     m_pPlayer = this;
+<<<<<<< Updated upstream
 
     for (int i = 0; i < 20; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
         addSegment();
     }
+=======
+    
+    for (int i = 0; i < 2; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
+        addSegment();
+    }
+    
+>>>>>>> Stashed changes
 } //constructor
 
 void Player::draw() {
@@ -70,6 +78,8 @@ void Player::move() {
     for (auto i : segmentList) {
         i->move();
     }
+
+    regen();
 } //move
 
 void Player::addSegment() {
@@ -107,6 +117,28 @@ void Player::addSegment(Segment* b) {
 
     segmentList.push_back(b);
 
+<<<<<<< Updated upstream
+=======
+    newTail->player = this;
+
+    if (tail != nullptr) {  // If there are existing segments:
+        newTail->nextSegment = tail;          // Link the new tail to the current tail
+        tail->prevSegment = newTail;          // Link the current tail back to the new tail
+    }
+    else {  // If the head is the only segment:
+        newTail->nextSegment = this;          // Link the new tail to the head
+        this->prevSegment = newTail;          // Link the head back to the new tail
+    }
+
+    tail = newTail;  // Update the tail pointer to the new tail
+    segmentList.push_back(newTail);  // Add the new tail to the segment list
+    m_pObjectManager->addCollisionObject(newTail);
+
+}
+
+void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+    Segment::CollisionResponse(b, v, obj);
+>>>>>>> Stashed changes
 }
 
 Segment* Player::getNearestSegment(Vector2 pos) {
@@ -122,4 +154,64 @@ Segment* Player::getNearestSegment(Vector2 pos) {
     }
 
     return closestSegment;
+<<<<<<< Updated upstream
 }
+=======
+}
+
+bool Player::replaceSegment(Segment* newSeg) {
+    bool replaced = false;
+    //Loop through all of the segments
+    for (auto i = segmentList.begin(); i != segmentList.end(); i++) {
+        //Find one that can be updated
+        if ((*i)->getIsEmpty() && !replaced) {
+            //Set up the new segments pointers
+            Segment* old = (*i);
+            Segment* prev = old->GetPrevSegment();
+            newSeg->nextSegment = old->nextSegment;
+            newSeg->prevSegment = old->prevSegment;
+            newSeg->player = old->player;
+
+            newSeg->m_vPos = old->m_vPos;   //set the new segments position and rotation so it doesnt pop in
+            newSeg->nextVec = old->nextVec;
+
+            if (prev != nullptr) {
+                prev->nextSegment = newSeg;
+                newSeg->SetSprite(eSprite::Snake_body);
+            }
+            else {
+                //This segment must be the tail, so set it as the tail.
+                tail = newSeg;
+                newSeg->SetSprite(eSprite::Snake_tail);
+            }
+            newSeg->nextSegment->prevSegment = newSeg;
+
+            //Delete the old segment to free up space
+            old->kill();
+
+            //Replace the old segment with the new one
+            *i = newSeg;
+            //Add the new segment to the object manager
+            m_pObjectManager->addCollisionObject(newSeg);
+            
+            replaced = true;
+
+        }
+    }
+    if (!replaced) {
+        delete newSeg;
+    }
+    return replaced;
+}
+
+void Player::takeGlobalDamage(float damage) {
+    globalHealth -= m_maxHealth;
+    printf("segment disabled, took %d damage\n", damage);
+}
+
+void Player::onDeath() {
+    takeGlobalDamage(m_maxHealth);
+    disabled = true;
+    m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
+}
+>>>>>>> Stashed changes

@@ -2,11 +2,11 @@
 
 #pragma once
 
-#include "Object.h"
+#include "LivingE.h"
 
 
 class Segment :
-    public CObject
+    public LivingEntity
 {
     friend class Player;
 
@@ -23,9 +23,29 @@ protected:
     const float maxBend = PI/6.0; //the max angle a segment can have between the next segment
     const float bendElasticity = 0.2;   //how quickly a segment will return within the max bend limit (1.0 is instant)
 
+<<<<<<< Updated upstream
+=======
+    float regenRate = 1.0;
+    bool disabled = false;
+
+protected:
+
+    Segment* GetNextSegment() { 
+        return nextSegment; 
+    }
+    Segment* GetPrevSegment() { return prevSegment; }
+    Vector2 GetNextVec() { return nextVec; }
+>>>>>>> Stashed changes
 public:
     Segment(const Vector2& pos); ///< Constructor.
     virtual ~Segment();
     void move();
+<<<<<<< Updated upstream
+=======
+    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+    bool getIsEmpty() { return isEmpty; }
+    void onDeath();
+    void regen();
+>>>>>>> Stashed changes
 
 }; //Segment

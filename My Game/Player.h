@@ -20,8 +20,16 @@ class Player :
     friend class CObjectManager;
 
 private:
+<<<<<<< Updated upstream
     float speed = 500.0;    // movement speed
     float rotationSpeed = 0.07;    // speed that the head rotates when aiming
+=======
+    float speed = 300.0;    // movement speed
+    float rotationSpeed = 5.0;    // speed that the head rotates when aiming;
+
+    float globalMaxHealth = 500;
+    float globalHealth = globalMaxHealth;
+>>>>>>> Stashed changes
 
     list<Segment*> segmentList; // list of all segments except the head
 
@@ -37,6 +45,16 @@ public:
     void move(); 
     void addSegment();
     void addSegment(Segment*);
+<<<<<<< Updated upstream
+=======
+    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+
+    void onDeath();
+    void takeGlobalDamage(float);
+
+    bool replaceSegment(Segment*);  ///<Replaces first empty segment
+>>>>>>> Stashed changes
 
     Segment* getNearestSegment(Vector2 pos); ///< Returns a pointer to the segment closest to the given position, useful for enemy targeting
+
 }; //Player

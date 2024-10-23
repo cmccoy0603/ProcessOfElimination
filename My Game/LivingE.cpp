@@ -11,6 +11,7 @@ LivingEntity::~LivingEntity() {
 
 void LivingEntity::takeDamage(float amount) {
     m_health -= amount;
+
     if (m_health <= 0) {
         onDeath();
     }
