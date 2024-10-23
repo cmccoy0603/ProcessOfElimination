@@ -40,13 +40,28 @@ void HeadComponent::draw() {
 }
 
 void HeadComponent::shoot(float degrees) {
-    //Spawn projectile
-    Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
-    Vector2 velocity(cos(degrees), sin(degrees));
-    velocity.Normalize();
-    proj->m_direction = velocity;
-    proj->m_speed = speed;
-    proj->m_damage = damage;
+
+    if (degrees == NULL) {
+        return;
+    }
+    //Find the target
+    float degreesToTarget = XMConvertToDegrees(degrees);
+    float startDeg = degreesToTarget - 15;
+    //Find the gap between each shot
+    Vector2 velocity;
+    //Shoot all of the shots
+    for (int i = 0; i < 3; i++) {
+        Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
+
+        //Get the radians of the current 
+        float rads = XMConvertToRadians(startDeg + (15 * i));
+
+        Vector2 velocity = Vector2(cosf(rads), sinf(rads));
+        velocity.Normalize();
+        proj->m_direction = velocity;
+        proj->m_speed = speed;
+        proj->m_damage = damage;
+    }
 }
 
 float HeadComponent::getTarget() {
