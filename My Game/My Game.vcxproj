@@ -191,6 +191,7 @@
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TurretComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
+    <ClCompile Include="WaveController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AbstractEnemy.h" />
@@ -222,6 +223,7 @@
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TurretComponent.h" />
     <ClInclude Include="UIManager.h" />
+    <ClInclude Include="WaveController.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
