@@ -16,13 +16,14 @@ class WaveController :
 	public CCommon {
 private:
 	int waveNumber = 0;
-	int enemyCount = 0;
 	int enemyType;
 
 public:
+	int enemyCount = 0;
 	WaveController();
 	void spawnEnemies();
 	eGameObjects getRandomEnemy();
 	void move();
+	void enemyDeath();
 };
 

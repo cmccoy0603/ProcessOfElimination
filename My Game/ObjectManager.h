@@ -35,12 +35,11 @@ class CObjectManager :
 private:
     list<CObject*> m_stdObjectList; ///< Object list.
     list<CObject*> m_collisionList; ///< Collision list.
-    vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
 public:
     CObjectManager(); ///< Constructor.
     ~CObjectManager(); ///< Destructor.
-
+    vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
     Projectile* createProjectile(eGameObjects, Vector2&, CObject*);

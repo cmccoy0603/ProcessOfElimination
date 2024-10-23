@@ -5,6 +5,7 @@
 #include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
+#include "WaveController.h"
 
 CObjectManager::CObjectManager() {
 } //constructor
@@ -91,6 +92,7 @@ void CObjectManager::CullDeadObjects() {
             auto itEnemy = std::find(m_enemyList.begin(), m_enemyList.end(), *i);
             if (itEnemy != m_enemyList.end()) {
                 m_enemyList.erase(itEnemy);
+                m_pWaveController->enemyDeath();
             }
 
             //And finally delete the poiner
