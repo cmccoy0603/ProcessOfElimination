@@ -31,6 +31,8 @@ class CGame:
     void RenderFrame(); ///< Render an animation frame.
     void DisplayPos();
     void DisplayScrap();
+    GameState m_eGameState; ///< Current game state.
+    void RenderMenu();
 
   public:
     ~CGame(); ///< Destructor.

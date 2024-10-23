@@ -3,20 +3,22 @@
 
 <settings>
   <game name="Blank 2D Game" />
-  <renderer width="1024" height="768"/>
+  <renderer width="1024  " height="768"/> 
    
   <font file="Media\Fonts\AverageSans_24.spritefont"/>
 
   <!-- sprites -->
    
-  <sprites path="Media\Images">
-    <sprite name="logo" file="logo1.png"/>
-	  <sprite name="rat" file="rat.png"/>
-	  <sprite name="snake_head" file="snake_head.png"/>
-	  <sprite name="snake_tail" file="snake_tail.png"/>
+	<sprites path="Media\Images">
+	<sprite name="logo" file="logo1.png"/>
+	<sprite name="rat" file="rat.png"/>
+	<sprite name="snake_head" file="snake_head.png"/>
+	<sprite name="snake_tail" file="snake_tail.png"/>
     <sprite name="snake_body" file="snake_body.png"/>
     <sprite name="ball" file="ball.tif"/>
     <sprite name="line" file="line.png"/>
+	<sprite name="background_image" file="background_image.png"/>
+	<sprite name="main_menu_image" file="main_menu_image.png"/>
   </sprites>
 
   <!-- sound -->

@@ -25,6 +25,12 @@ void CGame::Initialize(){
   m_pRenderer->Initialize(eSprite::Size); 
   m_pRenderer->LoadImages(); //load images from xml file list
 
+  
+
+  //Draw the background image for window
+  //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+
+
   m_mousePos = new Vector2(0, 0);
   m_scrapAmt = new int;
   *m_scrapAmt = 0;
@@ -32,7 +38,7 @@ void CGame::Initialize(){
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
 
-  BeginGame();
+  m_eGameState = GameState::Menu; // Initialize game state to Menu
 } //Initialize
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -181,9 +187,32 @@ void CGame::DisplayPos() {
 }
 
 
+void CGame::RenderMenu() {
+    m_pRenderer->BeginFrame(); // Required before rendering
+
+    // Draw the main menu background image
+    m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+
+    // Display menu title
+    const std::wstring title = L"Main Menu";
+    m_pRenderer->DrawScreenText(title.c_str(), Vector2(m_nWinWidth / 2 - 100, m_nWinHeight / 4));
+
+    // Display play button instructions
+    const std::wstring playText = L"Press Enter to Play";
+    m_pRenderer->DrawScreenText(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2));
+
+    m_pRenderer->EndFrame(); // Required after rendering
+}
+
+
+
+
 void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
+  //Draw the background image for window
+  m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();
   //DisplayPos();
@@ -200,11 +229,21 @@ void CGame::RenderFrame(){
 
 void CGame::ProcessFrame(){
   KeyboardHandler(); //handle keyboard input
-  m_pAudio->BeginFrame(); //notify audio player that frame has begun
 
-  m_pTimer->Tick([&](){ //all time-dependent function calls should go here
-      m_pObjectManager->move();
-  });
+  if (m_eGameState == GameState::Menu) {
+      RenderMenu(); // Render the main menu
+      if (m_pKeyboard->TriggerDown(VK_RETURN)) { // Start game on 'Enter'
+          m_eGameState = GameState::Playing;
+          BeginGame(); // Start a new game
+      }
+  }
+  else if (m_eGameState == GameState::Playing) {
+      m_pAudio->BeginFrame(); // Notify audio player that frame has begun
 
-  RenderFrame(); //render a frame of animation
+      m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
+          m_pObjectManager->move();
+          });
+
+      RenderFrame(); // Render a frame of animation
+  }
 } //ProcessFrame

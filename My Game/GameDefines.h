@@ -13,7 +13,7 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-  LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body,
+  LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image,
   Size  //MUST BE LAST
 }; //eSprite
 
@@ -30,4 +30,10 @@ enum class projectileTypes : UINT {	//Projectile types, can be used to match wit
 enum teams {
 	SNAKE, PREY
 };
+
+enum class GameState {
+	Menu,
+	Playing
+};
+
 #endif //__L4RC_GAME_GAMEDEFINES_H__

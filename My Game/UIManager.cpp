@@ -27,7 +27,9 @@ void UIManager::drawScrap() {
     //calculate padding from the right hand side of the screen
     float topPadding = 30;   ///<Just some arbitrary number for how far from the tp[ it should be
     float rightPadding = (m_nWinWidth - width) - 40;    ///<Get how far from the right side to start displaying. And some other arbitrary padding
-    m_pRenderer->DrawScreenText(wideString.c_str(), Vector2(rightPadding, topPadding)); //draw to screen
+   
+
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); //draw to screen and set text color to white
 }
 
 
@@ -74,7 +76,7 @@ void UIManager::drawShop() {
     //Loop through the shop items to be drawn
     for (auto i = itemsInShop.begin(); i != itemsInShop.end(); i++) {
         //Draw the text
-        m_pRenderer->DrawScreenTextScaled((*i)->GetText().c_str(), drawPos, textScale); //draw to screen
+        m_pRenderer->DrawScreenTextScaled((*i)->GetText().c_str(), drawPos, textScale, Colors::White); //draw to screen and make text white
 
         //Draw the box (IDK how to do this and maybe its not necessary?)
         //Vector2 boxCenter(drawPos.x + (shopItemWidth / 2.0f), drawPos.y);
