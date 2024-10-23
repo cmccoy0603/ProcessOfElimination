@@ -18,6 +18,7 @@
     <sprite name="ball" file="ball.tif"/>
     <sprite name="line" file="line.png"/>
 	<sprite name="background_image" file="background_image.png"/>
+	<sprite name="main_menu_image" file="main_menu_image.png"/>
   </sprites>
 
   <!-- sound -->

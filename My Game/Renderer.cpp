@@ -32,6 +32,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Snake_body, "snake_body");
     Load(eSprite::Line, "line");
     Load(eSprite::Background_image, "background_image");
+    Load(eSprite::Main_menu_image, "main_menu_image");
 
 
 	EndResourceUpload();
