@@ -2,7 +2,7 @@
 #include "ComponentIncludes.h"
 #include "Player.h"
 
-MachineGunner::MachineGunner(const Vector2& pos)
+MachineGun::MachineGun(const Vector2& pos)
     : AbstractEnemy(15, 5, 175, pos, eSprite::Rat, 5) {
     m_fXScale = 0.30;
     m_fYScale = 0.30;

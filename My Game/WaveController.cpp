@@ -15,13 +15,16 @@ WaveController::WaveController() {
 }
 
 eGameObjects WaveController::getRandomEnemy() {
-	enemyType = m_pRandom->randn(0,1);
+	enemyType = m_pRandom->randn(0,2);
 	switch (enemyType) {
 	case 0:
 		return eGameObjects::Enemy1;
 		break;
 	case 1:
 		return eGameObjects::Enemy2;
+		break;
+	case 2:
+		return eGameObjects::MachineGunner;
 		break;
 	}
 	
@@ -31,6 +34,7 @@ eGameObjects WaveController::getRandomEnemy() {
 
 void WaveController::spawnEnemies() {
 	waveNumber++;
+	waveNumber = std::min(7, waveNumber);
 	for (int i = 0; i < waveNumber; i++) {
 		m_pObjectManager->create(getRandomEnemy(), Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 	}

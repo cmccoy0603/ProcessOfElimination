@@ -3,9 +3,9 @@
 #include "AbstractEnemy.h"
 #include "GameDefines.h"
 
-class MachineGunner : public AbstractEnemy {
+class MachineGun : public AbstractEnemy {
 public:
-    MachineGunner(const Vector2& position);
+    MachineGun(const Vector2& position);
 
 protected:
     int i = 0;

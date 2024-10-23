@@ -195,8 +195,8 @@ void CGame::RenderMenu() {
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
     // Display menu title
-    const std::wstring title = L"Main Menu";
-    m_pRenderer->DrawScreenText(title.c_str(), Vector2(m_nWinWidth / 2 - 100, m_nWinHeight / 4));
+    const std::wstring title = L"King Mecha-Cobra";
+    m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
 
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
