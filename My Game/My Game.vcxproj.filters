@@ -28,6 +28,8 @@
     <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="SniperE.cpp" />
+    <ClCompile Include="SniperTurret.cpp" />
+    <ClCompile Include="WaveController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -58,6 +60,8 @@
     <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="SniperE.h" />
+    <ClInclude Include="SniperTurret.h" />
+    <ClInclude Include="WaveController.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

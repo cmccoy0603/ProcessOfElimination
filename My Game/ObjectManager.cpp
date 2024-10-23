@@ -31,9 +31,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Enemy1:
             obj = new TestEnemy(v);
             break;
-        case eGameObjects::MachineGunner:
-            obj = new MachineGunner(v);
-            break;
+       // case eGameObjects::MachineGunner:
+         //   obj = new MachineGunner(v);
+           // break;
         case eGameObjects::Enemy2:
             obj = new SniperE(v);
             break;

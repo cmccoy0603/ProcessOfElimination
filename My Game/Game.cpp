@@ -7,7 +7,7 @@
 #include "ComponentIncludes.h"
 
 #include "shellapi.h"
-
+#include "WaveController.h"
 /// Delete the sprite descriptor. The renderer needs to be deleted before this
 /// destructor runs so it will be done elsewhere.
 
@@ -37,6 +37,7 @@ void CGame::Initialize(){
 
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
+  m_pWaveController = new WaveController;
 
   m_eGameState = GameState::Menu; // Initialize game state to Menu
 } //Initialize
@@ -163,7 +164,7 @@ void CGame::KeyboardHandler(){
   }
 
   if (m_pKeyboard->TriggerDown('E'))
-      m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+      m_pWaveController->spawnEnemies();
 
   if (m_pKeyboard->TriggerDown('L'))
       m_pObjectManager->create(eGameObjects::MachineGunner, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));

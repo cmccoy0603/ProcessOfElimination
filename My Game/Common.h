@@ -13,6 +13,7 @@ class CObjectManager;
 class UIManager;
 class CRenderer;
 class Player;
+class WaveController;
 
 /// \brief The common variables class.
 ///
@@ -33,6 +34,8 @@ protected:
     static Player* m_pPlayer; ///< Pointer to the player.
     static Vector2* m_mousePos;
     static int* m_scrapAmt;
+    static int* m_waveNumber;
+    static WaveController* m_pWaveController;
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin
