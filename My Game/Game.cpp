@@ -243,6 +243,7 @@ void CGame::ProcessFrame(){
 
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
+          m_pWaveController->move();
           });
 
       RenderFrame(); // Render a frame of animation

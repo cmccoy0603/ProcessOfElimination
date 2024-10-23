@@ -5,6 +5,7 @@
 #include <iterator>
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
+#include "WaveController.h"
 
 CObjectManager::CObjectManager() {
 } //constructor
@@ -31,9 +32,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Enemy1:
             obj = new TestEnemy(v);
             break;
-       // case eGameObjects::MachineGunner:
-         //   obj = new MachineGunner(v);
-           // break;
+      //  case eGameObjects::MachineGunner:
+      //      obj = new MachineGunner(v);
+      //      break;
         case eGameObjects::Enemy2:
             obj = new SniperE(v);
             break;
@@ -91,6 +92,7 @@ void CObjectManager::CullDeadObjects() {
             auto itEnemy = std::find(m_enemyList.begin(), m_enemyList.end(), *i);
             if (itEnemy != m_enemyList.end()) {
                 m_enemyList.erase(itEnemy);
+                m_pWaveController->enemyDeath();
             }
 
             //And finally delete the poiner

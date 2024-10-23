@@ -33,11 +33,17 @@ void WaveController::spawnEnemies() {
 	waveNumber++;
 	for (int i = 0; i < waveNumber; i++) {
 		m_pObjectManager->create(getRandomEnemy(), Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+		enemyCount++;
 	}
+}
 
 
+void WaveController::enemyDeath()
+{
+	enemyCount--;
 }
 
 void WaveController::move() {
-
+	if (enemyCount == 0)
+		spawnEnemies();
 }
