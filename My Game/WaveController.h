@@ -17,10 +17,12 @@ class WaveController :
 private:
 	int waveNumber = 0;
 	int enemyCount = 0;
+	int enemyType;
 
 public:
 	WaveController();
 	void spawnEnemies();
-	WaveController(int waveNumber, int enemyCount);
+	eGameObjects getRandomEnemy();
+	void move();
 };
 

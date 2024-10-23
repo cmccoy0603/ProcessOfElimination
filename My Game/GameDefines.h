@@ -27,6 +27,10 @@ enum class projectileTypes : UINT {	//Projectile types, can be used to match wit
 	Basic, Size
 };
 
+enum eNumTypes {
+	Enemy1, Enemy2, MachineGunner, Size
+};
+
 enum teams {
 	SNAKE, PREY
 };

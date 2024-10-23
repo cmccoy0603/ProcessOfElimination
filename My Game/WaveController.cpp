@@ -14,18 +14,30 @@ WaveController::WaveController() {
 	int enemyCount = 0;
 }
 
-void WaveController::spawnEnemies() {
-	waveNumber++;
-	for (int i = 0; i < waveNumber / 3; i++) {
-		m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+eGameObjects WaveController::getRandomEnemy() {
+	enemyType = m_pRandom->randn(0,1);
+	switch (enemyType) {
+	case 0:
+		return eGameObjects::Enemy1;
+		break;
+	case 1:
+		return eGameObjects::Enemy2;
+		break;
 	}
-	for (int i = 0; i < waveNumber / 2; i++) {
-		m_pObjectManager->create(eGameObjects::Enemy1, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
-	}
+	
+
 
 }
 
-WaveController::WaveController(int waveNumber, int enemyCount)
-	: waveNumber(waveNumber), enemyCount(enemyCount)
-{
+void WaveController::spawnEnemies() {
+	waveNumber++;
+	for (int i = 0; i < waveNumber; i++) {
+		m_pObjectManager->create(getRandomEnemy(), Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+	}
+
+
+}
+
+void WaveController::move() {
+
 }
