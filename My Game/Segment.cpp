@@ -73,7 +73,6 @@ void Segment::CollisionResponse(const BoundingBox& b , const Vector2& v, CObject
             segmenthealth -= proj->m_damage;
         
             if (segmenthealth <= 0) {
-                player->takeDamage(segmentMaxHealth);
                 disabled = true;
                 m_f4Tint = Vector4(0.2, 0.2, 0.2, 1.0);
             }

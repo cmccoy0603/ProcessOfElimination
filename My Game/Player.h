@@ -6,8 +6,7 @@
 #include <list>
 
 #include "Object.h"
-#include "Segment.h"
-#include "Rifle.h"
+#include "LivingE.h"
 
 using namespace std;
 
@@ -16,39 +15,39 @@ using namespace std;
 /// Player is the abstract representation of an object.
 
 class Player :
-    public Segment
+    public LivingEntity
 {
     friend class CObjectManager;
 
 private:
     float speed = 500.0;    // movement speed
-    float rotationSpeed = 5.0;    // speed that the head rotates when aiming
 
+    bool dashing = false;   //currently performing a dash
+    float dashSpeed = 1200.0;   //speed while dashing
+    float dashDuration = 0.25;   //time that a dash is active for
+    float dashCooldown = 2.0;   //minimum time between dashes
+    float dashTimer = dashCooldown; //time since last dash
+
+protected:
     float maxHealth = 500.0;
     float currentHealth = 100.0;
 
-    list<Segment*> segmentList; // list of all segments except the head
+    float fireRate = 0.2;   //minimum ammount of time between shots
+    float fireTimer = fireRate;  //time since the last shot
 
-    Segment* tail; // the current last segment
-
-    bool mouseMoving = true;   // true while moving using the mouse, false while moving using keyboard controls
-    Vector2 lastMousePos;   // used for checking if the mouse moved recently
+    Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
+    Vector2 moveDirection = Vector2::Zero;    //the direction the player will move by this frame
 
 public:
     Player(const Vector2& pos); ///< Constructor.
 
-    void draw();
+    void Shoot();
+
     void move(); 
-    void addSegment();
-    void addSegment(Segment*);
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 
     Rifle* rifle;
 
     void takeDamage(int);
     void death();
-
-    bool replaceSegment(Segment*);  ///<Replaces first empty segment
-
-    Segment* getNearestSegment(Vector2 pos); ///< Returns a pointer to the segment closest to the given position, useful for enemy targeting
 }; //Player
