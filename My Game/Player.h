@@ -7,6 +7,7 @@
 
 #include "Object.h"
 #include "Segment.h"
+#include "Rifle.h"
 
 using namespace std;
 
@@ -41,6 +42,8 @@ public:
     void addSegment();
     void addSegment(Segment*);
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+
+    Rifle* rifle;
 
     void takeDamage(int);
     void death();

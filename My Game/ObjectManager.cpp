@@ -71,6 +71,21 @@ Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject
     return proj;
 }
 
+//Creates a projectile by finding which type it maps to and spawning it
+Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source) {
+    Projectile* proj = nullptr;
+    switch (t) {
+        case projectileTypes::Basic:
+            //TODO: Find some way to have 
+            proj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
+            break;
+    }
+    proj->team = source->team;
+    m_stdObjectList.push_back(proj);
+    addCollisionObject(proj);
+    return proj;
+}
+
 void CObjectManager::addCollisionObject(CObject* obj) {
     m_collisionList.push_back(obj);
 }

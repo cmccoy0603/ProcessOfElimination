@@ -165,6 +165,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AbstractEnemy.cpp" />
+    <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="Common.cpp" />
@@ -174,7 +175,9 @@
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="Rifle.cpp" />
     <ClCompile Include="ShotgunTurret.cpp" />
+    <ClCompile Include="ShotPattern.cpp" />
     <ClCompile Include="SnakeComponent.cpp" />
     <ClCompile Include="DefaultHead.cpp" />
     <ClCompile Include="DefaultTurret.cpp" />
@@ -196,6 +199,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AbstractEnemy.h" />
+    <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
@@ -206,7 +210,9 @@
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="Rifle.h" />
     <ClInclude Include="ShotgunTurret.h" />
+    <ClInclude Include="ShotPattern.h" />
     <ClInclude Include="SnakeComponent.h" />
     <ClInclude Include="DefaultHead.h" />
     <ClInclude Include="DefaultTurret.h" />

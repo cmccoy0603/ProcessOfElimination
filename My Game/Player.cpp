@@ -5,6 +5,7 @@
 #include "SnakeComponent.h"
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
+#include "Rifle.h"
 
 Player::Player(const Vector2& pos) :
     Segment(pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
@@ -12,6 +13,9 @@ Player::Player(const Vector2& pos) :
     tail = nullptr;
 
     m_pPlayer = this;
+
+    //Give it a gun
+    rifle = new Rifle(m_vPos);
     /*
     for (int i = 0; i < 20; i++) {  //add a few segments when its created so you dont have to spam space every time you test something
         addSegment();
@@ -76,6 +80,9 @@ void Player::move() {
     for (auto i : segmentList) {
         i->move();
     }
+
+    //Also call update for the gun it has equipped
+    rifle->move();
 } //move
 
 /*

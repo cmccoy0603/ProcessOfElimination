@@ -30,6 +30,9 @@
     <ClCompile Include="SniperE.cpp" />
     <ClCompile Include="SniperTurret.cpp" />
     <ClCompile Include="WaveController.cpp" />
+    <ClCompile Include="AbstractWeapon.cpp" />
+    <ClCompile Include="ShotPattern.cpp" />
+    <ClCompile Include="Rifle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -62,6 +65,9 @@
     <ClInclude Include="SniperE.h" />
     <ClInclude Include="SniperTurret.h" />
     <ClInclude Include="WaveController.h" />
+    <ClInclude Include="AbstractWeapon.h" />
+    <ClInclude Include="ShotPattern.h" />
+    <ClInclude Include="Rifle.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
