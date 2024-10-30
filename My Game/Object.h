@@ -38,6 +38,8 @@ public:
     void move(); ///< move object.
     BoundingSphere GetSphere() { return m_Sphere; }
     
+    bool collisionActive = true;    //is this object able to collide
+
     void kill();
     bool isDead() { return m_bDead; }
     virtual void onDeath();

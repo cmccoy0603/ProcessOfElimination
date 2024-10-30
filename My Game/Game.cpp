@@ -56,7 +56,7 @@ void CGame::Release(){
 void CGame::BeginGame(){  
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eGameObjects::HeadComp , m_vWinCenter);
+  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
 } //BeginGame
 
@@ -73,95 +73,6 @@ void CGame::KeyboardHandler(){
 
   m_mousePos->x = pt.x;
   m_mousePos->y = m_nWinHeight - pt.y;
-
-  if (m_pKeyboard->TriggerDown(VK_SPACE))
-      m_pPlayer->addSegment();
-
-  //Handle buying stuff. This should be called done elsewhere after milestone 1
-  if (m_pKeyboard->TriggerDown('1')) {
-      //Buy basic turret
-      //see if the player has enough money to buy whatever
-      if (*m_scrapAmt >= 20) {
-          //See if there is an empty spot
-          if (m_pPlayer->replaceSegment(new DefaultTurret(m_pPlayer->m_vPos))) {
-              *m_scrapAmt -= 20;
-          }
-          else {
-              printf("No empty segments");
-          }
-      }
-      else {
-          printf("Not enough money");
-      }
-  }
-
-  //Handle buying stuff. This should be called done elsewhere after milestone 1
-  if (m_pKeyboard->TriggerDown('2')) {
-      //Buy fireRate
-      //see if the player has enough money to buy whatever
-      if (*m_scrapAmt >= 30) {
-          FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
-          //See if there is an empty spot
-          if (m_pPlayer->replaceSegment(fireRate)) {
-              *m_scrapAmt -= 30;
-              fireRate->onPlace();
-          }
-          else {
-              printf("No empty segments");
-          }
-      }
-      else {
-          printf("Not enough money");
-      }
-  }
-
-  //Handle buying stuff. This should be called done elsewhere after milestone 1
-  if (m_pKeyboard->TriggerDown('3')) {
-      //Buy shotgun turret
-      //see if the player has enough money to buy whatever
-      if (*m_scrapAmt >= 25) {
-          //See if there is an empty spot
-          if (m_pPlayer->replaceSegment(new ShotgunTurret(m_pPlayer->m_vPos))) {
-              *m_scrapAmt -= 25;
-          }
-          else {
-              printf("No empty segments");
-          }
-      }
-      else {
-          printf("Not enough money");
-      }
-  }
-
-  //Handle buying stuff. This should be called done elsewhere after milestone 1
-  if (m_pKeyboard->TriggerDown('4')) {
-      //Buy sniper turret
-      //see if the player has enough money to buy whatever
-      if (*m_scrapAmt >= 40) {
-          //See if there is an empty spot
-          //TODO: Replace this with a sniper turret
-          if (m_pPlayer->replaceSegment(new SniperTurret(m_pPlayer->m_vPos))) {
-              *m_scrapAmt -= 40;
-          }
-          else {
-              printf("No empty segments");
-          }
-      }
-      else {
-          printf("Not enough money");
-      }
-  }
-
-
-
-  if (m_pKeyboard->TriggerDown('K'))
-      m_pPlayer->addSegment();  //new DefaultTurret(m_pPlayer->m_vPos)
-
-  if (m_pKeyboard->TriggerDown('B')) {
-      FireRateComponent* fireRate = new FireRateComponent(m_pPlayer->m_vPos);
-      m_pPlayer->addSegment(fireRate);
-      fireRate->onPlace();
-  }
 
   if (m_pKeyboard->TriggerDown('E'))
       m_pWaveController->spawnEnemies();

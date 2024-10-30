@@ -175,10 +175,14 @@ void CObjectManager::BroadPhase() {
 } //BroadPhase
 
 void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
-    if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
-        Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
-        collisionNormal.Normalize();
-        obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
-        obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
+    if (obj1->collisionActive && obj2->collisionActive) {
+
+        if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
+            Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
+            collisionNormal.Normalize();
+            obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
+            obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
+        }
+
     }
 }//Narrow Phase
