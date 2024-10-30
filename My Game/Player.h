@@ -46,6 +46,8 @@ public:
     void move(); 
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 
+    Rifle* rifle;
+
     void takeDamage(int);
     void death();
 }; //Player

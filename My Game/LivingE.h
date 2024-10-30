@@ -2,6 +2,7 @@
 
 #include "Object.h"
 #include "GameDefines.h"
+#include "EventTimer.h"
 
 class LivingEntity : public CObject {
 public:
@@ -21,4 +22,7 @@ protected:
     float m_damage;
     float m_speed;
     virtual void LivingEntity::CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+private:
+    LEventTimer* m_pFrameEvent = nullptr; ///< Frame event timer.
+    bool isFlashed = false;
 };

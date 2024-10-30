@@ -43,6 +43,7 @@ public:
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
     Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
+    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner);
     void CullDeadObjects();
 
     void clear(); ///< Reset to initial conditions.

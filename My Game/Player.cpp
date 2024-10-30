@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
+#include "Rifle.h"
 
 Player::Player(const Vector2& pos) :
     LivingEntity(maxHealth, 0, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
