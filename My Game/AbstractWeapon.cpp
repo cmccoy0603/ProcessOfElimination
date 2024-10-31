@@ -20,19 +20,27 @@ void AbstractWeapon::move() {
 }
 
 void AbstractWeapon::shoot() {
-	//Reset the shot time
+	if (m_pPlayer->energy < energyCost) {
+		printf("Not enough energy to shoot!\n");
+		return;
+	}
+
+	// Drain energy
+	m_pPlayer->energy -= energyCost;
+
+	// Reset the shot time
 	shotTime = m_pTimer->GetTime();
 
-	//Get the vector to the mouse position
+	// Get the vector to the mouse position
 	float radians = GetRadians(m_vPos, *m_mousePos);
 
-	//Activate all onShoot effects
+	// Activate all onShoot effects
 	for (auto i = onShootEffects.begin(); i != onShootEffects.end(); i++) {
-		//Activate the effect
+		// Activate the effect
 		(*i)(radians);
 	}
 
-	//Now fire the weapon
+	// Now fire the weapon
 	fireInTheHole(radians);
 }
 

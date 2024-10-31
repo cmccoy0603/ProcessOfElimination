@@ -6,13 +6,13 @@
 #include "ObjectManager.h"
 #include "Rifle.h"
 #include "Shotgun.h"
-
+#include <iostream>
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.25;
     m_fYScale = 0.25;
     m_pPlayer = this;
-
+	energy = 100.0f;
     //Give the player a default gun for now
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
@@ -70,7 +70,7 @@ void Player::move() {
     }
 
     heldItem->move();
-    
+	std::cout << energy << std::endl;
 } //move
 
 /*

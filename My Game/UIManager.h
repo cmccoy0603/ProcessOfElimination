@@ -41,11 +41,12 @@ private:
     const float shopYPadding = 90; ///<The amount of padding from the bottom of the screen that the shop displays at.
     float shopXOffset;
     float textScale = 1;
-
+    void drawEnergy();
+    float* m_energy = nullptr;
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
-
+    void setEnergyReference(float* energy);
     void draw(); ///< Draw all UI Elements.
 }; //CObjectManager
 
