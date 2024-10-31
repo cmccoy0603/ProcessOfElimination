@@ -4,9 +4,11 @@
 #pragma once
 
 #include <list>
+#include <vector>
 
 #include "Object.h"
 #include "LivingE.h"
+#include "AbstractWeapon.h"
 
 using namespace std;
 
@@ -29,25 +31,23 @@ private:
     float dashTimer = dashCooldown; //time since last dash
 
 protected:
-    float maxHealth = 500.0;
-    float currentHealth = 100.0;
-
-    float fireRate = 0.2;   //minimum ammount of time between shots
-    float fireTimer = fireRate;  //time since the last shot
-
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
     Vector2 moveDirection = Vector2::Zero;    //the direction the player will move by this frame
+
+    vector<AbstractWeapon*> equippedWeapons;
+    int currentWeaponIndex = 0; ///<Contains the index of the current equipped weapon
+    AbstractWeapon* heldItem = nullptr;
 
 public:
     Player(const Vector2& pos); ///< Constructor.
 
-    void Shoot();
+    //void Shoot();
+
+    void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }
+    void ChangeHeldWeapon(int slot);
 
     void move(); 
     void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 
-    Rifle* rifle;
-
-    void takeDamage(int);
-    void death();
+    void onDeath();
 }; //Player

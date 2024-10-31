@@ -5,18 +5,25 @@
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
 #include "Rifle.h"
+#include "Shotgun.h"
 
 Player::Player(const Vector2& pos) :
-    LivingEntity(maxHealth, 0, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
+    LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.25;
     m_fYScale = 0.25;
     m_pPlayer = this;
+
+    //Give the player a default gun for now
+    heldItem = new Rifle(m_vPos);
+    EquipWeapon(heldItem);
+
+    Shotgun* gun = new Shotgun(m_vPos);
+    EquipWeapon(gun);
 } //constructor
 
 void Player::move() {
-	CObject::move();
+	LivingEntity::move();
 
-    fireTimer += m_pTimer->GetFrameTime();
     dashTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
@@ -40,6 +47,13 @@ void Player::move() {
         m_fAlpha = 0.2;
     }
 
+    if (m_pKeyboard->TriggerDown('1')) {
+        ChangeHeldWeapon(1);
+    }
+    if (m_pKeyboard->TriggerDown('2')) {
+        ChangeHeldWeapon(2);
+    }
+
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
         collisionActive = true;
@@ -55,12 +69,11 @@ void Player::move() {
         m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
     }
 
-    if (m_pKeyboard->Down(VK_LBUTTON)) {
-        Shoot();
-    }
+    heldItem->move();
     
 } //move
 
+/*
 void Player::Shoot() {
     if (fireTimer >= fireRate) {
         Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, m_vPos, this);
@@ -71,13 +84,24 @@ void Player::Shoot() {
         fireTimer = 0.0;
     }
 }
+*/
 
 void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
     if (!dashing) {
-        CObject::CollisionResponse(b, v, obj);
+        LivingEntity::CollisionResponse(b, v, obj);
     }
 }
 
-void Player::death() {
+void Player::onDeath() {
     printf("you died :(\n");  //make this do something later
+    LivingEntity::onDeath();
+}
+
+void Player::ChangeHeldWeapon(int slot) {
+    if (slot > equippedWeapons.size()) {
+        printf("No weapon in this slot");
+        return;
+    }
+    int index = slot - 1;
+    heldItem = equippedWeapons.at(index);
 }

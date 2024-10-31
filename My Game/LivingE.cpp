@@ -14,7 +14,7 @@ LivingEntity::~LivingEntity() {
 void LivingEntity::takeDamage(float amount) {
     m_health -= amount;
     if (!isFlashed) {
-        m_f4Tint = XMFLOAT4(100.0f, 100.0f, 100.0f, 0);
+        m_f4Tint = XMFLOAT4(100.0f, 100.0f, 100.0f, 1.0);
         isFlashed = true;
     }
     
@@ -26,7 +26,7 @@ void LivingEntity::takeDamage(float amount) {
 void LivingEntity::move() {
 	CObject::move();
     if (isFlashed && m_pFrameEvent && m_pFrameEvent->Triggered()) {
-        m_f4Tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 0);
+        m_f4Tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0);
         isFlashed = false;
     }
     // Implement movement logic here

@@ -176,6 +176,7 @@
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="Rifle.cpp" />
+    <ClCompile Include="Shotgun.cpp" />
     <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="ShotPattern.cpp" />
     <ClCompile Include="SnakeComponent.cpp" />
@@ -211,6 +212,7 @@
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Rifle.h" />
+    <ClInclude Include="Shotgun.h" />
     <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="ShotPattern.h" />
     <ClInclude Include="SnakeComponent.h" />
