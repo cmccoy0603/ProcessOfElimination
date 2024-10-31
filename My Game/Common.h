@@ -37,6 +37,7 @@ protected:
     static int* m_scrapAmt;
     static int* m_waveNumber;
     static WaveController* m_pWaveController;
+    static Vector2 m_vWorldSize; ///< World height and width.
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin

@@ -16,6 +16,7 @@ Vector2* CCommon::m_mousePos = nullptr;
 int* CCommon::m_scrapAmt = nullptr;
 int* CCommon::m_waveNumber = nullptr;
 WaveController* CCommon::m_pWaveController = nullptr;
+Vector2 CCommon::m_vWorldSize = Vector2::Zero;
 
 
 float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {
