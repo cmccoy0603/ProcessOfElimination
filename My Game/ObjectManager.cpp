@@ -71,6 +71,21 @@ Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject
     return proj;
 }
 
+//Creates a projectile by finding which type it maps to and spawning it
+Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source) {
+    Projectile* proj = nullptr;
+    switch (t) {
+        case projectileTypes::Basic:
+            //TODO: Find some way to have 
+            proj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
+            break;
+    }
+    proj->team = source->team;
+    m_stdObjectList.push_back(proj);
+    addCollisionObject(proj);
+    return proj;
+}
+
 void CObjectManager::addCollisionObject(CObject* obj) {
     m_collisionList.push_back(obj);
 }
@@ -175,10 +190,14 @@ void CObjectManager::BroadPhase() {
 } //BroadPhase
 
 void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
-    if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
-        Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
-        collisionNormal.Normalize();
-        obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
-        obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
+    if (obj1->collisionActive && obj2->collisionActive) {
+
+        if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
+            Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
+            collisionNormal.Normalize();
+            obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
+            obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
+        }
+
     }
 }//Narrow Phase

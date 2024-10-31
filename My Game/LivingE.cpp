@@ -5,6 +5,7 @@
 LivingEntity::LivingEntity(float health, float damage, float speed, const Vector2& position, eSprite spriteType)
     : CObject(spriteType, position), m_health(health), m_damage(damage), m_speed(speed), m_maxHealth(health) {
     m_bStatic = false;
+    m_pFrameEvent = new LEventTimer(0.085f, .025f);
 }
 
 LivingEntity::~LivingEntity() {
@@ -12,6 +13,11 @@ LivingEntity::~LivingEntity() {
 
 void LivingEntity::takeDamage(float amount) {
     m_health -= amount;
+    if (!isFlashed) {
+        m_f4Tint = XMFLOAT4(100.0f, 100.0f, 100.0f, 1.0);
+        isFlashed = true;
+    }
+    
     if (m_health <= 0) {
         onDeath();
     }
@@ -19,6 +25,10 @@ void LivingEntity::takeDamage(float amount) {
 
 void LivingEntity::move() {
 	CObject::move();
+    if (isFlashed && m_pFrameEvent && m_pFrameEvent->Triggered()) {
+        m_f4Tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0);
+        isFlashed = false;
+    }
     // Implement movement logic here
 }
 void LivingEntity::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {

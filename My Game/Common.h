@@ -10,6 +10,7 @@
 //forward declarations to make the compiler less stroppy
 
 class CObjectManager;
+class LParticleEngine2D;
 class UIManager;
 class CRenderer;
 class Player;
