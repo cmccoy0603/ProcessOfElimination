@@ -31,6 +31,7 @@ class CGame:
     void RenderFrame(); ///< Render an animation frame.
     void DisplayPos();
     void DisplayScrap();
+    void FollowCamera(); ///< Make camera follow player character.
     GameState m_eGameState; ///< Current game state.
     void RenderMenu();
 

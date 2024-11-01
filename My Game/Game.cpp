@@ -5,9 +5,14 @@
 
 #include "GameDefines.h"
 #include "ComponentIncludes.h"
+#include "ParticleEngine.h"
+#include "TileManager.h"
 
 #include "shellapi.h"
 #include "WaveController.h"
+
+using namespace std;
+
 /// Delete the sprite descriptor. The renderer needs to be deleted before this
 /// destructor runs so it will be done elsewhere.
 
@@ -15,6 +20,7 @@ CGame::~CGame(){
   delete m_pRenderer;
   delete m_pObjectManager;
   delete m_pUIManager;
+  delete m_pParticleEngine;
 } //destructor
 
 /// Create the renderer and the sprite descriptor load images and sounds, and
@@ -25,7 +31,8 @@ void CGame::Initialize(){
   m_pRenderer->Initialize(eSprite::Size); 
   m_pRenderer->LoadImages(); //load images from xml file list
 
-  
+  m_pParticleEngine = new LParticleEngine2D(m_pRenderer);
+  m_pTileManager = new CTileManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
 
   //Draw the background image for window
   //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
@@ -58,6 +65,9 @@ void CGame::BeginGame(){
 
   m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
+  m_pParticleEngine->clear();
+  m_pTileManager->LoadMap("Media\\Maps\\map.txt");
+
 } //BeginGame
 
 /// Poll the keyboard state and respond to the key presses that happened since
@@ -71,8 +81,11 @@ void CGame::KeyboardHandler(){
   GetCursorPos(&pt);
   ScreenToClient(m_Hwnd, &pt);
 
-  m_mousePos->x = pt.x;
-  m_mousePos->y = m_nWinHeight - pt.y;
+  //Get the bottom left of the screen in new coordinates
+  Vector2 bottomLeft(m_pRenderer->GetCameraPos().x - m_vWinCenter.x, m_pRenderer->GetCameraPos().y - m_vWinCenter.y);
+
+  m_mousePos->x = bottomLeft.x + pt.x;
+  m_mousePos->y = bottomLeft.y + (m_nWinHeight - pt.y);
 
   if (m_pKeyboard->TriggerDown('E'))
       m_pWaveController->spawnEnemies();
@@ -116,6 +129,32 @@ void CGame::RenderMenu() {
     m_pRenderer->EndFrame(); // Required after rendering
 }
 
+/// Make the camera follow the player, but don't let it get too close to the
+/// edge unless the world is smaller than the window, in which case we just
+/// center everything.
+void CGame::FollowCamera() {
+    //Make sure the players real
+    if (m_pPlayer == nullptr) {
+        return;
+    }
+
+    //Camera should focus on player
+    Vector3 vCameraPos(m_pPlayer->m_vPos);
+
+    if (m_vWorldSize.x > m_nWinWidth) { //world wider than screen
+        vCameraPos.x = std::fmax(vCameraPos.x, m_nWinWidth / 2.0f); //stay away from the left edge
+        vCameraPos.x = std::fmin(vCameraPos.x, m_vWorldSize.x - m_nWinWidth / 2.0f);  //stay away from the right edge
+    } //if
+    else vCameraPos.x = m_vWorldSize.x / 2.0f; //center horizontally.
+
+    if (m_vWorldSize.y > m_nWinHeight) { //world higher than screen
+        vCameraPos.y = std::fmax(vCameraPos.y, m_nWinHeight / 2.0f);  //stay away from the bottom edge
+        vCameraPos.y = std::fmin(vCameraPos.y, m_vWorldSize.y - m_nWinHeight / 2.0f); //stay away from the top edge
+    } //if
+    else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
+
+    m_pRenderer->SetCameraPos(vCameraPos); //camera to player
+} //FollowCamera
 
 
 
@@ -123,7 +162,7 @@ void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   //Draw the background image for window
-  m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+  //m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();
@@ -154,6 +193,7 @@ void CGame::ProcessFrame(){
 
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
+          FollowCamera();
           m_pWaveController->move();
           });
 

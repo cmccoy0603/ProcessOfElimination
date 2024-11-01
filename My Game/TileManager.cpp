@@ -4,6 +4,9 @@
 #include "TileManager.h"
 #include "SpriteRenderer.h"
 #include "Abort.h"
+#include "Renderer.h"
+
+#define TAB_WIDTH 8
 
 /// Construct a tile manager using square tiles, given the width and height
 /// of each tile.
@@ -169,21 +172,33 @@ void CTileManager::LoadMap(char* filename){
   m_nWidth = 0; 
   m_nHeight = 0;
   size_t w = 0; //width of current row
+  size_t maxWidth = 0;
   bool bFirstLine = true;
 
-  for(size_t i=0; i<n; i++){
-    if(buffer[i] != '\n')
-      w++; //skip characters until the end of line
-    else{
-      if(w == 0)ABORT("Panic!"); //should never happen
+  //Find the line of the longest length to set that to the width
+  for (size_t i = 0; i < n; i++) {
+      //Account for using tabs instead of spaces (messes everything up)
+      if (buffer[i] == '\t') {
+          w += TAB_WIDTH;
+      }
+      else if (buffer[i] == '\n') {
+          maxWidth = std::max(maxWidth, w);
+          m_nHeight++;
+          w = 0;
+      }
+      else {
+          w++;
+      }
+  }
 
-      if(w != m_nWidth && !bFirstLine && w != 0) //not the same length as the previous one
-        ABORT("Line %d of map is not the same length as the previous one.", m_nHeight);
+  m_nWidth = maxWidth;
 
-      m_nWidth = w; w = 0; m_nHeight++; //next line
-      bFirstLine = false; //the next line is not the first
-    } //else
-  } //for
+  //If the final line doesn't have a new line (But it should)
+  if (w > 0) {
+      m_nHeight++;
+  }
+
+  printf("Width: %d  Height: %d\n", m_nWidth, m_nHeight);
 
 
   //allocate space for the map 
@@ -201,18 +216,19 @@ void CTileManager::LoadMap(char* filename){
     for(size_t j=0; j<m_nWidth; j++){
       const char c = buffer[index];
 
-      if(c == 'T'){
-        m_chMap[i][j] = 'F'; //floor tile
-        const Vector2 pos = m_fTileSize*Vector2(j + 0.5f, m_nHeight - i - 0.5f);
-        m_vecTurrets.push_back(pos);
-      } //if
+      //If we reach the new line character (and still have more room for the line)
+      if (c == '\n') {
+          //Finish the loop and set m_chMap to 'e' for empty
+          while (j < m_nWidth) {
+              m_chMap[i][j] = 'E';
+              j++;
+          }
+          //Go to outer loop
+          break;
+      }
 
-      else if(c == 'P'){
-        m_chMap[i][j] = 'F'; //floor tile
-        m_vPlayer = m_fTileSize*Vector2(j + 0.5f, m_nHeight - i - 0.5f);
-      } //else if
-
-      else m_chMap[i][j] = c; //load character into map
+      //TODO: WHere you would process different map things (like spawning a chest at that point and setting the coord to floor
+      m_chMap[i][j] = c; //load character into map
 
       index++; //next index
     } //for
@@ -226,15 +242,6 @@ void CTileManager::LoadMap(char* filename){
   delete [] buffer; //clean up
 } //LoadMap
 
-/// Get positions of objects listed on map.
-/// \param turrets [out] Vector of turret positions
-/// \param player [out] Player position.
-
-void CTileManager::GetObjects(std::vector<Vector2>& turrets, Vector2& player){
-  turrets = m_vecTurrets;
-  player = m_vPlayer;
-} //GetObjects
-
 /// This is for debug purposes so that you can verify that
 /// the collision shapes are in the right places.
 /// \param t Line sprite to be stretched to draw the line.
@@ -244,10 +251,10 @@ void CTileManager::DrawBoundingBoxes(eSprite t){
     m_pRenderer->DrawBoundingBox(t, p);
 } //DrawBoundingBoxes
 
+
 /// Draw order is top-down, left-to-right so that the image
 /// agrees with the map text file viewed in NotePad.
-/// \param t Sprite type for a 3-frame sprite: 0 is floor, 1 is wall, 2 is an error tile.
- 
+/// \param t Sprite type for a 3-frame sprite: 0 is floor, 1 is wall, 2 is an error tile. 
 void CTileManager::Draw(eSprite t){
   LSpriteDesc2D desc; //sprite descriptor for tile
   desc.m_nSpriteIndex = (UINT)t; //sprite index for tile
@@ -272,7 +279,7 @@ void CTileManager::Draw(eSprite t){
       switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
         case 'F': desc.m_nCurrentFrame = 0; break; //floor
         case 'W': desc.m_nCurrentFrame = 1; break; //wall
-        default:  desc.m_nCurrentFrame = 2; break; //error tile
+        default:  desc.m_nCurrentFrame = 2; break; //empty tile
       } //switch
 
       m_pRenderer->Draw(&desc); //finally we can draw a tile
