@@ -65,6 +65,20 @@ void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CO
     }
 }
 
+//The collision response but with a wall (instead of another object)
+void CObject::CollisionResponse(const Vector2& norm, float d) {
+    //Make sure its not dead :) Should already be done but whatever
+    if (m_bDead) {
+        return;
+    }
+
+    //Get the overlap vector
+    const Vector2 vOverlap = d * norm;
+
+    //Just kind of push it out of the way
+    m_vPos += vOverlap;
+        
+} //CollisionResponse
 
 void CObject::kill() {
     m_bDead = true;

@@ -189,6 +189,21 @@ void CObjectManager::BroadPhase() {
         }
     }
 
+    //Check wall collisions
+    for (CObject* pObj : m_stdObjectList) {
+        if (pObj->isDead()) {
+            continue;
+        }
+        //Check for wall collision (times two)
+        for (int i = 0; i < 2; i++) {
+            Vector2 norm;
+            float d = 0; 
+            //Check the collision
+            if (m_pTileManager->CollideWithWall(pObj->GetSphere(), norm, d)) //collide with wall
+                pObj->CollisionResponse(norm, d); //respond 
+        } //for
+    } //for
+
 } //BroadPhase
 
 void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {

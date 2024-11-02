@@ -5,8 +5,9 @@
 #include "SpriteRenderer.h"
 #include "Abort.h"
 #include "Renderer.h"
+#include "Random.h"
 
-#define TAB_WIDTH 8
+#define TAB_WIDTH 4
 
 /// Construct a tile manager using square tiles, given the width and height
 /// of each tile.
@@ -227,9 +228,19 @@ void CTileManager::LoadMap(char* filename){
           break;
       }
 
-      //TODO: WHere you would process different map things (like spawning a chest at that point and setting the coord to floor
-      m_chMap[i][j] = c; //load character into map
-
+      if (c == '\t') {
+          //Fill out the map for the tabs
+          for (int t = 0; t < TAB_WIDTH && j < m_nWidth; t++) {
+              m_chMap[i][j] = 'E';
+              if (t + 1 != TAB_WIDTH) {
+                  j++;
+              }
+          }
+      }
+      else {
+          //Where you would process other data.
+          m_chMap[i][j] = c; //load character into map
+      }
       index++; //next index
     } //for
 
@@ -285,6 +296,75 @@ void CTileManager::Draw(eSprite t){
       m_pRenderer->Draw(&desc); //finally we can draw a tile
     } //for
 } //Draw
+
+
+//Gets the tile type at a certain location
+char CTileManager::getTileAt(Vector2 position) {
+    //Get the index for the row and column of the 2d array
+    const int row = std::fmax(0, (int)m_nHeight - (int)round(position.y / m_fTileSize) + 1);
+    const int column = std::fmax(0, (int)round(position.x / m_fTileSize) - 1);
+
+    //Check to see that they're in bounds
+    bool isRowValid = (row >= 0 && row < m_nHeight);
+    bool isColumnValid = (column >= 0 && column < m_nWidth);
+
+    if (isRowValid && isColumnValid) {
+        return m_chMap[row][column];
+    }
+
+    return ' ';
+}
+
+//Gets a random position in the tile map that is a floor position
+Vector2* CTileManager::getFloorPos() {
+    bool isValid = false;
+    int count = 500;
+    int randomRow = m_pRandom->randn(0, m_nHeight - 1);
+    int randomCol = m_pRandom->randn(0, m_nWidth - 1);
+    //Try to get a valid location for count number of times
+    while (!isValid && count > 0) {
+        if (m_chMap[randomRow][randomCol] == 'F') {
+            isValid = true;
+        }
+        else
+        {
+            //Get a new coord
+            randomRow = m_pRandom->randn(0, m_nHeight - 1);
+            randomCol = m_pRandom->randn(0, m_nWidth - 1);
+        }
+        //Decrement count
+        count--;
+    }
+
+    //Mak sure row bottom left is (0,0)
+    int flippedRow = m_nHeight - 1 - randomRow;
+
+    Vector2* pos = isValid ? getWorldCoord(flippedRow, randomCol) : nullptr;
+
+    printf("Found valid floor at Row: %d Column: %d\n", randomRow, randomCol);
+    if (isValid) {
+        printf("Valid location at X:%f Y:%f\n", pos->x, pos->y);
+    }
+    else {
+        printf("Not valid\n");
+    }
+    return pos;
+}
+
+//Converts m_cMap coordinate to a world cordinate
+Vector2* CTileManager::getWorldCoord(int row, int column) {
+    if (row < 0 || row >= m_nHeight || column < 0 || column >= m_nWidth) {
+        return nullptr;
+    }
+    float x = column * m_fTileSize;
+    float y = row * m_fTileSize;
+
+    //Also push them to the center of the tile
+    x += (m_fTileSize) / 2;
+    y += (m_fTileSize) / 2;
+
+    return new Vector2(x, y);
+}
 
 /// Check whether a circle is visible from a point, that is, either the left
 /// or the right side of the object (from the perspective of the point)

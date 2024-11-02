@@ -24,6 +24,7 @@ protected:
     bool m_shouldPush = true;   ///<If the object should push another object in collision (no projectiles)
     bool m_bDead = false; ///< Is dead or not.
     virtual void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+    virtual void CollisionResponse(const Vector2&, float d);
 private:
     Vector2 m_vVelocity = Vector2::Zero;  ///< Velocity of the object.
 	BoundingSphere m_Sphere; ///< Bounding sphere.

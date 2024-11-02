@@ -10,6 +10,7 @@
 #include "Settings.h"
 #include "Sprite.h"
 #include "GameDefines.h"
+#include <Component.h>
 
 /// \brief The tile manager.
 ///
@@ -17,6 +18,7 @@
 
 class CTileManager: 
   public CCommon, 
+  public LComponent,
   public LSettings
 {
   private:
@@ -39,6 +41,9 @@ class CTileManager:
     void LoadMap(char*); ///< Load a map.
     void Draw(eSprite); ///< Draw the map with a given tile.
     void DrawBoundingBoxes(eSprite); ///< Draw the bounding boxes.
+    Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
+    char getTileAt(Vector2 pos);    ///< Get the tile at a position
+    Vector2* getFloorPos();          ///< Randomly gets a valid floor location
     
     const bool Visible(const Vector2&, const Vector2&, float) const; ///< Check visibility.
     const bool CollideWithWall(BoundingSphere, Vector2&, float&) const; ///< Object-wall collision test.

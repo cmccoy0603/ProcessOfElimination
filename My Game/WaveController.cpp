@@ -8,6 +8,7 @@
 #include "GameDefines.h"
 #include "Component.h"
 #include "Random.h"
+#include "TileManager.h"
 
 WaveController::WaveController() {
 	int waveNumber = 0;
@@ -36,7 +37,11 @@ void WaveController::spawnEnemies() {
 	waveNumber++;
 	waveNumber = std::min(7, waveNumber);
 	for (int i = 0; i < waveNumber; i++) {
-		m_pObjectManager->create(getRandomEnemy(), Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+		Vector2* pos = m_pTileManager->getFloorPos();
+		if (pos == nullptr) {
+			continue;
+		}
+		m_pObjectManager->create(getRandomEnemy(), *(pos));
 		enemyCount++;
 	}
 }

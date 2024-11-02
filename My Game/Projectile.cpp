@@ -36,3 +36,10 @@ void Projectile::CollisionResponse(const BoundingBox& aabb, const Vector2& norm,
 
     }
 }
+
+void Projectile::CollisionResponse(const Vector2&, float d) {
+    //KILL KILL KILL KILL KILL KILL
+    if (!m_bDead) {
+        onDeath();  ///<Kill the projectile by calling onDeath :)
+    }
+}
