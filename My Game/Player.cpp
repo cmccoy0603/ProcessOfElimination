@@ -12,7 +12,7 @@ Player::Player(const Vector2& pos) :
     m_fXScale = 0.25;
     m_fYScale = 0.25;
     m_pPlayer = this;
-	energy = 100.0f;
+	
     //Give the player a default gun for now
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
@@ -68,9 +68,14 @@ void Player::move() {
     else {
         m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
     }
+	if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0 ) {
+        energy = 100;
+		energyrecharge--;
+	}
 
     heldItem->move();
-	std::cout << energy << std::endl;
+	std::cout <<"Player energy"<< energy << std::endl;
+	std::cout <<"Player health"<< m_health << std::endl;
 } //move
 
 /*
@@ -88,9 +93,21 @@ void Player::Shoot() {
 
 void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
     if (!dashing) {
-        LivingEntity::CollisionResponse(b, v, obj);
+        if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
+            if (energy > 0) {
+                takeDamage(proj->m_damage / 2);
+                energy -= 10;
+            }
+            else {
+                takeDamage(proj->m_damage);
+            }
+        }
+        else {
+            LivingEntity::CollisionResponse(b, v, obj);
+        }
     }
-}
+    }
+
 
 void Player::onDeath() {
     printf("you died :(\n");  //make this do something later

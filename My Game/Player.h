@@ -29,8 +29,8 @@ private:
     float dashDuration = 0.25;   //time that a dash is active for
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
-	//float energy = 100.0;   //current energy level
-	//float energyDrain = 10.0;   //energy drained per second while dashing
+    int energyrecharge = 3;
+	
 
 protected:
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
