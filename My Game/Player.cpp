@@ -127,3 +127,13 @@ float Player::getheatlh() const {
     
 	return m_health;
 }
+int Player::getrecharge() const {
+
+
+	return energyrecharge;
+}
+void Player::incrementrecharge() {
+    if (energyrecharge < 3) {
+        energyrecharge++;
+    }
+}
