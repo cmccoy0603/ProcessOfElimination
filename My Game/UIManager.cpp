@@ -12,6 +12,8 @@ UIManager::~UIManager() {
 
 void UIManager::draw() {
     drawScrap();
+    drawEnergy();
+	drawHealth();
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
     drawShop();
 }
@@ -32,8 +34,31 @@ void UIManager::drawScrap() {
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); //draw to screen and set text color to white
 }
 
+void UIManager::drawEnergy() {
+   
+    // Create the wide string we want to display
+    std::wstring wideString = L"Energy: " + std::to_wstring(m_pPlayer->energy);
+    // Get how wide it'd be if we displayed it
+    float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
+    // Calculate padding from the right-hand side of the screen
+    float topPadding = 60;   ///< Just some arbitrary number for how far from the top it should be
+    float rightPadding = (m_nWinWidth - width) - 40;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
 
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
+}
+void UIManager::drawHealth() {
+    
 
+    // Create the wide string we want to display
+    std::wstring wideString = L"Health: " + std::to_wstring(m_pPlayer->getheatlh());
+    // Get how wide it'd be if we displayed it
+    float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
+    // Calculate padding from the right-hand side of the screen
+    float topPadding = 10;   ///< Just some arbitrary number for how far from the top it should be
+    float rightPadding = (m_nWinWidth - width) - 760;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
+
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
+}
 //This function initializes the shop basically. Any changes made to the shop UI need to be made here
 //This is currently just a wireframe function that isn't what we want to do later, just for milestone 1
 void UIManager::calcShop() {
