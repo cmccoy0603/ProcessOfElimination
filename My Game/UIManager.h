@@ -9,6 +9,7 @@
 #include "Common.h"
 #include "Settings.h"
 #include <iostream>
+#include "Player.h"
 
 using namespace std;
 
@@ -41,11 +42,13 @@ private:
     const float shopYPadding = 90; ///<The amount of padding from the bottom of the screen that the shop displays at.
     float shopXOffset;
     float textScale = 1;
+    void drawEnergy();
+    void drawHealth();
 
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
-
+   
     void draw(); ///< Draw all UI Elements.
 }; //CObjectManager
 
