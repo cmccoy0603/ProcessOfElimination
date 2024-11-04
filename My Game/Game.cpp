@@ -139,7 +139,7 @@ void CGame::FollowCamera() {
         return;
     }
 
-    //Camera should focus on player
+    //Camera should focus on the mouse
     Vector3 vCameraPos(*m_mousePos);
 
     if (m_vWorldSize.x > m_nWinWidth) { //world wider than screen
@@ -154,9 +154,12 @@ void CGame::FollowCamera() {
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
 
+    //Consider the player position when moving the camera
     Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125);
+    //Smoothly move the camera position to the target position over .5 seconds (kind of)
     Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.5f, m_pTimer->GetFrameTime());
 
+    //Update the camera position
     m_pRenderer->SetCameraPos(cameraPos); //camera to player
 } //FollowCamera
 
