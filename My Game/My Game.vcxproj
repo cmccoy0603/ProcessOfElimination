@@ -167,6 +167,7 @@
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="AutoTurret.cpp" />
+    <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
@@ -203,6 +204,7 @@
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="AutoTurret.h" />
+    <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />

@@ -20,6 +20,7 @@
 #include "CurrencyDrop.h"
 #include "SniperTurret.h" 
 #include "SniperE.h"
+#include "BatteryDrop.h"
 using namespace std;
 
 /// \brief The object manager.

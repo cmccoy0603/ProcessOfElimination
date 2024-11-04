@@ -44,7 +44,7 @@ private:
     float textScale = 1;
     void drawEnergy();
     void drawHealth();
-
+    void drawBattery();
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
