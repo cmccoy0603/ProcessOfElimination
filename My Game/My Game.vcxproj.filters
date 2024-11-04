@@ -34,6 +34,7 @@
     <ClCompile Include="ShotPattern.cpp" />
     <ClCompile Include="Rifle.cpp" />
     <ClCompile Include="Shotgun.cpp" />
+    <ClCompile Include="TileManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AutoTurret.h" />
@@ -70,6 +71,7 @@
     <ClInclude Include="ShotPattern.h" />
     <ClInclude Include="Rifle.h" />
     <ClInclude Include="Shotgun.h" />
+    <ClInclude Include="TileManager.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

@@ -15,6 +15,8 @@ class UIManager;
 class CRenderer;
 class Player;
 class WaveController;
+class LParticleEngine2D;
+class CTileManager;
 
 /// \brief The common variables class.
 ///
@@ -37,6 +39,11 @@ protected:
     static int* m_scrapAmt;
     static int* m_waveNumber;
     static WaveController* m_pWaveController;
+    static Vector2 m_vWorldSize; ///< World height and width.
+    static LParticleEngine2D* m_pParticleEngine; ///< Pointer to particle engine.
+    static CTileManager* m_pTileManager; ///< Pointer to tile manager. 
+
+
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin
@@ -44,4 +51,5 @@ public:
     static float GetRadiansBetween(Vector2, Vector2);   ///< This function returns the angle from the first vector to the second. note that this angle is signed so order matters
     static Vector2 RotateVector(Vector2, float);    ///< This function returns the input vector rotated around its origin by the specified amount of radians
     static float MeasureTextWidth(const wchar_t* text);
+    static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
 }; //CCommon
