@@ -8,6 +8,7 @@
 #include "Shotgun.h"
 #include <iostream>
 #include "Sniper.h"
+#include "Burst.h"
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.25;
@@ -23,6 +24,10 @@ Player::Player(const Vector2& pos) :
 
 	Sniper* Rgun = new Sniper(m_vPos);
 	EquipWeapon(Rgun);
+
+	Burst* Bgun = new Burst(m_vPos);
+	EquipWeapon(Bgun);
+    
 } //constructor
 
 void Player::move() {
@@ -57,6 +62,9 @@ void Player::move() {
     }
     if (m_pKeyboard->TriggerDown('3')) {
         ChangeHeldWeapon(3);
+    }
+    if (m_pKeyboard->TriggerDown('4')) {
+        ChangeHeldWeapon(4);
     }
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;

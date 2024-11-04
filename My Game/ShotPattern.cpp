@@ -1,7 +1,7 @@
 #include "ShotPattern.h"
 #include "ObjectManager.h"
 #include "AbstractWeapon.h"
-
+#include "ComponentIncludes.h"
 ShotPattern::ShotPattern(float projectileSpeed, float projectileDamage, AbstractWeapon* owner, projectileTypes type) {
 	speed = projectileSpeed;
 	damage = projectileDamage;
@@ -62,4 +62,44 @@ void ShotgunPattern::onShoot(float rad) {
 		proj->m_damage = damage;
 	}
 	
+}
+BurstPattern::BurstPattern(float projectileSpeed, float projectileDamage, int burstCount, float burstInterval, AbstractWeapon* owner, projectileTypes type)
+	: ShotPattern(projectileSpeed, projectileDamage, owner, type), burstCount(burstCount), burstInterval(burstInterval), shotsFired(0), elapsedTime(0.0f), isBursting(false) {}
+
+void BurstPattern::startBurst(float rads) {
+	if (!isBursting) {
+		isBursting = true;
+		shotsFired = 0;
+		elapsedTime = 0.0f;
+		burstRads = rads;
+	}
+}
+
+void BurstPattern::onShoot(float rads) {
+	if (isBursting) {
+		elapsedTime += m_pTimer->GetFrameTime();
+		if (shotsFired < burstCount && elapsedTime >= burstInterval) {
+			// Get the direction vector
+			Vector2 direction = Vector2(cosf(burstRads), sinf(burstRads));
+			direction.Normalize();
+
+			// Get the projectile type to spawn
+			projectileTypes shot = getProjectileFunc == nullptr ? type : getProjectileFunc();
+
+			// Spawn the projectile and shoot it
+			Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer);
+			proj->m_direction = direction;
+			proj->m_speed = speed;
+			proj->m_damage = damage;
+
+			// Reset the timer and increment the shot count
+			elapsedTime = 0.0f;
+			shotsFired++;
+		}
+
+		// Reset isBursting after the burst is complete
+		if (shotsFired >= burstCount) {
+			isBursting = false;
+		}
+	}
 }
