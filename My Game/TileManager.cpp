@@ -469,3 +469,52 @@ const bool CTileManager::CollideWithWall(
 
   return hit;
 } //CollideWithWall
+
+
+/// Check whether a bounding box collides with one of the wall bounding boxes.
+/// If so, compute the collision normal and the overlap distance.
+/// \param aabb Bounding box of the object.
+/// \param norm [out] Collision normal.
+/// \param d [out] Overlap distance.
+/// \return true if the bounding box overlaps a wall.
+
+const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float& d) const
+{
+    bool hit = false;
+
+    //Calculate Min and Max bounds of the aabb
+    Vector3 aabbMin = aabb.Center - aabb.Extents;
+    Vector3 aabbMax = aabb.Center + aabb.Extents;
+
+    for (const auto& wall : m_vecWalls) {
+        //Calculate Min and Max bounds of the wall bounding box
+        Vector3 wallMin = wall.Center - wall.Extents;
+        Vector3 wallMax = wall.Center + wall.Extents;
+
+        //Check for overlap in each axis
+        float overlapX = std::min(aabbMax.x, wallMax.x) - std::max(aabbMin.x, wallMin.x);
+        float overlapY = std::min(aabbMax.y, wallMax.y) - std::max(aabbMin.y, wallMin.y);
+        
+
+        //If both overlaps are positive, we have a collision
+        if (overlapX > 0 && overlapY > 0) {
+            hit = true;
+
+            printf("Y Overlap %f X Overlap %f\n", overlapY, overlapX);
+
+            //Determine the axis with the minimum overlap to resolve the collision
+            if (overlapX < overlapY) {
+                //Collision along the X-axis
+                norm = (aabb.Center.x < wall.Center.x) ? -Vector2::UnitX : Vector2::UnitX;
+                d = overlapX;
+            }
+            else {
+                //Collision along the Y-axis
+                norm = (aabb.Center.y < wall.Center.y) ? -Vector2::UnitY : Vector2::UnitY;
+                d = overlapY;
+            }
+        }
+    }
+
+    return hit;
+}

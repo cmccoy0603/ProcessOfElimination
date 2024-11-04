@@ -45,3 +45,27 @@ Vector2 CCommon::RotateVector(Vector2 vec, float angle) {
 	result = vec.x * Vector2(cos(angle), sin(angle)) + vec.y * Vector2(-sin(angle), cos(angle));
 	return result;
 }
+
+Vector3 CCommon::SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed) {
+	float omega = 2.0f / smoothTime;
+	float x = omega * deltaTime;
+	float exp = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
+
+	Vector3 delta = targetPos - currPos;
+
+	//Want to make sure it doesn't move too fast
+	float maxDelta = maxSpeed * smoothTime;
+
+	//Clamp the delta into the maxes (so it doesn't move too fast)
+	delta.x = std::clamp(delta.x, -maxDelta, maxDelta);
+	delta.y = std::clamp(delta.y, -maxDelta, maxDelta);
+	delta.z = std::clamp(delta.z, -maxDelta, maxDelta);
+
+	//Make a temp velocity
+	Vector3 temp = (velocity + omega * delta) * deltaTime;
+	velocity = (velocity - omega * temp) * exp;
+
+	Vector3 output = currPos + delta + temp;
+
+	return output;
+}

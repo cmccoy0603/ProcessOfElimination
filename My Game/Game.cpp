@@ -41,6 +41,7 @@ void CGame::Initialize(){
   m_mousePos = new Vector2(0, 0);
   m_scrapAmt = new int;
   *m_scrapAmt = 0;
+  cameraVelocity = new Vector3(0.0f, 0.0f, 0.0f);
 
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
@@ -139,7 +140,7 @@ void CGame::FollowCamera() {
     }
 
     //Camera should focus on player
-    Vector3 vCameraPos(m_pPlayer->m_vPos);
+    Vector3 vCameraPos(*m_mousePos);
 
     if (m_vWorldSize.x > m_nWinWidth) { //world wider than screen
         vCameraPos.x = std::fmax(vCameraPos.x, m_nWinWidth / 2.0f); //stay away from the left edge
@@ -153,7 +154,10 @@ void CGame::FollowCamera() {
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
 
-    m_pRenderer->SetCameraPos(vCameraPos); //camera to player
+    Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125);
+    Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.5f, m_pTimer->GetFrameTime());
+
+    m_pRenderer->SetCameraPos(cameraPos); //camera to player
 } //FollowCamera
 
 
@@ -194,7 +198,7 @@ void CGame::ProcessFrame(){
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
           FollowCamera();
-          m_pWaveController->move();
+          //m_pWaveController->move();
           });
 
       RenderFrame(); // Render a frame of animation

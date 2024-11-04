@@ -51,4 +51,5 @@ public:
     static float GetRadiansBetween(Vector2, Vector2);   ///< This function returns the angle from the first vector to the second. note that this angle is signed so order matters
     static Vector2 RotateVector(Vector2, float);    ///< This function returns the input vector rotated around its origin by the specified amount of radians
     static float MeasureTextWidth(const wchar_t* text);
+    static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
 }; //CCommon

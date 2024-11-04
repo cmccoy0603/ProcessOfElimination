@@ -33,6 +33,7 @@ class CGame:
     void DisplayScrap();
     void FollowCamera(); ///< Make camera follow player character.
     GameState m_eGameState; ///< Current game state.
+    Vector3* cameraVelocity;    ///<Just a value to update the camera velocity
     void RenderMenu();
 
   public:

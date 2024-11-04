@@ -47,6 +47,7 @@ class CTileManager:
     
     const bool Visible(const Vector2&, const Vector2&, float) const; ///< Check visibility.
     const bool CollideWithWall(BoundingSphere, Vector2&, float&) const; ///< Object-wall collision test.
+    const bool CollideWithWall(BoundingBox aabb, Vector2&, float&) const; ///< Object-wall collision test but with boxes
 }; //CTileManager
 
 #endif //__L4RC_GAME_TILEMANAGER_H__
