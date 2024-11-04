@@ -15,6 +15,7 @@ public:
     void heal(float healAmt);
     void setHealth(float healthAmt);
     Vector2 velocity;
+    
 
 protected:
     float m_maxHealth;

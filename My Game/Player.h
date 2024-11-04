@@ -44,6 +44,7 @@ public:
     Player(const Vector2& pos); ///< Constructor.
     float energy = 100.0;   //current energy level
     float energyDrain = 10.0;   //energy drained per second while dashing
+    float getheatlh() const;
 
     //void Shoot();
 

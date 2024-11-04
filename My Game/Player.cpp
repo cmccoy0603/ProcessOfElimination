@@ -122,3 +122,8 @@ void Player::ChangeHeldWeapon(int slot) {
     int index = slot - 1;
     heldItem = equippedWeapons.at(index);
 }
+float Player::getheatlh() const {
+	
+    
+	return m_health;
+}

@@ -9,6 +9,7 @@
 #include "Common.h"
 #include "Settings.h"
 #include <iostream>
+#include "Player.h"
 
 using namespace std;
 
@@ -42,11 +43,12 @@ private:
     float shopXOffset;
     float textScale = 1;
     void drawEnergy();
-    float* m_energy = nullptr;
+    void drawHealth();
+
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
-    void setEnergyReference(float* energy);
+   
     void draw(); ///< Draw all UI Elements.
 }; //CObjectManager
 
