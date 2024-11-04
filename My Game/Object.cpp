@@ -12,6 +12,7 @@ CObject::CObject(eSprite t, const Vector2& pos) :
 
 void CObject::draw() {
     m_pRenderer->Draw(this);
+    m_pRenderer->DrawBoundingBox(eSprite::GreenLine, m_Aabb);
 }
 
 void CObject::move() {
@@ -21,6 +22,7 @@ void CObject::move() {
     }
 	CreateBoundingShapes();
 } //move
+
 void CObject::CreateBoundingShapes() {
     float w, h; //sprite width and height
     m_pRenderer->GetSize(m_nSpriteIndex, w, h);
@@ -37,6 +39,8 @@ void CObject::CreateBoundingShapes() {
     m_Sphere.Radius = std::max(w, h) / 2;
     m_Sphere.Center = (Vector3)m_vPos;
 } //CreateBoundingShapes
+
+
 void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
     if (m_bDead) return; // dead, bail out
 
@@ -65,6 +69,20 @@ void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CO
     }
 }
 
+//The collision response but with a wall (instead of another object)
+void CObject::CollisionResponse(const Vector2& norm, float d) {
+    //Make sure its not dead :) Should already be done but whatever
+    if (m_bDead) {
+        return;
+    }
+
+    //Get the overlap vector
+    const Vector2 vOverlap = d * norm;
+
+    //Just kind of push it out of the way
+    m_vPos += vOverlap;
+        
+} //CollisionResponse
 
 void CObject::kill() {
     m_bDead = true;

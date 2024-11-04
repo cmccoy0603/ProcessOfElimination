@@ -6,6 +6,7 @@
 #include "ComponentIncludes.h"
 #include "DefaultHead.h"
 #include "WaveController.h"
+#include "TileManager.h"
 
 CObjectManager::CObjectManager() {
 } //constructor
@@ -137,9 +138,11 @@ void CObjectManager::clear() {
 } //clear
 
 void CObjectManager::draw() {
+    m_pTileManager->Draw(eSprite::Tile);
     for (auto const& p : m_stdObjectList) { //for each object
         p->draw();
     } //for
+    m_pTileManager->DrawBoundingBoxes(eSprite::GreenLine);
 } //Draw
 
 void CObjectManager::move() {
@@ -186,6 +189,23 @@ void CObjectManager::BroadPhase() {
             narrowPhase(*i, *j);
         }
     }
+
+    //Check wall collisions
+    for (CObject* pObj : m_stdObjectList) {
+        if (pObj->isDead()) {
+            continue;
+        }
+        //Can collide with two walls at the same time (presumably)
+        for(int i = 0; i < 2; i++) {
+            Vector2 norm;
+            float d = 0;
+            //Check the collision
+            if (m_pTileManager->CollideWithWall(pObj->m_Aabb, norm, d)) {
+                pObj->CollisionResponse(norm, d); //respond 
+            }
+        }
+        
+    } //for
 
 } //BroadPhase
 

@@ -22,8 +22,6 @@ Player::Player(const Vector2& pos) :
 } //constructor
 
 void Player::move() {
-	LivingEntity::move();
-
     dashTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
@@ -74,8 +72,8 @@ void Player::move() {
 	}
 
     heldItem->move();
-	std::cout <<"Player energy"<< energy << std::endl;
-	std::cout <<"Player health"<< m_health << std::endl;
+    
+    LivingEntity::move();
 } //move
 
 /*

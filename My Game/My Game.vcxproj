@@ -194,6 +194,7 @@
     <ClCompile Include="SniperE.cpp" />
     <ClCompile Include="SniperTurret.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
+    <ClCompile Include="TileManager.cpp" />
     <ClCompile Include="TurretComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="WaveController.cpp" />
@@ -230,6 +231,7 @@
     <ClInclude Include="SniperE.h" />
     <ClInclude Include="SniperTurret.h" />
     <ClInclude Include="TestEnemy.h" />
+    <ClInclude Include="TileManager.h" />
     <ClInclude Include="TurretComponent.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="WaveController.h" />

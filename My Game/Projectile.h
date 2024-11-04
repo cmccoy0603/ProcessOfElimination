@@ -15,6 +15,6 @@ public:
     projectileTypes m_type;
     float lifeTime;
 protected:
-
+   void CollisionResponse(const Vector2&, float d);
    void Projectile::CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
 };
