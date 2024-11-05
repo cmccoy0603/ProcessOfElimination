@@ -69,3 +69,8 @@ Vector3 CCommon::SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocit
 
 	return output;
 }
+
+float CCommon::lerp(float a, float b, float t) {
+	return (a * (1.0 - t)) + (b * t);
+}
+

@@ -23,6 +23,7 @@
   <sprite name="smoke" file="graysmoke.png"/>
   <sprite name="spark" file="spark.png"/>
   <sprite name="greenline" file="greenline.png"/>
+  <sprite name="chest" file="chest.png"/>
   </sprites>
 
   <!-- sound -->

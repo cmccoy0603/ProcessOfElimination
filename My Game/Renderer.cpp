@@ -37,6 +37,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Smoke, "smoke");
     Load(eSprite::Spark, "spark");
     Load(eSprite::GreenLine, "greenline");
+    Load(eSprite::Chest, "chest");
 
 	EndResourceUpload();
 } //LoadImages

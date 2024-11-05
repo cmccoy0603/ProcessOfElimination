@@ -21,6 +21,7 @@
 #include "SniperTurret.h" 
 #include "SniperE.h"
 #include "BatteryDrop.h"
+#include "Chest.h"
 using namespace std;
 
 /// \brief The object manager.
