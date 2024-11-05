@@ -17,6 +17,7 @@ class Player;
 class WaveController;
 class LParticleEngine2D;
 class CTileManager;
+class RoomManager;
 
 /// \brief The common variables class.
 ///
@@ -42,6 +43,7 @@ protected:
     static Vector2 m_vWorldSize; ///< World height and width.
     static LParticleEngine2D* m_pParticleEngine; ///< Pointer to particle engine.
     static CTileManager* m_pTileManager; ///< Pointer to tile manager. 
+    static RoomManager* m_pRoomManager;
 
 
 

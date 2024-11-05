@@ -7,6 +7,7 @@
 #include "ComponentIncludes.h"
 #include "ParticleEngine.h"
 #include "TileManager.h"
+#include "RoomManager.h"
 
 #include "shellapi.h"
 #include "WaveController.h"
@@ -21,6 +22,8 @@ CGame::~CGame(){
   delete m_pObjectManager;
   delete m_pUIManager;
   delete m_pParticleEngine;
+  delete m_pTileManager;
+  delete m_pRoomManager;
 } //destructor
 
 /// Create the renderer and the sprite descriptor load images and sounds, and
@@ -33,6 +36,7 @@ void CGame::Initialize(){
 
   m_pParticleEngine = new LParticleEngine2D(m_pRenderer);
   m_pTileManager = new CTileManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
+  m_pRoomManager = new RoomManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
 
   //Draw the background image for window
   //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
@@ -116,6 +120,8 @@ void CGame::DisplayPos() {
 void CGame::RenderMenu() {
     m_pRenderer->BeginFrame(); // Required before rendering
 
+    
+
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
@@ -126,6 +132,8 @@ void CGame::RenderMenu() {
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
     m_pRenderer->DrawScreenText(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2));
+
+    m_pRenderer->DrawBox(Vector2(0, 0), 100);
 
     m_pRenderer->EndFrame(); // Required after rendering
 }

@@ -30,7 +30,6 @@ class CTileManager:
     char** m_chMap = nullptr; ///< The level map.
 
     std::vector<BoundingBox> m_vecWalls; ///< AABBs for the walls.
-    Vector2 m_vPlayer; ///< Player location.
 
     void MakeBoundingBoxes(); ///< Make bounding boxes for walls.
 

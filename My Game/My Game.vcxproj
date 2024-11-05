@@ -176,6 +176,8 @@
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="Rifle.cpp" />
+    <ClCompile Include="Room.cpp" />
+    <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="Shotgun.cpp" />
     <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="ShotPattern.cpp" />
@@ -213,6 +215,8 @@
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Rifle.h" />
+    <ClInclude Include="Room.h" />
+    <ClInclude Include="RoomManager.h" />
     <ClInclude Include="Shotgun.h" />
     <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="ShotPattern.h" />

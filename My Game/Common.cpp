@@ -19,6 +19,7 @@ WaveController* CCommon::m_pWaveController = nullptr;
 Vector2 CCommon::m_vWorldSize = Vector2::Zero;
 LParticleEngine2D* CCommon::m_pParticleEngine = nullptr;
 CTileManager* CCommon::m_pTileManager = nullptr;
+RoomManager* CCommon::m_pRoomManager = nullptr;
 
 
 float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {

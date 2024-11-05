@@ -6,6 +6,7 @@
 #include "ObjectManager.h"
 #include "Rifle.h"
 #include "Shotgun.h"
+#include "TileManager.h"
 #include <iostream>
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
@@ -52,6 +53,11 @@ void Player::move() {
         ChangeHeldWeapon(2);
     }
 
+    if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
+        energy = 100;
+        energyrecharge--;
+    }
+
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
         collisionActive = true;
@@ -60,16 +66,19 @@ void Player::move() {
         m_fAlpha = 1.0;
     }
 
-    if (dashing) {
-        m_vPos += moveDirection * dashSpeed * m_pTimer->GetFrameTime();
+    Vector2 norm;
+    float distance;
+
+    if(!(m_pTileManager->CollideWithWall(GetBox(), norm, distance))) {
+        if (dashing) {
+            m_vPos += moveDirection * dashSpeed * m_pTimer->GetFrameTime();
+        }
+        else {
+            m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
+        }
     }
-    else {
-        m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
-    }
-	if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0 ) {
-        energy = 100;
-		energyrecharge--;
-	}
+
+    
 
     heldItem->move();
     

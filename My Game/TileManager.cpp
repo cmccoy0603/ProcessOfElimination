@@ -486,7 +486,8 @@ const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float&
     Vector3 aabbMin = aabb.Center - aabb.Extents;
     Vector3 aabbMax = aabb.Center + aabb.Extents;
 
-    for (const auto& wall : m_vecWalls) {
+    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end() && !hit; i++) {
+        BoundingBox wall = (*i);
         //Calculate Min and Max bounds of the wall bounding box
         Vector3 wallMin = wall.Center - wall.Extents;
         Vector3 wallMax = wall.Center + wall.Extents;
@@ -500,7 +501,7 @@ const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float&
         if (overlapX > 0 && overlapY > 0) {
             hit = true;
 
-            printf("Y Overlap %f X Overlap %f\n", overlapY, overlapX);
+            printf("X Overlap %f Y Overlap %f\n", overlapX, overlapY);
 
             //Determine the axis with the minimum overlap to resolve the collision
             if (overlapX < overlapY) {

@@ -38,7 +38,8 @@ public:
     void draw();
     void move(); ///< move object.
     BoundingSphere GetSphere() { return m_Sphere; }
-    
+    BoundingBox GetBox() { return m_Aabb; }
+
     bool collisionActive = true;    //is this object able to collide
 
     void kill();

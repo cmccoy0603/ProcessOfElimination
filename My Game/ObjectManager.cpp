@@ -200,7 +200,7 @@ void CObjectManager::BroadPhase() {
             Vector2 norm;
             float d = 0;
             //Check the collision
-            if (m_pTileManager->CollideWithWall(pObj->m_Aabb, norm, d)) {
+            if (m_pTileManager->CollideWithWall(pObj->GetBox(), norm, d)) {
                 pObj->CollisionResponse(norm, d); //respond 
             }
         }
