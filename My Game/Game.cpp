@@ -41,6 +41,9 @@ void CGame::Initialize(){
   //Draw the background image for window
   //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
+  //Some shape values to be updated
+  m_fFrequency = 60.0f * m_nMIterations;
+  m_fTimeStep = 1.0f / m_fFrequency;
 
   m_mousePos = new Vector2(0, 0);
   m_scrapAmt = new int;
@@ -163,12 +166,15 @@ void CGame::FollowCamera() {
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
 
     //Consider the player position when moving the camera
-    Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125);
+    Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125f);
     //Smoothly move the camera position to the target position over .5 seconds (kind of)
-    Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.5f, m_pTimer->GetFrameTime());
+    Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.75f, m_pTimer->GetFrameTime());
+
+    //Smoothly transition from current camera position to desired one
+    Vector3 finalPos = Vector3::Lerp(m_pRenderer->GetCameraPos(), cameraPos, .05f);
 
     //Update the camera position
-    m_pRenderer->SetCameraPos(cameraPos); //camera to player
+    m_pRenderer->SetCameraPos(finalPos); //camera to player
 } //FollowCamera
 
 
@@ -209,7 +215,7 @@ void CGame::ProcessFrame(){
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
           FollowCamera();
-          //m_pWaveController->move();
+          m_pWaveController->move();
           });
 
       RenderFrame(); // Render a frame of animation

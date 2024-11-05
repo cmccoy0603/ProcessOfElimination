@@ -52,7 +52,7 @@ public:
     void ChangeHeldWeapon(int slot);
 
     void move(); 
-    void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+    void CollisionResponse(CObject*);
 
     void onDeath();
 }; //Player

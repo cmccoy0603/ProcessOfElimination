@@ -28,10 +28,17 @@ void LivingEntity::move() {
         isFlashed = false;
     }
 
+    //Set the shapes velocity. Common to all LivingEntities
+    GetShape()->SetVel(m_pVelocity);
+
     CObject::move();
 }
 void LivingEntity::CollisionResponse(CObject* pObj) {
 	CObject::CollisionResponse(pObj);
+
+    if (isDead() || pObj->isDead()) {
+        return;
+    }
 
     //This code is giving some weird errors right now but it should be how to damage any living entity
     //See if it collided with a projectile and damage

@@ -16,7 +16,7 @@
 #include "MachineGunner.h"
 #include "CurrencyDrop.h"
 #include "SniperE.h"
-#include "DynamicCircle.h"
+#include <DynamicCircle.h>
 
 using namespace std;
 
@@ -35,8 +35,6 @@ private:
     list<CObject*> m_stdObjectList; ///< Object list.
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
-    CShape* MakeShape(CShapeDesc* sd, eSprite sprite);  ///< Makes a shape
-
     //Collision and detection responses
     void BroadPhase();
     bool NarrowPhase(CShape* pShape, CDynamicCircle* pCirc);
@@ -49,8 +47,7 @@ public:
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
 
     //Projectile functions
-    Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
-    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner);
+    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& direction, float speed, float damage);
 
     //Deletes all dead things
     void CullDeadObjects();
@@ -60,6 +57,7 @@ public:
     void draw(); ///< Draw all objects.
     void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
     CShape* AddShape(CShape*); ///< Adds shapew to the list.
+    CShape* MakeShape(CShapeDesc* sd);  ///< Makes a shape
 
     //Functions to get enemies
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list

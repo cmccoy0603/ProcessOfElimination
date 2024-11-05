@@ -9,7 +9,8 @@
 #include "Component.h"
 #include "SpriteDesc.h"
 #include "BaseObject.h"
-#include "Shape.h"
+#include <Shape.h>
+#include <DynamicCircle.h>
 
 
 /// \brief The game object. 
@@ -22,23 +23,26 @@ class CObject :
 {
     friend class CObjectManager;
 protected:
+    Vector2 m_pVelocity;
     bool m_bDead = false; ///< Is dead or not.
-    virtual void CollisionResponse(const CObject*);
-    virtual void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
-    virtual void CollisionResponse(const Vector2&, float d);
+    virtual void CollisionResponse(CObject*);
+
+    CDynamicCircle* m_pShape = nullptr;
+
 private:
-    CShape* m_pShape = nullptr;
     Vector2 m_vSpriteOffset;
 
 public:
-    CObject(CShape* p, eSprite t, const Vector2& pos); ///< Constructor.
+    CObject(eSprite t, const Vector2& pos); ///< Constructor.
 
     void draw();
     void move(); ///< move object.
     void Update();  ///<Update object
 
+    virtual CShape* createShape();
+
     const CAabb2D& GetAABB() { return m_pShape->GetAABB(); }
-    CShape* GetShape() { return m_pShape; }
+    CDynamicCircle* GetShape() { return m_pShape; }
     eMotionType GetMotionType() { return m_pShape->GetMotionType(); }
 
     bool collisionActive = true;    //is this object able to collide
@@ -46,6 +50,9 @@ public:
     void kill();
     bool isDead() { return m_bDead; }
     virtual void onDeath();
+
+    void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
+    Vector2 GetVelocity() { return m_pVelocity; }
 
     teams team;
 }; //CObject#pragma once

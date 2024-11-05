@@ -3,8 +3,10 @@
 
 #include "Object.h"
 #include "ComponentIncludes.h"
+#include "DynamicCircle.h"
+#include "ObjectManager.h"
 
-CObject::CObject(CShape* p, eSprite t, const Vector2& pos) :
+CObject::CObject(eSprite t, const Vector2& pos) :
     LBaseObject(t, pos) {
     m_vSpriteOffset = Vector2(0.0f);
 } //constructor
@@ -24,7 +26,7 @@ void CObject::move() {
 } //move
 
 void CObject::Update() {
-    if (isDead()) {
+    if (isDead() || m_pShape == nullptr) {
         return;
     }
     if (m_pShape->GetMotionType() == DYNAMIC) {
@@ -42,53 +44,8 @@ void CObject::Update() {
     } //else 
 }
 
-
-void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
-    if (m_bDead) return; // dead, bail out
-    /*
-    if (pObj->m_shouldPush) {
-        // Calculate the min and max points of the bounding boxes
-        Vector2 A_min = Vector2(m_Aabb.Center.x - m_Aabb.Extents.x, m_Aabb.Center.y - m_Aabb.Extents.y);
-        Vector2 A_max = Vector2(m_Aabb.Center.x + m_Aabb.Extents.x, m_Aabb.Center.y + m_Aabb.Extents.y);
-        Vector2 B_min = Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y - aabb.Extents.y);
-        Vector2 B_max = Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y + aabb.Extents.y);
-
-        // Calculate the overlap on each axis
-        float overlapX = std::min(A_max.x, B_max.x) - std::max(A_min.x, B_min.x);
-        float overlapY = std::min(A_max.y, B_max.y) - std::max(A_min.y, B_min.y);
-
-        // Calculate the overlap distance (d) as the minimum overlap
-        float d = std::min(overlapX, overlapY);
-
-        const Vector2 vOverlap = d * norm; // overlap in direction of this
-        const bool bStatic = !pObj || pObj->m_bStatic; // whether other object is static
-
-        if (!m_bStatic && !bStatic) // both objects are dynamic
-            m_vPos += vOverlap / 2; // back off this object by half
-        else if (!m_bStatic && bStatic) // only this object is dynamic
-            m_vPos += vOverlap; // back off this object
-
-    }
-    */
-}
-
-//The collision response but with a wall (instead of another object)
-void CObject::CollisionResponse(const Vector2& norm, float d) {
-    //Make sure its not dead :) Should already be done but whatever
-    if (m_bDead) {
-        return;
-    }
-
-    //Get the overlap vector
-    const Vector2 vOverlap = d * norm;
-
-    //Just kind of push it out of the way
-    m_vPos += vOverlap;
-        
-} //CollisionResponse
-
-void CObject::CollisionResponse(const CObject* obj) {
-    if (m_bDead) return; // dead, bail out
+void CObject::CollisionResponse(CObject* obj) {
+    if (m_bDead || obj->isDead()) return; // dead, bail out
 }
 
 void CObject::kill() {
@@ -101,8 +58,22 @@ void CObject::onDeath() {
     kill();
 }
 
+//Make the shape for the object. Most default shapes will just be a bounding circle (dynamic)
+CShape* CObject::createShape() {
+    CDynamicCircleDesc d;
 
-//void CObject::drawBoundingSphere() {
-//    // Assuming m_pRenderer is a pointer to your renderer and it has a method to draw a sphere
-//    m_pRenderer->DrawSphere(m_Sphere.center, m_Sphere.radius, Color::Blue); // Replace Color::Blue with your color class
-//}
+    //How bouncy the shape is. 0 is no bounce, 1 is all bounce. Uh just do a mid value for now
+    d.m_fElasticity = 0.5f;
+
+    d.m_vPos = m_vPos;
+    float w, h; //sprite width and height
+    m_pRenderer->GetSize(m_nSpriteIndex, w, h);
+    w *= m_fXScale;
+    h *= m_fYScale;
+
+    d.m_fRadius = std::fmax(w,h) / 2;
+
+    m_pShape = dynamic_cast<CDynamicCircle*>(m_pObjectManager->MakeShape(&d));
+
+    return m_pShape;
+}

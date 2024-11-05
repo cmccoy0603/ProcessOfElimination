@@ -116,7 +116,7 @@
     </ClCompile>
     <Link>
       <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
-      <AdditionalDependencies>Engine.lib;d3d12.lib;dxgi.lib;dxguid.lib;uuid.lib;runtimeobject.lib;DirectXTK12.lib;xinput.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Shapes.lib;Engine.lib;d3d12.lib;dxgi.lib;dxguid.lib;uuid.lib;runtimeobject.lib;DirectXTK12.lib;xinput.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>$(OutDir)Game.exe</OutputFile>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>

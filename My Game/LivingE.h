@@ -3,6 +3,7 @@
 #include "Object.h"
 #include "GameDefines.h"
 #include "EventTimer.h"
+#include "DynamicCircle.h"
 
 class LivingEntity : public CObject {
 public:
@@ -14,8 +15,6 @@ public:
     virtual void onDeath();
     void heal(float healAmt);
     void setHealth(float healthAmt);
-    Vector2 velocity;
-    
 
 protected:
     float m_maxHealth;

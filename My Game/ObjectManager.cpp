@@ -6,7 +6,8 @@
 #include "ComponentIncludes.h"
 #include "WaveController.h"
 #include "TileManager.h"
-#include "Contact.h"
+#include <Contact.h>
+#include <Shape.h>
 
 CObjectManager::CObjectManager() {
 } //constructor
@@ -34,8 +35,8 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             obj = new TestEnemy(v);
             break;
        case eGameObjects::MachineGunner:
-         obj = new MachineGun(v);
-           break;
+            obj = new MachineGun(v);
+            break;
         case eGameObjects::Enemy2:
             obj = new SniperE(v);
             break;
@@ -45,12 +46,17 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         default:
             break;
     }
+    //Make the shape (this way this can overpass wacky constructor calling heirarchy)
+    obj->createShape();
+    //Set the objects shape to point to the object
+    obj->GetShape()->SetUserPtr(obj);
     m_stdObjectList.push_back(obj);
+    AddShape(obj->GetShape());
     return obj;
 }
 
 //Have this be in a objects constructor?
-CShape* CObjectManager::MakeShape(CShapeDesc* sd, eSprite sprite) {
+CShape* CObjectManager::MakeShape(CShapeDesc* sd) {
     CShape* p = nullptr;
 
     //Switch between the different motion types to make the write Shape
@@ -77,10 +83,6 @@ CShape* CObjectManager::MakeShape(CShapeDesc* sd, eSprite sprite) {
             p = new CDynamicCircle(*(CDynamicCircleDesc*)sd);
             break;
     } //switch
-
-    //CObject* pObject = new CObject(p, od);
-    //m_stdObjects.push_back(pObject);
-    //p->SetUserPtr(pObject);
 
     return p;
 }
@@ -116,31 +118,40 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     return obj;
 }
 
-
-//Creates a projectile by calling the create function and assigns its team
-Projectile* CObjectManager::createProjectile(eGameObjects t, Vector2& v, CObject* source) {
-    CObject* obj = create(t, v);
-    Projectile* proj = dynamic_cast<Projectile*>(obj);
-    proj->team = source->team;
-    return proj;
-}
-
 //Creates a projectile by finding which type it maps to and spawning it
-Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source) {
+Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source, Vector2& direction, float speed, float damage) {
     Projectile* proj = nullptr;
     switch (t) {
         case projectileTypes::Basic:
-            //TODO: Find some way to have 
-            proj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
+            proj = (Projectile*) create(eGameObjects::Projectile, v);
             break;
     }
     proj->team = source->team;
-    m_stdObjectList.push_back(proj);
+    proj->m_direction = direction;
+    proj->m_speed = speed;
+    proj->m_damage = damage;
+    proj->SetVelocity(direction * speed);
     return proj;
 }
 
 
 void CObjectManager::CullDeadObjects() {
+    //Clear the shapes first
+    //Loop through each shape list
+    for (eMotionType m = STATIC; m <= DYNAMIC; m = eMotionType(m + 1))
+        //Loop through each shape
+        for (auto i = m_stdShapes[m].begin(); i != m_stdShapes[m].end();) {
+            CObject* object = (CObject*)(*i)->GetUserPtr();
+            if (object->isDead()) {
+                delete *i;
+                i = m_stdShapes[m].erase(i);
+            }
+            else {
+                ++i;
+            }
+        }
+            
+
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
         if ((*i)->isDead()) {
@@ -180,7 +191,6 @@ void CObjectManager::draw() {
 } //Draw
 
 void CObjectManager::move() {
-    CullDeadObjects();
     //Move all of the objects (yippe)
 
     //Call move on all objects first to get changes in velocity and the like
@@ -202,6 +212,9 @@ void CObjectManager::move() {
         for (int i = 0; i < m_nCIterations; i++)
             BroadPhase(); //broadphase collision detection and response
     } //for
+
+    //Clear dead objects after broad phases
+    CullDeadObjects();
 
     //Update each game object with its position
     for (auto const& p : m_stdObjectList)
@@ -270,8 +283,10 @@ bool CObjectManager::NarrowPhase(CShape* pShape, CDynamicCircle* pCirc) {
     //See if theres a collision
     if (pShape->PreCollide(cd)) {
         //Sensors don't do anything on collision (hence the name)
-        if (!pShape->GetSensor())
+        if (!pShape->GetSensor()) {
             pCirc->PostCollide(cd);
+        }
+            
 
         bHit = true;
         CObject* pObj0 = (CObject*)(pCirc->GetUserPtr());

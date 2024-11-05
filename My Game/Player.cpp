@@ -69,16 +69,12 @@ void Player::move() {
     Vector2 norm;
     float distance;
 
-    if(!(m_pTileManager->CollideWithWall(GetBox(), norm, distance))) {
-        if (dashing) {
-            m_vPos += moveDirection * dashSpeed * m_pTimer->GetFrameTime();
-        }
-        else {
-            m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
-        }
+    if (dashing) {
+        m_pVelocity = moveDirection * dashSpeed;
     }
-
-    
+    else {
+        m_pVelocity = moveDirection * speed;
+    }
 
     heldItem->move();
     
@@ -98,7 +94,10 @@ void Player::Shoot() {
 }
 */
 
-void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+void Player::CollisionResponse(CObject* obj) {
+    if (isDead() || obj->isDead()) {
+        return;
+    }
     if (!dashing) {
         if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
             if (energy > 0) {
@@ -110,10 +109,10 @@ void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* 
             }
         }
         else {
-            LivingEntity::CollisionResponse(b, v, obj);
+            LivingEntity::CollisionResponse(obj);
         }
     }
-    }
+}
 
 
 void Player::onDeath() {

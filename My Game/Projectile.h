@@ -9,12 +9,13 @@ public:
     ~Projectile();
      void move();
 
+    CShape* createShape();
+
     float m_damage;
     float m_speed;
     Vector2 m_direction;
     projectileTypes m_type;
     float lifeTime;
 protected:
-   void CollisionResponse(const Vector2&, float d);
-   void Projectile::CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+   void CollisionResponse(CObject*);
 };
