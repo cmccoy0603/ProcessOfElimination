@@ -87,8 +87,8 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <TargetName>Game</TargetName>
-    <IncludePath>$(LARCENGINE_DIR)\Inc;$(DIRECTXTK12_DIR)\Src;$(DIRECTXTK12_DIR)\Inc;$(IncludePath)</IncludePath>
-    <LibraryPath>$(LARCENGINE_DIR)\$(Platform)\$(Configuration)\;$(DIRECTXTK12LIB_DIR)\$(Platform)\$(Configuration)\;$(LibraryPath)</LibraryPath>
+    <IncludePath>Inc;$(LARCENGINE_DIR)\Inc;$(DIRECTXTK12_DIR)\Src;$(DIRECTXTK12_DIR)\Inc;..\..\Shapes;$(IncludePath)</IncludePath>
+    <LibraryPath>$(LARCENGINE_DIR)\$(Platform)\$(Configuration)\;$(DIRECTXTK12_DIR)\Bin\Desktop_2022_Win10\$(Platform)\$(Configuration)\;..\..\Shapes\$(Platform)\$(Configuration)\;$(LibraryPath)</LibraryPath>
     <CodeAnalysisRuleSet>NativeRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)$(Platform)\$(Configuration)\</IntDir>
@@ -166,11 +166,9 @@
   <ItemGroup>
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
-    <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
-    <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
@@ -179,36 +177,25 @@
     <ClCompile Include="Room.cpp" />
     <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="Shotgun.cpp" />
-    <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="ShotPattern.cpp" />
-    <ClCompile Include="SnakeComponent.cpp" />
-    <ClCompile Include="DefaultHead.cpp" />
-    <ClCompile Include="DefaultTurret.cpp" />
     <ClCompile Include="Game.cpp" />
-    <ClCompile Include="HeadComponent.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Object.cpp" />
-    <ClCompile Include="PassiveComponent.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="Segment.cpp" />
     <ClCompile Include="SniperE.cpp" />
-    <ClCompile Include="SniperTurret.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TileManager.cpp" />
-    <ClCompile Include="TurretComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="WaveController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
-    <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
-    <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="PickupableObject.h" />
@@ -218,25 +205,16 @@
     <ClInclude Include="Room.h" />
     <ClInclude Include="RoomManager.h" />
     <ClInclude Include="Shotgun.h" />
-    <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="ShotPattern.h" />
-    <ClInclude Include="SnakeComponent.h" />
-    <ClInclude Include="DefaultHead.h" />
-    <ClInclude Include="DefaultTurret.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameDefines.h" />
-    <ClInclude Include="HeadComponent.h" />
     <ClInclude Include="Object.h" />
-    <ClInclude Include="PassiveComponent.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="Renderer.h" />
-    <ClInclude Include="Segment.h" />
     <ClInclude Include="SniperE.h" />
-    <ClInclude Include="SniperTurret.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />
-    <ClInclude Include="TurretComponent.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="WaveController.h" />
   </ItemGroup>
