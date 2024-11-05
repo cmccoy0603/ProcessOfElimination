@@ -22,7 +22,7 @@ protected:
     float m_health;
     float m_damage;
     float m_speed;
-    virtual void LivingEntity::CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
+    virtual void CollisionResponse(CObject*);
 private:
     LEventTimer* m_pFrameEvent = nullptr; ///< Frame event timer.
     bool isFlashed = false;

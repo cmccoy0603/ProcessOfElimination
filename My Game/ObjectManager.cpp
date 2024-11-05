@@ -4,18 +4,21 @@
 #include "ObjectManager.h"
 #include <iterator>
 #include "ComponentIncludes.h"
-#include "DefaultHead.h"
 #include "WaveController.h"
 #include "TileManager.h"
+#include "Contact.h"
 
 CObjectManager::CObjectManager() {
 } //constructor
 
 CObjectManager::~CObjectManager() {
     for (auto const& p : m_stdObjectList) //for each object
-        delete p; //delete object
-    for (auto const& p : m_collisionList) //for each object
-        delete p; //delete object
+        delete p; //delete objects
+
+    //Delete all shapes of motion type
+    for (eMotionType m = STATIC; m <= DYNAMIC; m = eMotionType(m + 1))
+        for (auto const& p : m_stdShapes[m])
+            delete p;
 } //destructor
 
 CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
@@ -23,9 +26,6 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
     switch (t) {
         case eGameObjects::Player:
             obj = new Player(v);
-            break;
-        case eGameObjects::HeadComp:
-            obj = new DefaultHead(v);
             break;
         case eGameObjects::Projectile:
             obj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
@@ -46,8 +46,61 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
     }
     m_stdObjectList.push_back(obj);
-    addCollisionObject(obj);
     return obj;
+}
+
+//Have this be in a objects constructor?
+CShape* CObjectManager::MakeShape(CShapeDesc* sd, eSprite sprite) {
+    CShape* p = nullptr;
+
+    //Switch between the different motion types to make the write Shape
+    switch(sd->m_eMotionType) {
+        case KINEMATIC:
+            switch (sd->m_eShapeType) {
+            case POINT_SHAPE:   p = new CKinematicPoint(*(CPointDesc*)sd); break;
+            case LINESEG_SHAPE: p = new CKinematicLineSeg(*(CLineSegDesc*)sd); break;
+            case CIRCLE_SHAPE:  p = new CKinematicCircle(*(CCircleDesc*)sd); break;
+            case ARC_SHAPE:     p = new CKinematicArc(*(CArcDesc*)sd); break;
+            } //switch 
+            break;
+
+        case STATIC:
+            switch (sd->m_eShapeType) {
+            case POINT_SHAPE:   p = new CPoint(*(CPointDesc*)sd); break;
+            case LINESEG_SHAPE: p = new CLineSeg(*(CLineSegDesc*)sd); break;
+            case CIRCLE_SHAPE:  p = new CCircle(*(CCircleDesc*)sd); break;
+            case ARC_SHAPE:     p = new CArc(*(CArcDesc*)sd); break;
+            } //switch
+            break;
+
+        case DYNAMIC:
+            p = new CDynamicCircle(*(CDynamicCircleDesc*)sd);
+            break;
+    } //switch
+
+    //CObject* pObject = new CObject(p, od);
+    //m_stdObjects.push_back(pObject);
+    //p->SetUserPtr(pObject);
+
+    return p;
+}
+
+CShape* CObjectManager::AddShape(CShape* p) {
+    switch (p->GetMotionType()) {
+    case STATIC:
+        m_stdShapes[STATIC].push_back(p);
+        break;
+
+    case KINEMATIC:
+        m_stdShapes[KINEMATIC].push_back(p);
+        break;
+
+    case DYNAMIC:
+        m_stdShapes[DYNAMIC].push_back(p);
+        break;
+    } //switch
+
+    return p;
 }
 
 CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
@@ -83,12 +136,7 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
     }
     proj->team = source->team;
     m_stdObjectList.push_back(proj);
-    addCollisionObject(proj);
     return proj;
-}
-
-void CObjectManager::addCollisionObject(CObject* obj) {
-    m_collisionList.push_back(obj);
 }
 
 
@@ -97,12 +145,6 @@ void CObjectManager::CullDeadObjects() {
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
         if ((*i)->isDead()) {
             delete* i; //delete object
-
-            //Remove it from the collision list aswell as the obj list
-            auto itCollision = std::find(m_collisionList.begin(), m_collisionList.end(), *i);
-            if (itCollision != m_collisionList.end()) {
-                m_collisionList.erase(itCollision);
-            }
 
             //Also remove it from the enemy list (we need to stop having so many lists)
             auto itEnemy = std::find(m_enemyList.begin(), m_enemyList.end(), *i);
@@ -113,16 +155,6 @@ void CObjectManager::CullDeadObjects() {
 
             //And finally delete the poiner
             i = m_stdObjectList.erase(i);
-        } //if
-
-        else ++i; //advance to next object
-    } //for
-
-    //Loop through the collision list and get rid of dead objects (anything that we missed the first pass)
-    for (auto i = m_collisionList.begin(); i != m_collisionList.end();) {
-        if ((*i)->isDead()) {
-            delete* i; //delete object
-            i = m_collisionList.erase(i); //remove from object list and advance to next object
         } //if
 
         else ++i; //advance to next object
@@ -139,17 +171,41 @@ void CObjectManager::clear() {
 
 void CObjectManager::draw() {
     m_pTileManager->Draw(eSprite::Tile);
-    for (auto const& p : m_stdObjectList) { //for each object
-        p->draw();
-    } //for
+
+    for (auto const& p : m_stdObjectList) //for each object
+        if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
+            m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
+
     m_pTileManager->DrawBoundingBoxes(eSprite::GreenLine);
 } //Draw
 
 void CObjectManager::move() {
     CullDeadObjects();
-    for (auto const& p : m_stdObjectList) //for each object
+    //Move all of the objects (yippe)
+
+    //Call move on all objects first to get changes in velocity and the like
+    for (auto const& p : m_stdObjectList)
         p->move();
-	BroadPhase();
+
+    //Now adjust positions using the CShape move function
+    for (int j = 0; j < m_nMIterations; j++) {
+        for (auto const& p : m_stdShapes[KINEMATIC])
+            p->move();
+
+        auto i = m_stdShapes[DYNAMIC].begin();
+        while (i != m_stdShapes[DYNAMIC].end()) {
+            (*i)->move(); //move it
+
+            ++i;
+        } //while
+
+        for (int i = 0; i < m_nCIterations; i++)
+            BroadPhase(); //broadphase collision detection and response
+    } //for
+
+    //Update each game object with its position
+    for (auto const& p : m_stdObjectList)
+        p->Update();
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
@@ -183,41 +239,47 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
 
+//Do collisions for dynamic shapes with everything else
 void CObjectManager::BroadPhase() {
-    for (std::list<CObject*>::iterator i = m_collisionList.begin(); i != m_collisionList.end(); i++) {
-        for (std::list<CObject*>::iterator j = i; (++j) != m_collisionList.end();) {
-            narrowPhase(*i, *j);
-        }
-    }
+    const auto begin = m_stdShapes[DYNAMIC].begin();
+    const auto end = m_stdShapes[DYNAMIC].end();
 
-    //Check wall collisions
-    for (CObject* pObj : m_stdObjectList) {
-        if (pObj->isDead()) {
-            continue;
-        }
-        //Can collide with two walls at the same time (presumably)
-        for(int i = 0; i < 2; i++) {
-            Vector2 norm;
-            float d = 0;
-            //Check the collision
-            if (m_pTileManager->CollideWithWall(pObj->GetBox(), norm, d)) {
-                pObj->CollisionResponse(norm, d); //respond 
-            }
-        }
-        
-    } //for
+    //Do it 4 times for whatever reason
+    for (int k = 0; k < 4; k++)
+        for (auto i = begin; i != end; i++) {
+            const auto pCirc = (CDynamicCircle*)*i; //pointer to current dynamic shape
+
+            //Check for collisions with all static shapes
+            for (auto const& pShape : m_stdShapes[STATIC]) //static shapes
+                NarrowPhase(pShape, pCirc);
+            //Now all kinematic shapoes
+            for (auto const& pShape : m_stdShapes[KINEMATIC]) //kinematic shapes
+                NarrowPhase(pShape, pCirc);
+            //Now other dynamic shapes
+            for (auto j = next(i); j != end; j++) //dynamic shapes, later numbered to avoid doubling up
+                NarrowPhase(*j, pCirc);
+        } //for
 
 } //BroadPhase
 
-void CObjectManager::narrowPhase(CObject* obj1, CObject* obj2) {
-    if (obj1->collisionActive && obj2->collisionActive) {
+bool CObjectManager::NarrowPhase(CShape* pShape, CDynamicCircle* pCirc) {
+    bool bHit = false;
 
-        if (obj1->m_Aabb.Intersects(obj2->m_Aabb)) {
-            Vector2 collisionNormal = obj1->m_vPos - obj2->m_vPos;
-            collisionNormal.Normalize();
-            obj1->CollisionResponse(obj2->m_Aabb, collisionNormal, obj2);
-            obj2->CollisionResponse(obj1->m_Aabb, -collisionNormal, obj1);
-        }
+    CContactDesc cd(pShape, pCirc);
 
-    }
+    //See if theres a collision
+    if (pShape->PreCollide(cd)) {
+        //Sensors don't do anything on collision (hence the name)
+        if (!pShape->GetSensor())
+            pCirc->PostCollide(cd);
+
+        bHit = true;
+        CObject* pObj0 = (CObject*)(pCirc->GetUserPtr());
+        CObject* pObj1 = (CObject*)(pShape->GetUserPtr());
+
+        pObj0->CollisionResponse(pObj1);
+        pObj1->CollisionResponse(pObj0);
+    } //if
+
+    return bHit;
 }//Narrow Phase

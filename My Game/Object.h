@@ -9,6 +9,8 @@
 #include "Component.h"
 #include "SpriteDesc.h"
 #include "BaseObject.h"
+#include "Shape.h"
+
 
 /// \brief The game object. 
 ///
@@ -20,25 +22,24 @@ class CObject :
 {
     friend class CObjectManager;
 protected:
-	bool m_bStatic = true; ///< Is static or not.
-    bool m_shouldPush = true;   ///<If the object should push another object in collision (no projectiles)
     bool m_bDead = false; ///< Is dead or not.
+    virtual void CollisionResponse(const CObject*);
     virtual void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
     virtual void CollisionResponse(const Vector2&, float d);
 private:
-    Vector2 m_vVelocity = Vector2::Zero;  ///< Velocity of the object.
-	BoundingSphere m_Sphere; ///< Bounding sphere.
-	BoundingBox m_Aabb; ///< Axis-aligned bounding box.
-    //bool CheckOverlap(const BoundingBox& , const BoundingBox&, Vector2& , Vector2& ) const;
+    CShape* m_pShape = nullptr;
+    Vector2 m_vSpriteOffset;
 
-	void CreateBoundingShapes(); ///< Create bounding shapes.
 public:
-    CObject(eSprite t, const Vector2& pos); ///< Constructor.
+    CObject(CShape* p, eSprite t, const Vector2& pos); ///< Constructor.
 
     void draw();
     void move(); ///< move object.
-    BoundingSphere GetSphere() { return m_Sphere; }
-    BoundingBox GetBox() { return m_Aabb; }
+    void Update();  ///<Update object
+
+    const CAabb2D& GetAABB() { return m_pShape->GetAABB(); }
+    CShape* GetShape() { return m_pShape; }
+    eMotionType GetMotionType() { return m_pShape->GetMotionType(); }
 
     bool collisionActive = true;    //is this object able to collide
 

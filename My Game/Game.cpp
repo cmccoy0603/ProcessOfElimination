@@ -157,7 +157,7 @@ void CGame::FollowCamera() {
     else vCameraPos.x = m_vWorldSize.x / 2.0f; //center horizontally.
 
     if (m_vWorldSize.y > m_nWinHeight) { //world higher than screen
-        vCameraPos.y = std::fmax(vCameraPos.y, m_nWinHeight / 2.0f);  //stay away from the bottom edge
+        vCameraPos.y = std::fmax(vCameraPos.y, m_nWinHeight / 2.0f);  //stay away from the bottom edgell
         vCameraPos.y = std::fmin(vCameraPos.y, m_vWorldSize.y - m_nWinHeight / 2.0f); //stay away from the top edge
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically

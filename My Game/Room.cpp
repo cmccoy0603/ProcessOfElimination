@@ -117,6 +117,10 @@ void Room::MakeBoundingBoxes() {
 
     BoundingBox aabb; //current bounding box
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
+
+    //Get the offset to find the in space positions
+    Vector2 roomOffset = centerPos - Vector2((m_rWidth * t) / 2, (m_rHeight * t) / 2);
+
     const Vector3 vTileExtents = 0.5f * t * Vector3::One; //tile extents extended to 3D
     BoundingBox b; //single-tile bounding box
     b.Extents = vTileExtents; //bounding box extents cover a single tile
@@ -124,7 +128,7 @@ void Room::MakeBoundingBoxes() {
 
     //TODO: Find some way to make VStart work with world space
     //horizontal walls with more than one tile
-    const Vector2 vstart(t / 2, t * (m_rHeight - 0.5f)); //start position
+    const Vector2 vstart(roomOffset.x + t / 2, roomOffset.y + t * (m_rHeight - 0.5f)); //start position (based off of room center)
     Vector2 pos = vstart; //set current position to start position
 
     for (size_t i = 0; i < m_rHeight; i++) { //for each row
@@ -222,4 +226,9 @@ void Room::MakeBoundingBoxes() {
         pos.x = vstart.x; //first column
         pos.y -= t; //next row
     } //for
+
+    //Make the bounding box for the whole room.
+    roomBounds = BoundingBox();
+    roomBounds.Center = Vector3(centerPos);
+    roomBounds.Extents = Vector3((m_rWidth * t) / 2, (m_rHeight * t) / 2, 0);
 }

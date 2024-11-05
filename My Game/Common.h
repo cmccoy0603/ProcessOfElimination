@@ -4,6 +4,7 @@
 #pragma once
 
 #include "GameDefines.h"
+#include "ShapeCommon.h"
 
 #define PI 3.141592653589793f
 
@@ -30,7 +31,7 @@ class RoomManager;
 /// minisculely faster, and more importantly, reduces
 /// function clutter.
 
-class CCommon {
+class CCommon : public CShapeCommon {
 protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
@@ -44,6 +45,11 @@ protected:
     static LParticleEngine2D* m_pParticleEngine; ///< Pointer to particle engine.
     static CTileManager* m_pTileManager; ///< Pointer to tile manager. 
     static RoomManager* m_pRoomManager;
+
+    static int m_nMIterations; ///< Number of motion iterations.
+    static int m_nCIterations; ///< Number of collision iterations.
+
+    static float m_fFrequency; ///< Frequency, number of physics iterations per second.
 
 
 

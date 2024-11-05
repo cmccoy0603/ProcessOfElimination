@@ -4,15 +4,16 @@
 #include "Object.h"
 #include "ComponentIncludes.h"
 
-CObject::CObject(eSprite t, const Vector2& pos) :
+CObject::CObject(CShape* p, eSprite t, const Vector2& pos) :
     LBaseObject(t, pos) {
-	CreateBoundingShapes();
+    m_vSpriteOffset = Vector2(0.0f);
 } //constructor
 
 
 void CObject::draw() {
     m_pRenderer->Draw(this);
-    m_pRenderer->DrawBoundingBox(eSprite::GreenLine, m_Aabb);
+    CAabb2D box = GetAABB();
+    m_pRenderer->DrawCShapeBox(box);
 }
 
 void CObject::move() {
@@ -20,30 +21,31 @@ void CObject::move() {
     if (isDead()) {
         return;
     }
-	CreateBoundingShapes();
 } //move
 
-void CObject::CreateBoundingShapes() {
-    float w, h; //sprite width and height
-    m_pRenderer->GetSize(m_nSpriteIndex, w, h);
-    w *= m_fXScale;
-	h *= m_fYScale;
+void CObject::Update() {
+    if (isDead()) {
+        return;
+    }
+    if (m_pShape->GetMotionType() == DYNAMIC) {
+        m_vPos = m_pShape->GetPos();
+    } //else if
 
+    else {
+        const float a = m_pShape->GetOrientation();
+        const Vector2& v0 = m_vSpriteOffset;
+        const float x = v0.x * cos(a) - v0.y * sin(a);
+        const float y = v0.x * sin(a) + v0.y * cos(a);
 
-    //create bounding box
-    const Vector2 tl = m_vPos + 0.5f * Vector2(-w, h); //top left corner
-    const Vector2 br = m_vPos + 0.5f * Vector2(w, -h); //bottom right corner
-    BoundingBox::CreateFromPoints(m_Aabb, tl, br);
-
-    //create bounding sphere
-    m_Sphere.Radius = std::max(w, h) / 2;
-    m_Sphere.Center = (Vector3)m_vPos;
-} //CreateBoundingShapes
+        m_vPos = m_pShape->GetPos() + Vector2(x, y);
+        m_fRoll = a;
+    } //else 
+}
 
 
 void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
     if (m_bDead) return; // dead, bail out
-
+    /*
     if (pObj->m_shouldPush) {
         // Calculate the min and max points of the bounding boxes
         Vector2 A_min = Vector2(m_Aabb.Center.x - m_Aabb.Extents.x, m_Aabb.Center.y - m_Aabb.Extents.y);
@@ -67,6 +69,7 @@ void CObject::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CO
             m_vPos += vOverlap; // back off this object
 
     }
+    */
 }
 
 //The collision response but with a wall (instead of another object)
@@ -83,6 +86,10 @@ void CObject::CollisionResponse(const Vector2& norm, float d) {
     m_vPos += vOverlap;
         
 } //CollisionResponse
+
+void CObject::CollisionResponse(const CObject* obj) {
+    if (m_bDead) return; // dead, bail out
+}
 
 void CObject::kill() {
     m_bDead = true;

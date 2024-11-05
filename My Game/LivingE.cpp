@@ -4,7 +4,6 @@
 
 LivingEntity::LivingEntity(float health, float damage, float speed, const Vector2& position, eSprite spriteType)
     : CObject(spriteType, position), m_health(health), m_damage(damage), m_speed(speed), m_maxHealth(health) {
-    m_bStatic = false;
     m_pFrameEvent = new LEventTimer(0.085f, .025f);
 }
 
@@ -31,13 +30,12 @@ void LivingEntity::move() {
 
     CObject::move();
 }
-void LivingEntity::CollisionResponse(const BoundingBox& aabb, const Vector2& norm, CObject* pObj) {
-	CObject::CollisionResponse(aabb, norm, pObj);
+void LivingEntity::CollisionResponse(CObject* pObj) {
+	CObject::CollisionResponse(pObj);
 
     //This code is giving some weird errors right now but it should be how to damage any living entity
     //See if it collided with a projectile and damage
     if (Projectile* proj = dynamic_cast<Projectile*>(pObj); proj && proj->team != team) {
-       
         takeDamage(proj->m_damage);
     } 
     
