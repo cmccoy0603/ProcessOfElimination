@@ -47,6 +47,7 @@ public:
     float gethealth() const;
 	int getrecharge() const;
 	void incrementrecharge();
+    void IncEnergycap();
     //void Shoot();
 
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }

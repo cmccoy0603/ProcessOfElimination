@@ -16,9 +16,13 @@ void Chest::setContents(int count) {
 		if (rand()%5 == 0) {
 			contents.push_back(eGameObjects::Battery);
 		}
+		else if (rand() % 5 == 1) {
+			contents.push_back(eGameObjects::Bigbattery);
+		}
 		else {
 			contents.push_back(eGameObjects::Scrap);
 		}
+		
 	}
 }
 

@@ -8,7 +8,7 @@
 #include "TileManager.h"
 #include <Contact.h>
 #include <Shape.h>
-
+#include "BigBattery.h"
 CObjectManager::CObjectManager() {
 } //constructor
 
@@ -46,9 +46,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
             break;
-        case eGameObjects::Chest:
+       /* case eGameObjects::Chest:
             obj = new Chest(v);
-            break;
+            break;*/
         default:
             break;
     }
@@ -120,6 +120,12 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
 	case eGameObjects::Battery:
 		obj = new BatteryDrop(v);
 		break;
+    case eGameObjects::Chest:
+        obj = new Chest(v);
+        break;
+    case eGameObjects::Bigbattery:
+        obj = new BigBattery(v);
+        break;
     default:
         break;
     }

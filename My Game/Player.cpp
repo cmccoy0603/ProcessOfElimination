@@ -137,17 +137,17 @@ void Player::ChangeHeldWeapon(int slot) {
     heldItem = equippedWeapons.at(index);
 }
 float Player::gethealth() const {
-	
-    
 	return m_health;
 }
 int Player::getrecharge() const {
-
-
 	return energyrecharge;
 }
 void Player::incrementrecharge() {
     if (energyrecharge < 3) {
         energyrecharge++;
     }
+}
+void Player::IncEnergycap() {
+    energycap += 10;
+    
 }

@@ -168,6 +168,7 @@
     <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
+    <ClCompile Include="BigBattery.cpp" />
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
@@ -199,6 +200,7 @@
     <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
+    <ClInclude Include="BigBattery.h" />
     <ClInclude Include="Chest.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
