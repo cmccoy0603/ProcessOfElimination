@@ -27,8 +27,7 @@ void Chest::open() {
 	int i = 0;
 	for (eGameObjects& obj : contents) {
 		Vector2 offset = Vector2(cos(angle * i), sin(angle * i)) * 50.0;
-		printf("creating obj %d\n", obj);
-		m_pObjectManager->create(obj, m_vPos+offset);
+		m_pObjectManager->createPickup(obj, m_vPos+offset);
 		i++;
 	}
 	kill();
