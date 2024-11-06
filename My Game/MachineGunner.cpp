@@ -3,9 +3,9 @@
 #include "Player.h"
 
 MachineGun::MachineGun(const Vector2& pos)
-    : AbstractEnemy(15, 5, 175, pos, eSprite::Rat, 5) {
-    m_fXScale = 0.30;
-    m_fYScale = 0.30;
+    : AbstractEnemy(15, 5, 175, pos, eSprite::Enemy_Roach, 5) {
+    m_fXScale = 0.3;
+    m_fYScale = 0.3;
 
     //Add linear shoot
     Behavior* newBehavior = new LinearShoot(.2,.1, 400, 3, this);
