@@ -5,6 +5,7 @@
 
 #include "GameDefines.h"
 #include "SpriteRenderer.h"
+#include "Shape.h"
 
 using namespace std;
 
@@ -20,6 +21,7 @@ public:
     void LoadImages(); ///< Load images.
     
     void DrawBox(const Vector2& center, float length);
+    void DrawCShapeBox(CAabb2D);
     void DrawSphere(const Vector2& center, float radius, const Color& color);
 
     void DrawScreenTextScaled(const wchar_t* text, const Vector2& p, float scale, XMVECTORF32 color = Colors::Black);

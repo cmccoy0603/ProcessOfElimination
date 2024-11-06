@@ -59,7 +59,7 @@ void FollowBehavior::BehaviorAction() {
 	//Go towards the target
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
-	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
+	enemy->SetVelocity(velocity * speed);
 }
 
 //Series Behavior
@@ -150,7 +150,7 @@ void StayInRangeBehavior::BehaviorAction() {
 	float distance = direction.Length();
 	direction.Normalize();
 
-	Vector2 velocity = enemy->velocity;
+	Vector2 velocity = enemy->GetVelocity();
 	float speed = 0.0f;
 
 	//Outside of follow distance
@@ -167,8 +167,7 @@ void StayInRangeBehavior::BehaviorAction() {
 	velocity.x += ((speed * direction.x) - velocity.x) * inertiaFactor;
 	velocity.y += ((speed * direction.y) - velocity.y) * inertiaFactor;
 
-	enemy->m_vPos += velocity * m_pTimer->GetFrameTime();
-	enemy->velocity = velocity;
+	enemy->SetVelocity(velocity);
 }
 
 //Run away Behavior
@@ -180,7 +179,7 @@ void RunAwayBehavior::BehaviorAction() {
 	//Go Away the target
 	Vector2 velocity = -(targetFunc() - enemy->m_vPos);
 	velocity.Normalize();
-	enemy->m_vPos += velocity * speed * m_pTimer->GetFrameTime();
+	enemy->SetVelocity(velocity * speed);
 }
 
 //Shoot Behavior
@@ -204,13 +203,9 @@ LinearShoot::LinearShoot(float period, float delay, float speed, float damage, A
 }
 
 void LinearShoot::BehaviorAction() {
-	Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
-
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
-	proj->m_direction = velocity;
-	proj->m_speed = projectileSpeed;
-	proj->m_damage = projDamage;
+	Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
 }
 
 
@@ -225,15 +220,12 @@ void RadialShoot::BehaviorAction() {
 	float degs = 0;
 	Vector2 velocity;
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
-		
 		float rads = XMConvertToRadians(degs + (degreeBetween * i));
 
 		Vector2 velocity = Vector2(cosf(rads), sinf(rads));
 		velocity.Normalize();
-		proj->m_direction = velocity;
-		proj->m_speed = projectileSpeed;
-		proj->m_damage = projDamage;
+
+		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
 	}
 }
 
@@ -252,15 +244,12 @@ void ShotgunShoot::BehaviorAction() {
 	Vector2 velocity;
 	//Shoot all of the shots
 	for (int i = 0; i < numShots; i++) {
-		Projectile* proj = m_pObjectManager->createProjectile(eGameObjects::Projectile, enemy->m_vPos, enemy);
-
 		//Get the radians of the current 
 		float rads = XMConvertToRadians(startDeg + (degGap * i));
 
 		Vector2 velocity = Vector2(cosf(rads), sinf(rads));
 		velocity.Normalize();
-		proj->m_direction = velocity;
-		proj->m_speed = projectileSpeed;
-		proj->m_damage = projDamage;
+
+		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
 	}
 }

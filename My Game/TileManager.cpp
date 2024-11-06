@@ -6,6 +6,9 @@
 #include "Abort.h"
 #include "Renderer.h"
 #include "Random.h"
+#include "WallShape.h"
+#include <Compound.h>
+#include "WallShape.h"
 
 #define TAB_WIDTH 4
 
@@ -33,6 +36,7 @@ void CTileManager::MakeBoundingBoxes(){
   m_vecWalls.clear(); //no walls yet
 
   BoundingBox aabb; //current bounding box
+  CAabb2D cAabb;    ///< The larc bounding box
   const float t = m_fTileSize; //shorthand for tile width and height
   const Vector3 vTileExtents = 0.5f*t*Vector3::One; //tile extents extended to 3D
   BoundingBox b; //single-tile bounding box
@@ -70,8 +74,10 @@ void CTileManager::MakeBoundingBoxes(){
         pos.x += t; //move right by tile width
       } //while
 
-      if(!bSingleTile) //skip this wall if it is a single tile
-        m_vecWalls.push_back(aabb); //add horizontal wall to the list
+      if (!bSingleTile) { //skip this wall if it is a single tile
+          cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
+          m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+      }
     } //while
 
     pos.y -= t; //next row
@@ -108,8 +114,10 @@ void CTileManager::MakeBoundingBoxes(){
         pos.y -= t; //move down by tile height
       } //while
       
-      if(!bSingleTile) //skip this wall if it is a single tile
-        m_vecWalls.push_back(aabb); //add horizontal wall to the list
+      if (!bSingleTile) { //skip this wall if it is a single tile
+          cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
+          m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+      }
     } //while
 
     pos.x += t; //next column
@@ -129,7 +137,8 @@ void CTileManager::MakeBoundingBoxes(){
         )
       ){    
         b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        m_vecWalls.push_back(b); //add single-tile wall to the list
+        cAabb = CAabb2D(Vector2(b.Center.x - b.Extents.x, b.Center.y + b.Extents.y), Vector2(b.Center.x + b.Extents.x, b.Center.y - b.Extents.y));
+        m_vecWalls.push_back(cAabb); //add single-tile wall to the list
       } //if
 
       pos.x += t; //next column
@@ -138,6 +147,10 @@ void CTileManager::MakeBoundingBoxes(){
     pos.x = vstart.x; //first column
     pos.y -= t; //next row
   } //for
+
+  //Make line segments (just for now)
+  MakeWalls();
+
 } //MakeBoundingBoxes
 
 /// Delete the old map (if any), allocate the right sized chunk of memory for
@@ -259,8 +272,54 @@ void CTileManager::LoadMap(char* filename){
 
 void CTileManager::DrawBoundingBoxes(eSprite t){
   for(auto& p: m_vecWalls)
-    m_pRenderer->DrawBoundingBox(t, p);
+    m_pRenderer->DrawCShapeBox(p);
 } //DrawBoundingBoxes
+
+//Make the wall compound shapes and add them to the static collision list (suffer)
+void CTileManager::MakeWalls() {
+    //Make four line segments
+    CLineSegDesc lsSeg0;
+    lsSeg0.m_fElasticity = 0.1f;
+    lsSeg0.m_eMotionType = STATIC;
+    CLineSegDesc lsSeg1(lsSeg0);
+    CLineSegDesc lsSeg2(lsSeg0);
+    CLineSegDesc lsSeg3(lsSeg0);
+
+    //Loop through the list of wall bounding boxes
+    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {
+        //Get the end points
+        Vector2 topLeft = (*i).GetTopLeft();
+        Vector2 bottomRight = (*i).GetBottomRt();
+        Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
+        Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
+        Vector2 center = Vector2(topLeft.x - ((*i).GetWidth() / 2), topLeft.y - ((*i).GetHt() / 2));
+        
+        //Set their end points
+        lsSeg0.SetEndPts(topLeft, topRight);
+        lsSeg1.SetEndPts(topLeft, bottomLeft);
+        lsSeg2.SetEndPts(bottomLeft, bottomRight);
+        lsSeg3.SetEndPts(topRight, bottomRight);
+
+        //Make the line shapes and add them to the list
+        CLineSeg* top = new CLineSeg(lsSeg0);
+        CLineSeg* left = new CLineSeg(lsSeg1);
+        CLineSeg* bottom = new CLineSeg(lsSeg2);
+        CLineSeg* right = new CLineSeg(lsSeg3);
+
+        //Give all of the lines a parent
+        WallShape* wall = new WallShape(center);
+
+        top->SetUserPtr(wall);
+        left->SetUserPtr(wall);
+        bottom->SetUserPtr(wall);
+        right->SetUserPtr(wall);
+
+        wallShapes.push_back(top);
+        wallShapes.push_back(left);
+        wallShapes.push_back(bottom);
+        wallShapes.push_back(right);
+    }
+}
 
 
 /// Draw order is top-down, left-to-right so that the image
@@ -365,7 +424,7 @@ Vector2* CTileManager::getWorldCoord(int row, int column) {
 
     return new Vector2(x, y);
 }
-
+/*
 /// Check whether a circle is visible from a point, that is, either the left
 /// or the right side of the object (from the perspective of the point)
 /// has no walls between it and the point. This gives some weird behavior
@@ -486,7 +545,8 @@ const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float&
     Vector3 aabbMin = aabb.Center - aabb.Extents;
     Vector3 aabbMax = aabb.Center + aabb.Extents;
 
-    for (const auto& wall : m_vecWalls) {
+    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end() && !hit; i++) {
+        BoundingBox wall = (*i);
         //Calculate Min and Max bounds of the wall bounding box
         Vector3 wallMin = wall.Center - wall.Extents;
         Vector3 wallMax = wall.Center + wall.Extents;
@@ -500,7 +560,7 @@ const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float&
         if (overlapX > 0 && overlapY > 0) {
             hit = true;
 
-            printf("Y Overlap %f X Overlap %f\n", overlapY, overlapX);
+            printf("X Overlap %f Y Overlap %f\n", overlapX, overlapY);
 
             //Determine the axis with the minimum overlap to resolve the collision
             if (overlapX < overlapY) {
@@ -518,3 +578,4 @@ const bool CTileManager::CollideWithWall(BoundingBox aabb, Vector2& norm, float&
 
     return hit;
 }
+*/

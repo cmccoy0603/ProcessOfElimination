@@ -7,6 +7,7 @@
 #include "ComponentIncludes.h"
 #include "ParticleEngine.h"
 #include "TileManager.h"
+#include "RoomManager.h"
 
 #include "shellapi.h"
 #include "WaveController.h"
@@ -21,6 +22,8 @@ CGame::~CGame(){
   delete m_pObjectManager;
   delete m_pUIManager;
   delete m_pParticleEngine;
+  delete m_pTileManager;
+  delete m_pRoomManager;
 } //destructor
 
 /// Create the renderer and the sprite descriptor load images and sounds, and
@@ -33,10 +36,14 @@ void CGame::Initialize(){
 
   m_pParticleEngine = new LParticleEngine2D(m_pRenderer);
   m_pTileManager = new CTileManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
+  m_pRoomManager = new RoomManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
 
   //Draw the background image for window
   //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
+  //Some shape values to be updated
+  m_fFrequency = 60.0f * m_nMIterations;
+  m_fTimeStep = 1.0f / m_fFrequency;
 
   m_mousePos = new Vector2(0, 0);
   m_scrapAmt = new int;
@@ -116,6 +123,8 @@ void CGame::DisplayPos() {
 void CGame::RenderMenu() {
     m_pRenderer->BeginFrame(); // Required before rendering
 
+    
+
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
@@ -126,6 +135,8 @@ void CGame::RenderMenu() {
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
     m_pRenderer->DrawScreenText(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2));
+
+    m_pRenderer->DrawBox(Vector2(0, 0), 100);
 
     m_pRenderer->EndFrame(); // Required after rendering
 }
@@ -149,18 +160,21 @@ void CGame::FollowCamera() {
     else vCameraPos.x = m_vWorldSize.x / 2.0f; //center horizontally.
 
     if (m_vWorldSize.y > m_nWinHeight) { //world higher than screen
-        vCameraPos.y = std::fmax(vCameraPos.y, m_nWinHeight / 2.0f);  //stay away from the bottom edge
+        vCameraPos.y = std::fmax(vCameraPos.y, m_nWinHeight / 2.0f);  //stay away from the bottom edgell
         vCameraPos.y = std::fmin(vCameraPos.y, m_vWorldSize.y - m_nWinHeight / 2.0f); //stay away from the top edge
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
 
     //Consider the player position when moving the camera
-    Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125);
+    Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125f);
     //Smoothly move the camera position to the target position over .5 seconds (kind of)
-    Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.5f, m_pTimer->GetFrameTime());
+    Vector3 cameraPos = SmoothDamp(m_pRenderer->GetCameraPos(), targetPos, *cameraVelocity, 0.75f, m_pTimer->GetFrameTime());
+
+    //Smoothly transition from current camera position to desired one
+    Vector3 finalPos = Vector3::Lerp(m_pRenderer->GetCameraPos(), cameraPos, .05f);
 
     //Update the camera position
-    m_pRenderer->SetCameraPos(cameraPos); //camera to player
+    m_pRenderer->SetCameraPos(finalPos); //camera to player
 } //FollowCamera
 
 
@@ -201,7 +215,7 @@ void CGame::ProcessFrame(){
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
           FollowCamera();
-          //m_pWaveController->move();
+          m_pWaveController->move();
           });
 
       RenderFrame(); // Render a frame of animation

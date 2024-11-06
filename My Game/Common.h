@@ -4,6 +4,7 @@
 #pragma once
 
 #include "GameDefines.h"
+#include <ShapeCommon.h>
 
 #define PI 3.141592653589793f
 
@@ -17,6 +18,7 @@ class Player;
 class WaveController;
 class LParticleEngine2D;
 class CTileManager;
+class RoomManager;
 
 /// \brief The common variables class.
 ///
@@ -29,7 +31,7 @@ class CTileManager;
 /// minisculely faster, and more importantly, reduces
 /// function clutter.
 
-class CCommon {
+class CCommon : public CShapeCommon {
 protected:
     static CRenderer* m_pRenderer; ///< Pointer to the renderer.
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
@@ -42,6 +44,12 @@ protected:
     static Vector2 m_vWorldSize; ///< World height and width.
     static LParticleEngine2D* m_pParticleEngine; ///< Pointer to particle engine.
     static CTileManager* m_pTileManager; ///< Pointer to tile manager. 
+    static RoomManager* m_pRoomManager;
+
+    static int m_nMIterations; ///< Number of motion iterations.
+    static int m_nCIterations; ///< Number of collision iterations.
+
+    static float m_fFrequency; ///< Frequency, number of physics iterations per second.
 
 
 
@@ -52,4 +60,5 @@ public:
     static Vector2 RotateVector(Vector2, float);    ///< This function returns the input vector rotated around its origin by the specified amount of radians
     static float MeasureTextWidth(const wchar_t* text);
     static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
+    static float EaseInOut(float t);
 }; //CCommon

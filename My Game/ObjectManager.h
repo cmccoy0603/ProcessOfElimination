@@ -12,14 +12,11 @@
 #include "Player.h"
 #include "AbstractEnemy.h"
 #include "Projectile.h"
-#include "DefaultTurret.h"
-#include "FireRateComponent.h"
-#include "ShotgunTurret.h"
 #include "TestEnemy.h"
 #include "MachineGunner.h"
 #include "CurrencyDrop.h"
-#include "SniperTurret.h" 
 #include "SniperE.h"
+#include <DynamicCircle.h>
 #include "BatteryDrop.h"
 using namespace std;
 
@@ -34,29 +31,36 @@ class CObjectManager :
     public LSettings {
 
 private:
+    vector<CShape*> m_stdShapes[NUM_MOTIONTYPES];   ///< Array of the list of motion types (like dynamic, kinematic, etc)
     list<CObject*> m_stdObjectList; ///< Object list.
-    list<CObject*> m_collisionList; ///< Collision list.
+    vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
+
+    //Collision and detection responses
+    void BroadPhase();
+    bool NarrowPhase(CShape* pShape, CDynamicCircle* pCirc);
 
 public:
     CObjectManager(); ///< Constructor.
     ~CObjectManager(); ///< Destructor.
-    vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
+
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
-    Projectile* createProjectile(eGameObjects, Vector2&, CObject*);
-    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner);
+
+    //Projectile functions
+    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& direction, float speed, float damage);
+
+    //Deletes all dead things
     void CullDeadObjects();
 
     void clear(); ///< Reset to initial conditions.
     void move(); ///< Move all objects.
     void draw(); ///< Draw all objects.
     void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
-    void addCollisionObject(CObject*);
-    void removeCollisionObject(CObject*);
+    CShape* AddShape(CShape*); ///< Adds shapew to the list.
+    CShape* MakeShape(CShapeDesc* sd);  ///< Makes a shape
+
+    //Functions to get enemies
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
-
-    void BroadPhase();
-    void narrowPhase(CObject*, CObject*);
 }; //CObjectManager

@@ -55,6 +55,20 @@ void CRenderer::DrawBox(const Vector2& center, float length) {
     DrawLine(eSprite::Line, topRight, bottomRight); ///<The right line
 }
 
+void CRenderer::DrawCShapeBox(CAabb2D box) {
+    Vector2 topLeft = box.GetTopLeft();
+    Vector2 bottomRight = box.GetBottomRt();
+    Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
+    Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
+    
+
+    //Draw the lines connecting all the points
+    DrawLine(eSprite::GreenLine, topLeft, topRight); ///<The top line
+    DrawLine(eSprite::GreenLine, bottomLeft, bottomRight); ///<The bottom line
+    DrawLine(eSprite::GreenLine, topLeft, bottomLeft); ///<The left line
+    DrawLine(eSprite::GreenLine, topRight, bottomRight); ///<The right line
+}
+
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
 	// Implement the logic to draw a sphere with the given center and radius with the given color
 }
