@@ -26,7 +26,7 @@ void RiflePattern::onShoot(float rad) {
 	projectileTypes shot = getProjectileFunc == nullptr ? type : getProjectileFunc();
 
 	//Spawn the projectile and shoot it
-	Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer, direction, speed, damage);
+	Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer, direction * speed, damage);
 }
 
 ShotgunPattern::ShotgunPattern(float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type) : ShotPattern(projectileSpeed, projectileDamage, owner, type) {
@@ -53,7 +53,7 @@ void ShotgunPattern::onShoot(float rad) {
 		projectileTypes shot = getProjectileFunc == nullptr ? type : getProjectileFunc();
 
 		//Spawn the projectile and shoot it
-		Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer, direction, speed, damage);
+		Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer, direction * speed, damage);
 	}
 	
 }
