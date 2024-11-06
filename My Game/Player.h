@@ -44,7 +44,7 @@ public:
     Player(const Vector2& pos); ///< Constructor.
     float energy = 100.0;   //current energy level
     
-    float getheatlh() const;
+    float gethealth() const;
 	int getrecharge() const;
 	void incrementrecharge();
     //void Shoot();
