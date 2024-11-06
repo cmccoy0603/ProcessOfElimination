@@ -18,6 +18,7 @@
 #include "SniperE.h"
 #include <DynamicCircle.h>
 #include "BatteryDrop.h"
+#include "Chest.h"
 using namespace std;
 
 /// \brief The object manager.

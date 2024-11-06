@@ -26,6 +26,11 @@
 	<sprite name="enemy_snake" file="enemy_snake.png"/>
 	<sprite name="enemy_roach" file="enemy_roach.png"/>
 		
+  <sprite name="tile" file="tile" ext ="png" frames="3"/>
+  <sprite name="smoke" file="graysmoke.png"/>
+  <sprite name="spark" file="spark.png"/>
+  <sprite name="greenline" file="greenline.png"/>
+  <sprite name="chest" file="chest.png"/>
   </sprites>
 
   <!-- sound -->

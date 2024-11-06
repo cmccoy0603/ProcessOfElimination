@@ -81,3 +81,7 @@ Vector3 CCommon::SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocit
 float CCommon::EaseInOut(float t) {
 	return t < 0.5f ? 4 * t * t * t : 1 - std::pow(-2 * t + 2, 3) / 2;
 }
+float CCommon::lerp(float a, float b, float t) {
+	return (a * (1.0 - t)) + (b * t);
+}
+

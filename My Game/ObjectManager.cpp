@@ -45,6 +45,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
+            break;
+        case eGameObjects::Chest:
+            obj = new Chest(v);
+            break;
         default:
             break;
     }

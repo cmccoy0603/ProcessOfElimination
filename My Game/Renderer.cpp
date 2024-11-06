@@ -39,6 +39,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::GreenLine, "greenline");
     Load(eSprite::Enemy_Roach, "enemy_roach");
     Load(eSprite::Enemy_Snake, "enemy_snake");
+    Load(eSprite::Chest, "chest");
 
 	EndResourceUpload();
 } //LoadImages

@@ -13,14 +13,14 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite,LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake,
+	NoSprite,LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest,
   Size  //MUST BE LAST
 }; //eSprite
 
 
 
-enum class eGameObjects : UINT {	//possibly not a good implementation, look into other ways of doing this
-	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Scrap, Battery,  Size
+enum class eGameObjects : UINT {
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Scrap, Battery, Chest, Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
