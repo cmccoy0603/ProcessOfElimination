@@ -13,7 +13,7 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-  LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake,
+	NoSprite,LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake,
   Size  //MUST BE LAST
 }; //eSprite
 
