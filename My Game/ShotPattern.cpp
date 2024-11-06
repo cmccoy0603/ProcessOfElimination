@@ -75,29 +75,41 @@ void BurstPattern::startBurst(float rads) {
 	}
 }
 
+
 void BurstPattern::onShoot(float rads) {
+	// Initial trigger of the burst
+	if (!isBursting) {
+		isBursting = true;
+		shotsFired = 0;
+		elapsedTime = 0.0f;
+		burstRads = rads;
+	}
+
+	// Only continue if we are in the middle of a burst
 	if (isBursting) {
 		elapsedTime += m_pTimer->GetFrameTime();
+
+		// Check if it's time for the next shot in the burst
 		if (shotsFired < burstCount && elapsedTime >= burstInterval) {
-			// Get the direction vector
+			// Get the direction vector based on the provided angle
 			Vector2 direction = Vector2(cosf(burstRads), sinf(burstRads));
 			direction.Normalize();
 
-			// Get the projectile type to spawn
+			// Determine the projectile type
 			projectileTypes shot = getProjectileFunc == nullptr ? type : getProjectileFunc();
 
-			// Spawn the projectile and shoot it
+			// Spawn and configure the projectile
 			Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer);
 			proj->m_direction = direction;
 			proj->m_speed = speed;
 			proj->m_damage = damage;
 
-			// Reset the timer and increment the shot count
-			elapsedTime = 0.0f;
+			// Reset timer for the next shot and increment the shot count
+			//elapsedTime = 0.0f;
 			shotsFired++;
 		}
 
-		// Reset isBursting after the burst is complete
+		// End burst sequence if all shots have been fired
 		if (shotsFired >= burstCount) {
 			isBursting = false;
 		}
