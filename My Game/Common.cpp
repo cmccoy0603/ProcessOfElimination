@@ -19,6 +19,14 @@ WaveController* CCommon::m_pWaveController = nullptr;
 Vector2 CCommon::m_vWorldSize = Vector2::Zero;
 LParticleEngine2D* CCommon::m_pParticleEngine = nullptr;
 CTileManager* CCommon::m_pTileManager = nullptr;
+RoomManager* CCommon::m_pRoomManager = nullptr;
+
+//Set up stuff for the fancy new physics engine
+int CCommon::m_nMIterations = 4;
+int CCommon::m_nCIterations = 1;
+float CCommon::m_fGravity = 0.0f;
+float CCommon::m_fFrequency = 60.0f * m_nMIterations;
+float CCommon::m_fTimeStep = 0;
 
 
 float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {
@@ -68,4 +76,8 @@ Vector3 CCommon::SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocit
 	Vector3 output = currPos + delta + temp;
 
 	return output;
+}
+
+float CCommon::EaseInOut(float t) {
+	return t < 0.5f ? 4 * t * t * t : 1 - std::pow(-2 * t + 2, 3) / 2;
 }

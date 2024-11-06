@@ -1,21 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="AutoTurret.cpp" />
     <ClCompile Include="Common.cpp" />
-    <ClCompile Include="SnakeComponent.cpp" />
     <ClCompile Include="Game.cpp" />
-    <ClCompile Include="HeadComponent.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="Segment.cpp" />
-    <ClCompile Include="TurretComponent.cpp" />
-    <ClCompile Include="DefaultHead.cpp" />
-    <ClCompile Include="DefaultTurret.cpp" />
-    <ClCompile Include="PassiveComponent.cpp" />
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="AbstractEnemy.cpp" />
@@ -23,35 +15,27 @@
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
-    <ClCompile Include="FireRateComponent.cpp" />
     <ClCompile Include="UIManager.cpp" />
-    <ClCompile Include="ShotgunTurret.cpp" />
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="SniperE.cpp" />
-    <ClCompile Include="SniperTurret.cpp" />
     <ClCompile Include="WaveController.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="ShotPattern.cpp" />
     <ClCompile Include="Rifle.cpp" />
     <ClCompile Include="Shotgun.cpp" />
     <ClCompile Include="TileManager.cpp" />
+    <ClCompile Include="RoomManager.cpp" />
+    <ClCompile Include="Room.cpp" />
+    <ClCompile Include="WallShape.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AutoTurret.h" />
     <ClInclude Include="Common.h" />
-    <ClInclude Include="SnakeComponent.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameDefines.h" />
-    <ClInclude Include="HeadComponent.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="Renderer.h" />
-    <ClInclude Include="Segment.h" />
-    <ClInclude Include="TurretComponent.h" />
-    <ClInclude Include="DefaultHead.h" />
-    <ClInclude Include="DefaultTurret.h" />
-    <ClInclude Include="PassiveComponent.h" />
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="resource.h" />
@@ -60,18 +44,18 @@
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="PickupableObject.h" />
-    <ClInclude Include="FireRateComponent.h" />
     <ClInclude Include="UIManager.h" />
-    <ClInclude Include="ShotgunTurret.h" />
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="SniperE.h" />
-    <ClInclude Include="SniperTurret.h" />
     <ClInclude Include="WaveController.h" />
     <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="ShotPattern.h" />
     <ClInclude Include="Rifle.h" />
     <ClInclude Include="Shotgun.h" />
     <ClInclude Include="TileManager.h" />
+    <ClInclude Include="RoomManager.h" />
+    <ClInclude Include="Room.h" />
+    <ClInclude Include="WallShape.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

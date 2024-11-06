@@ -6,6 +6,7 @@
 #include "ObjectManager.h"
 #include "Rifle.h"
 #include "Shotgun.h"
+#include "TileManager.h"
 #include <iostream>
 #include "Sniper.h"
 Player::Player(const Vector2& pos) :
@@ -55,9 +56,16 @@ void Player::move() {
     if (m_pKeyboard->TriggerDown('2')) {
         ChangeHeldWeapon(2);
     }
+
+    if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
+        energy = 100;
+        energyrecharge--;
+    }
+
     if (m_pKeyboard->TriggerDown('3')) {
         ChangeHeldWeapon(3);
     }
+    
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
         collisionActive = true;
@@ -66,16 +74,15 @@ void Player::move() {
         m_fAlpha = 1.0;
     }
 
+    Vector2 norm;
+    float distance;
+
     if (dashing) {
-        m_vPos += moveDirection * dashSpeed * m_pTimer->GetFrameTime();
+        m_pVelocity = moveDirection * dashSpeed;
     }
     else {
-        m_vPos += moveDirection * speed * m_pTimer->GetFrameTime();
+        m_pVelocity = moveDirection * speed;
     }
-	if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0 ) {
-        energy = 100;
-		energyrecharge--;
-	}
 
     heldItem->move();
     
@@ -95,7 +102,10 @@ void Player::Shoot() {
 }
 */
 
-void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* obj) {
+void Player::CollisionResponse(CObject* obj) {
+    if (isDead() || obj->isDead()) {
+        return;
+    }
     if (!dashing) {
         if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
             if (energy > 0) {
@@ -107,10 +117,10 @@ void Player::CollisionResponse(const BoundingBox& b, const Vector2& v, CObject* 
             }
         }
         else {
-            LivingEntity::CollisionResponse(b, v, obj);
+            LivingEntity::CollisionResponse(obj);
         }
     }
-    }
+}
 
 
 void Player::onDeath() {

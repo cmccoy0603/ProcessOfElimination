@@ -32,12 +32,17 @@ enum eNumTypes {
 };
 
 enum teams {
-	SNAKE, PREY
+	SNAKE, PREY, NEUTRAL
 };
 
 enum class GameState {
 	Menu,
 	Playing
+};
+
+enum hallwayType {
+	VERTICAL,
+	HORIZONTAL
 };
 
 #endif //__L4RC_GAME_GAMEDEFINES_H__

@@ -9,6 +9,9 @@
 #include "Component.h"
 #include "SpriteDesc.h"
 #include "BaseObject.h"
+#include <Shape.h>
+#include <DynamicCircle.h>
+
 
 /// \brief The game object. 
 ///
@@ -20,30 +23,36 @@ class CObject :
 {
     friend class CObjectManager;
 protected:
-	bool m_bStatic = true; ///< Is static or not.
-    bool m_shouldPush = true;   ///<If the object should push another object in collision (no projectiles)
+    Vector2 m_pVelocity;
     bool m_bDead = false; ///< Is dead or not.
-    virtual void CollisionResponse(const BoundingBox&, const Vector2&, CObject*);
-    virtual void CollisionResponse(const Vector2&, float d);
-private:
-    Vector2 m_vVelocity = Vector2::Zero;  ///< Velocity of the object.
-	BoundingSphere m_Sphere; ///< Bounding sphere.
-	BoundingBox m_Aabb; ///< Axis-aligned bounding box.
-    //bool CheckOverlap(const BoundingBox& , const BoundingBox&, Vector2& , Vector2& ) const;
+    virtual void CollisionResponse(CObject*);
 
-	void CreateBoundingShapes(); ///< Create bounding shapes.
+    CDynamicCircle* m_pShape = nullptr;
+
+private:
+    Vector2 m_vSpriteOffset;
+
 public:
     CObject(eSprite t, const Vector2& pos); ///< Constructor.
 
     void draw();
     void move(); ///< move object.
-    BoundingSphere GetSphere() { return m_Sphere; }
-    
+    void Update();  ///<Update object
+
+    virtual CShape* createShape();
+
+    const CAabb2D& GetAABB() { return m_pShape->GetAABB(); }
+    CDynamicCircle* GetShape() { return m_pShape; }
+    eMotionType GetMotionType() { return m_pShape->GetMotionType(); }
+
     bool collisionActive = true;    //is this object able to collide
 
     void kill();
     bool isDead() { return m_bDead; }
     virtual void onDeath();
+
+    void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
+    Vector2 GetVelocity() { return m_pVelocity; }
 
     teams team;
 }; //CObject#pragma once

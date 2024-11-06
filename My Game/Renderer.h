@@ -5,6 +5,7 @@
 
 #include "GameDefines.h"
 #include "SpriteRenderer.h"
+#include "Shape.h"
 
 using namespace std;
 
