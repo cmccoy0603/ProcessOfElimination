@@ -30,7 +30,7 @@ private:
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
     int energyrecharge = 3;
-	
+    float energycap = 100;
 
 protected:
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
@@ -42,7 +42,7 @@ protected:
 
 public:
     Player(const Vector2& pos); ///< Constructor.
-    float energy = 100.0;   //current energy level
+    float energy = energycap;   //current energy level
     
     float gethealth() const;
 	int getrecharge() const;

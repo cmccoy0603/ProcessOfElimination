@@ -58,7 +58,7 @@ void Player::move() {
     }
 
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
-        energy = 100;
+        energy = energycap;
         energyrecharge--;
     }
 
