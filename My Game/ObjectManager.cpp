@@ -265,6 +265,12 @@ void CObjectManager::BroadPhase() {
             //Check for collisions with all static shapes
             for (auto const& pShape : m_stdShapes[STATIC]) //static shapes
                 NarrowPhase(pShape, pCirc);
+
+            //Check collisions with all walls
+            for (auto const& wall : m_pTileManager->wallShapes) {
+                NarrowPhase(wall, pCirc);
+            }
+
             //Now all kinematic shapoes
             for (auto const& pShape : m_stdShapes[KINEMATIC]) //kinematic shapes
                 NarrowPhase(pShape, pCirc);

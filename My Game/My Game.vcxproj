@@ -188,6 +188,7 @@
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TileManager.cpp" />
     <ClCompile Include="UIManager.cpp" />
+    <ClCompile Include="WallShape.cpp" />
     <ClCompile Include="WaveController.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -216,6 +217,7 @@
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />
     <ClInclude Include="UIManager.h" />
+    <ClInclude Include="WallShape.h" />
     <ClInclude Include="WaveController.h" />
   </ItemGroup>
   <ItemGroup>

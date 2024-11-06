@@ -11,6 +11,7 @@
 #include "Sprite.h"
 #include "GameDefines.h"
 #include <Component.h>
+#include <Shape.h>
 
 /// \brief The tile manager.
 ///
@@ -29,9 +30,10 @@ class CTileManager:
 
     char** m_chMap = nullptr; ///< The level map.
 
-    std::vector<BoundingBox> m_vecWalls; ///< AABBs for the walls.
+    std::vector<CAabb2D> m_vecWalls; ///< AABBs for the walls.
 
     void MakeBoundingBoxes(); ///< Make bounding boxes for walls.
+    void MakeWalls();  ///< Make wall compound shapes
 
   public:
     CTileManager(size_t); ///< Constructor.
@@ -43,6 +45,8 @@ class CTileManager:
     Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
     char getTileAt(Vector2 pos);    ///< Get the tile at a position
     Vector2* getFloorPos();          ///< Randomly gets a valid floor location
+
+    std::vector<CShape*> wallShapes;
     
     const bool Visible(const Vector2&, const Vector2&, float) const; ///< Check visibility.
     const bool CollideWithWall(BoundingSphere, Vector2&, float&) const; ///< Object-wall collision test.

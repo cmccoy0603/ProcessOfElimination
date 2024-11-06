@@ -32,7 +32,7 @@ enum eNumTypes {
 };
 
 enum teams {
-	SNAKE, PREY
+	SNAKE, PREY, NEUTRAL
 };
 
 enum class GameState {

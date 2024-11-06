@@ -26,6 +26,7 @@
     <ClCompile Include="TileManager.cpp" />
     <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="Room.cpp" />
+    <ClCompile Include="WallShape.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -54,6 +55,7 @@
     <ClInclude Include="TileManager.h" />
     <ClInclude Include="RoomManager.h" />
     <ClInclude Include="Room.h" />
+    <ClInclude Include="WallShape.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

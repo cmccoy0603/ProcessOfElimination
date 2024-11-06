@@ -63,10 +63,10 @@ void CRenderer::DrawCShapeBox(CAabb2D box) {
     
 
     //Draw the lines connecting all the points
-    DrawLine(eSprite::Line, topLeft, topRight); ///<The top line
-    DrawLine(eSprite::Line, bottomLeft, bottomRight); ///<The bottom line
-    DrawLine(eSprite::Line, topLeft, bottomLeft); ///<The left line
-    DrawLine(eSprite::Line, topRight, bottomRight); ///<The right line
+    DrawLine(eSprite::GreenLine, topLeft, topRight); ///<The top line
+    DrawLine(eSprite::GreenLine, bottomLeft, bottomRight); ///<The bottom line
+    DrawLine(eSprite::GreenLine, topLeft, bottomLeft); ///<The left line
+    DrawLine(eSprite::GreenLine, topRight, bottomRight); ///<The right line
 }
 
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
