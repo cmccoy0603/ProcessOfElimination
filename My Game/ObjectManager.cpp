@@ -124,7 +124,7 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
 }
 
 //Creates a projectile by finding which type it maps to and spawning it
-Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source, Vector2& direction, float speed, float damage) {
+Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source, Vector2& velocity, float damage) {
     Projectile* proj = nullptr;
     switch (t) {
         case projectileTypes::Basic:
@@ -132,10 +132,8 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
             break;
     }
     proj->team = source->team;
-    proj->m_direction = direction;
-    proj->m_speed = speed;
     proj->m_damage = damage;
-    proj->SetVelocity(direction * speed);
+    proj->SetVelocity(velocity);
     return proj;
 }
 

@@ -205,7 +205,7 @@ LinearShoot::LinearShoot(float period, float delay, float speed, float damage, A
 void LinearShoot::BehaviorAction() {
 	Vector2 velocity = targetFunc() - enemy->m_vPos;
 	velocity.Normalize();
-	Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
+	Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
 }
 
 
@@ -225,7 +225,7 @@ void RadialShoot::BehaviorAction() {
 		Vector2 velocity = Vector2(cosf(rads), sinf(rads));
 		velocity.Normalize();
 
-		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
+		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
 	}
 }
 
@@ -250,6 +250,6 @@ void ShotgunShoot::BehaviorAction() {
 		Vector2 velocity = Vector2(cosf(rads), sinf(rads));
 		velocity.Normalize();
 
-		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity, projectileSpeed, projDamage);
+		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
 	}
 }
