@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -166,6 +166,7 @@
   <ItemGroup>
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
+    <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
@@ -194,6 +195,7 @@
   <ItemGroup>
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
+    <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
@@ -213,6 +215,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="Renderer.h" />
+    <ClInclude Include="Sniper.h" />
     <ClInclude Include="SniperE.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />

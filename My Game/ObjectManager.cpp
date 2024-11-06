@@ -43,6 +43,8 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);
             break;
+		case eGameObjects::Battery:
+			obj = new BatteryDrop(v);
         default:
             break;
     }
@@ -111,6 +113,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     case eGameObjects::Scrap:
         obj = new CurrencyDrop(v);
         break;
+	case eGameObjects::Battery:
+		obj = new BatteryDrop(v);
+		break;
     default:
         break;
     }
