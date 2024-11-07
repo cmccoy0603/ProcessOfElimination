@@ -10,7 +10,7 @@
 #include <iostream>
 #include "Sniper.h"
 Player::Player(const Vector2& pos) :
-    LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
+    LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.9;
     m_fYScale = 0.9;
     m_pPlayer = this;
