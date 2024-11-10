@@ -19,6 +19,7 @@
 #include <DynamicCircle.h>
 #include "BatteryDrop.h"
 #include "Chest.h"
+#include "RatBoss.h"
 using namespace std;
 
 /// \brief The object manager.
@@ -35,6 +36,7 @@ private:
     vector<CShape*> m_stdShapes[NUM_MOTIONTYPES];   ///< Array of the list of motion types (like dynamic, kinematic, etc)
     list<CObject*> m_stdObjectList; ///< Object list.
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
+	
 
     //Collision and detection responses
     void BroadPhase();
@@ -57,7 +59,6 @@ public:
     void move(); ///< Move all objects.
     void draw(); ///< Draw all objects.
     void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
-    CShape* AddShape(CShape*); ///< Adds shapew to the list.
     CShape* MakeShape(CShapeDesc* sd);  ///< Makes a shape
 
     //Functions to get enemies
