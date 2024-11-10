@@ -1,36 +1,39 @@
 #include "RatBoss.h"
 #include "ComponentIncludes.h"
 #include "Player.h"
-
+#include <iostream>
 RatBoss::RatBoss(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::Rat, 5) {
-    m_fXScale = 1.0;
-    m_fYScale = 1.0;
+    : AbstractEnemy(100, 5, 150, pos, eSprite::Rat, 5) {
+    m_fXScale = 0.8;
+    m_fYScale = 0.8;
 
-    /*
+    
     //Add linear shoot
-    Behavior* newBehavior = new LinearShoot(1,1.0, 400, this);
+    SniperBehavior = new LinearShoot(4, 1.0, 150, 15, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
-    newBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
-    behaviors.push_back(newBehavior);
-    */
+    SniperBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
+   // behaviors.push_back(SniperBehavior);
+   // behaviors.push_back(newBehavior);
+    
 
     //Add radial shoot
-    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 375, 5, 6, this);
+    radialBehavior = new RadialShoot(3.0, 1.0, 375, 5, 6, this);
     //radialBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     //behaviors.push_back(radialBehavior);
 
     //Add shotgun shoot
-    Behavior* shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 5, 3, 20, this);
+    shotGunBehavior = new ShotgunShoot(2.0, 1.0, 450, 5, 3, 20, this);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     //behaviors.push_back(shotGunBehavior);
-
-    SeriesBehavior* series = new SeriesBehavior(1.0, this);
+    UpdateBehaviors();
+   /* SeriesBehavior* series = new SeriesBehavior(1.0, this);
     series->addPeriods({ 2.0f, 3.0f });
     series->addBehavior(shotGunBehavior);
     series->addBehavior(radialBehavior);
-    behaviors.push_back(series);
+    series->addBehavior(SniperBehavior);
+
+    behaviors.push_back(series);*/
 
     /*
     //Just follows the player
@@ -41,7 +44,66 @@ RatBoss::RatBoss(const Vector2& pos)
     */
 
     //Testing stayInRange behavior
-    Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, this);
+  /*  Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, this);
     stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
     behaviors.push_back(stayInRange);
+    */
+    /*if (m_health >= 50) {
+        SeriesBehavior* series = new SeriesBehavior(1.0, this);
+        series->addPeriods({ 2.0f, 3.0f });
+        series->addBehavior(shotGunBehavior);
+        series->addBehavior(radialBehavior);
+        behaviors.push_back(series);
+        Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, this);
+        stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
+        behaviors.push_back(stayInRange);
+    }
+    else {
+        behaviors.clear();
+        SeriesBehavior* series = new SeriesBehavior(1.0, this);
+        series->addPeriods({ 2.0f, 3.0f });
+        series->addBehavior(radialBehavior);
+        series->addBehavior(SniperBehavior);
+        behaviors.push_back(series);
+        Behavior* stayInRange = new StayInRangeBehavior(175, 350, 1600, this);
+        stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
+        behaviors.push_back(stayInRange);
+        
+    }*/
 }
+void RatBoss::takeDamage(float amount) {
+    LivingEntity::takeDamage(amount); // Call base class method
+    UpdateBehaviors(); // Update behaviors based on new health
+    cout << m_health << endl;
+}
+void RatBoss::UpdateBehaviors() {
+     // Clear existing behaviors
+  
+    cout << m_health << endl;
+    if (m_health >= 50) {
+        SeriesBehavior* series = new SeriesBehavior(1.0, this);
+        series->addPeriods({ 2.0f, 3.0f });
+        series->addBehavior(shotGunBehavior);
+        series->addBehavior(radialBehavior);
+        behaviors.push_back(series);
+
+        Behavior* stayInRange = new StayInRangeBehavior(175, 150, 800, this);
+        stayInRange->SetTarget([&]() { return m_pPlayer->m_vPos; });
+        behaviors.push_back(stayInRange);
+    }
+    else {
+
+        behaviors.clear();
+        
+        SeriesBehavior* series = new SeriesBehavior(1.0, this);
+        series->addPeriods({ 2.0f, 3.0f });
+        series->addBehavior(radialBehavior);
+        series->addBehavior(SniperBehavior);
+        behaviors.push_back(series);
+
+        Behavior* stayInRange = new StayInRangeBehavior(175, 350, 1600, this);
+        stayInRange->SetTarget([&]() { return m_pPlayer->m_vPos; });
+        behaviors.push_back(stayInRange);
+    }
+}
+
