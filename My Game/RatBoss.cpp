@@ -26,7 +26,7 @@ RatBoss::RatBoss(const Vector2& pos)
     
 
     SeriesBehavior* firstphase = new SeriesBehavior(1.0, this);
-    firstphase->addPeriods({ 2.0f, 3.0f });
+    firstphase->addPeriods({ 1.0f, 2.0f });
     firstphase->addBehavior(shotGunBehavior);
     firstphase->addBehavior(radialBehavior);
     firstphase->AddCondition([&]() { return m_health > 50; });
@@ -39,7 +39,7 @@ RatBoss::RatBoss(const Vector2& pos)
 
     
     SeriesBehavior* series = new SeriesBehavior(1.0, this);
-    series->addPeriods({ 2.0f, 3.0f });
+    series->addPeriods({ 1.0f, 2.0f });
     series->addBehavior(radialBehavior);
     series->addBehavior(SniperBehavior);
     series->AddCondition([&]() { return m_health <= 50; });
