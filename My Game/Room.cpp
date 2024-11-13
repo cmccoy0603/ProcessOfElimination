@@ -1,6 +1,9 @@
 #include "Room.h"
 #include "Abort.h"
 #include "RoomManager.h"
+#include "WallShape.h"
+#include "Renderer.h"
+#include <Shape.h>
 
 #define TAB_WIDTH 4
 
@@ -40,19 +43,32 @@ void Room::MakeRoom() {
     size_t maxWidth = 0;
     bool bFirstLine = true;
 
+    printf("Buffer contents:\n");
+    for (size_t i = 0; i < n; i++) {
+        // Check for newline and tab characters to print them explicitly
+        if (buffer[i] == '\n') {
+            printf("\\n\n");  // Print newline as "\n" for clarity
+        }
+        else if (buffer[i] == '\t') {
+            printf("\\t");    // Print tab as "\t"
+        }
+        else {
+            printf("%c", buffer[i]);  // Print regular characters as is
+        }
+    }
+    printf("\nEnd of buffer\n");
+
     //Find the line of the longest length to set that to the width
     for (size_t i = 0; i < n; i++) {
         //Account for using tabs instead of spaces (messes everything up)
-        if (buffer[i] == '\t') {
-            w += TAB_WIDTH;
-        }
-        else if (buffer[i] == '\n') {
+        if (buffer[i] == '\n') {
             maxWidth = std::max(maxWidth, w);
             m_rHeight++;
             w = 0;
         }
         else {
             w++;
+            printf("W value %i Character value %c\n", w, buffer[i]);
         }
     }
 
@@ -65,10 +81,12 @@ void Room::MakeRoom() {
 
     //allocate space for the map 
 
-    m_chMap = new char* [m_rHeight];
+    m_chMap = new char*[m_rHeight];
 
     for (size_t i = 0; i < m_rHeight; i++)
         m_chMap[i] = new char[m_rWidth];
+
+    printf("Room width: %i Room Height %i\n", m_rWidth, m_rHeight);
 
     //load the map information from the buffer to the map
 
@@ -88,7 +106,7 @@ void Room::MakeRoom() {
                 //Go to outer loop
                 break;
             }
-
+            /*
             if (c == '\t') {
                 //Fill out the map for the tabs
                 for (int t = 0; t < TAB_WIDTH && j < m_rWidth; t++) {
@@ -98,15 +116,23 @@ void Room::MakeRoom() {
                     }
                 }
             }
+            */
             else {
                 //Where you would process other data.
                 m_chMap[i][j] = c; //load character into map
             }
             index++; //next index
         } //for
-
         index += 1; //skip end of line character (assume single linefeed now)
+        
     } //for
+
+    //Print whats in the 0th index
+    printf("THE ZERO INDEX %c\n", m_chMap[0][0]);
+    printf("THE ONE BELOW IT %c\n", m_chMap[1][0]);
+    PrintLeftColumn();
+
+    PrintMap();
 
     delete[] buffer; //clean up
 }
@@ -115,6 +141,7 @@ void Room::MakeRoom() {
 void Room::MakeBoundingBoxes() {
     m_vecWalls.clear(); //no walls yet
 
+    CAabb2D cAabb;
     BoundingBox aabb; //current bounding box
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
 
@@ -159,7 +186,8 @@ void Room::MakeBoundingBoxes() {
             } //while
 
             if (!bSingleTile) //skip this wall if it is a single tile
-                m_vecWalls.push_back(aabb); //add horizontal wall to the list
+                cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
+                m_vecWalls.push_back(cAabb); //add horizontal wall to the list
         } //while
 
         pos.y -= t; //next row
@@ -197,7 +225,8 @@ void Room::MakeBoundingBoxes() {
             } //while
 
             if (!bSingleTile) //skip this wall if it is a single tile
-                m_vecWalls.push_back(aabb); //add horizontal wall to the list
+                cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
+                m_vecWalls.push_back(cAabb); //add horizontal wall to the list
         } //while
 
         pos.x += t; //next column
@@ -217,7 +246,8 @@ void Room::MakeBoundingBoxes() {
                     )
                 ) {
                 b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-                m_vecWalls.push_back(b); //add single-tile wall to the list
+                cAabb = CAabb2D(Vector2(b.Center.x - b.Extents.x, b.Center.y + b.Extents.y), Vector2(b.Center.x + b.Extents.x, b.Center.y - b.Extents.y));
+                m_vecWalls.push_back(cAabb); //add single-tile wall to the list
             } //if
 
             pos.x += t; //next column
@@ -228,7 +258,88 @@ void Room::MakeBoundingBoxes() {
     } //for
 
     //Make the bounding box for the whole room.
-    roomBounds = BoundingBox();
-    roomBounds.Center = Vector3(centerPos);
-    roomBounds.Extents = Vector3((m_rWidth * t) / 2, (m_rHeight * t) / 2, 0);
+    Vector2 topLeft = Vector2(centerPos.x - (m_rWidth * t) / 2, centerPos.y + (m_rHeight * t) / 2);
+    Vector2 bottomRight = Vector2(centerPos.x + (m_rWidth * t) / 2, centerPos.y - (m_rHeight * t) / 2);
+    roomBounds = CAabb2D(topLeft, bottomRight);
+
+    //Make the walls for the room
+    MakeWalls();  ///< Make wall compound shapes
+}
+
+//Draw bounding boxes for the walls
+void Room::DrawBoundingBoxes() {
+    for (auto& p : m_vecWalls)
+        m_pRenderer->DrawCShapeBox(p);
+} //DrawBoundingBoxes
+
+//Make the wall compound shapes and add them to the static collision list (suffer)
+void Room::MakeWalls() {
+    //Make four line segments
+    CLineSegDesc lsSeg0;
+    lsSeg0.m_fElasticity = 0.1f;
+    lsSeg0.m_eMotionType = STATIC;
+    CLineSegDesc lsSeg1(lsSeg0);
+    CLineSegDesc lsSeg2(lsSeg0);
+    CLineSegDesc lsSeg3(lsSeg0);
+
+
+    //Loop through the list of wall bounding boxes
+    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {
+        //Get the end points
+        Vector2 topLeft = (*i).GetTopLeft();
+        Vector2 bottomRight = (*i).GetBottomRt();
+        Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
+        Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
+        Vector2 center = Vector2(topLeft.x - ((*i).GetWidth() / 2), topLeft.y - ((*i).GetHt() / 2));
+
+        //Set their end points
+        lsSeg0.SetEndPts(topLeft, topRight);
+        lsSeg1.SetEndPts(topLeft, bottomLeft);
+        lsSeg2.SetEndPts(bottomLeft, bottomRight);
+        lsSeg3.SetEndPts(topRight, bottomRight);
+
+        //Make the line shapes and add them to the list
+        CLineSeg* top = new CLineSeg(lsSeg0);
+        CLineSeg* left = new CLineSeg(lsSeg1);
+        CLineSeg* bottom = new CLineSeg(lsSeg2);
+        CLineSeg* right = new CLineSeg(lsSeg3);
+
+        //Give all of the lines a parent
+        WallShape* wall = new WallShape(center);
+
+        top->SetUserPtr(wall);
+        left->SetUserPtr(wall);
+        bottom->SetUserPtr(wall);
+        right->SetUserPtr(wall);
+
+        wallShapes.push_back(top);
+        wallShapes.push_back(left);
+        wallShapes.push_back(bottom);
+        wallShapes.push_back(right);
+    }
+}
+
+void Room::EnterRoom() {
+    printf("Entered the room\n");
+    if (!visited) {
+        visited = true;
+        //Lock doors
+        //Spawn enemies
+    }
+}
+
+void Room::PrintMap() {
+    //print out the map
+    for (int i = 0; i < m_rHeight; i++) {
+        for (int j = 0; j < m_rWidth; j++) {
+            printf("%c ", m_chMap[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void Room::PrintLeftColumn() {
+    for (int i = 0; i < m_rHeight; i++) {
+        printf("%c\n", m_chMap[i][0]);
+    }
 }

@@ -8,7 +8,8 @@
 #include "Random.h"
 #include "WallShape.h"
 #include <Compound.h>
-#include "WallShape.h"
+#include "RoomManager.h"
+#include "Room.h"
 
 #define TAB_WIDTH 4
 
@@ -31,7 +32,7 @@ CTileManager::~CTileManager(){
 
 /// Make the AABBs for the walls. Care is taken to use the longest horizontal
 /// and vertical AABBs possible so that there aren't so many of them.
-
+/*
 void CTileManager::MakeBoundingBoxes(){
   m_vecWalls.clear(); //no walls yet
 
@@ -152,12 +153,13 @@ void CTileManager::MakeBoundingBoxes(){
   MakeWalls();
 
 } //MakeBoundingBoxes
+*/
 
 /// Delete the old map (if any), allocate the right sized chunk of memory for
 /// the new map, and read it from a text file.
 /// \param filename Name of the map file.
 
-void CTileManager::LoadMap(char* filename){
+void CTileManager::LoadFloor(){
   if(m_chMap != nullptr){ //unload any previous maps
     for(size_t i=0; i<m_nHeight; i++)
       delete [] m_chMap[i];
@@ -165,55 +167,35 @@ void CTileManager::LoadMap(char* filename){
     delete [] m_chMap;
   } //if
 
-  FILE *input; //input file handle
-
-  fopen_s(&input, filename, "rb"); //open the map file
-  if(input == nullptr) //abort if it's missing
-    ABORT("Map &s not found.", filename); //panic
-
-  //read map file into a character buffer 
-
-  fseek(input, 0, SEEK_END); //seek to end of map file
-  const size_t n = ftell(input); //get file size in bytes
-  rewind(input); //seek to start of file
-
-  char *buffer = new char[n + 1]; //temporary character buffer
-  fread(buffer, n, 1, input); //read the whole thing in a chunk
-  fclose(input); //close the map file, we're done with it
-
-  //get map width and height into m_nWidth and m_nHeight
-
-  m_nWidth = 0; 
+  //Find the size of the map. This should be easy pz... maybe
+  m_nWidth = 0;
   m_nHeight = 0;
-  size_t w = 0; //width of current row
   size_t maxWidth = 0;
-  bool bFirstLine = true;
 
-  //Find the line of the longest length to set that to the width
-  for (size_t i = 0; i < n; i++) {
-      //Account for using tabs instead of spaces (messes everything up)
-      if (buffer[i] == '\t') {
-          w += TAB_WIDTH;
+  m_fTileSize = m_pRoomManager->getTileSize();
+  size_t mapSize = m_pRoomManager->getMapSize();
+
+  for (int i = 0; i < mapSize; i++) {
+      //Reset the row width and height
+      size_t rowWidth = 0;
+      size_t columnHeight = 0;
+
+      for (int j = 0; j < mapSize; j++) {
+          //Get the currect index of the row and columnn. Do both at once so it makes it easier
+          Room* rowIndex = m_pRoomManager->m_roomMap[i][j];
+          Room* colIndex = m_pRoomManager->m_roomMap[j][i];
+
+          if (rowIndex != nullptr) {
+              rowWidth += rowIndex->m_rWidth;
+          }
+
+          if (colIndex != nullptr) {
+              columnHeight += colIndex->m_rHeight;
+          }
       }
-      else if (buffer[i] == '\n') {
-          maxWidth = std::max(maxWidth, w);
-          m_nHeight++;
-          w = 0;
-      }
-      else {
-          w++;
-      }
+      m_nWidth = std::max(m_nWidth, rowWidth);
+      m_nHeight = std::max(m_nHeight, columnHeight);
   }
-
-  m_nWidth = maxWidth;
-
-  //If the final line doesn't have a new line (But it should)
-  if (w > 0) {
-      m_nHeight++;
-  }
-
-  printf("Width: %d  Height: %d\n", m_nWidth, m_nHeight);
-
 
   //allocate space for the map 
   
@@ -222,50 +204,65 @@ void CTileManager::LoadMap(char* filename){
   for(size_t i=0; i<m_nHeight; i++)
     m_chMap[i] = new char[m_nWidth];
 
+  //Now populate all the empty spaces with 'E'
+  for (int i = 0; i < m_nHeight; ++i) {
+      for (int j = 0; j < m_nWidth; ++j) {
+          //Check for all cells that aren't already populated and give them E
+          m_chMap[i][j] = 'E';
+      }
+  }
+
+  printMap();
+  printf("\n\n\n");
+
   //load the map information from the buffer to the map
 
-  size_t index = 0; //index into character buffer
-  
-  for(size_t i=0; i<m_nHeight; i++){
-    for(size_t j=0; j<m_nWidth; j++){
-      const char c = buffer[index];
+  Vector2 mapStartPos = m_pRoomManager->getMapCenter();
 
-      //If we reach the new line character (and still have more room for the line)
-      if (c == '\n') {
-          //Finish the loop and set m_chMap to 'e' for empty
-          while (j < m_nWidth) {
-              m_chMap[i][j] = 'E';
-              j++;
-          }
-          //Go to outer loop
-          break;
+  //Loop through every map in the floorMap
+  for (size_t r = 0; r < mapSize; ++r) {
+      //Get the room at the index
+      Room* room = m_pRoomManager->m_roomMap[r][r];
+      //Make sure its not null
+      if (room == nullptr) {
+          continue;
       }
 
-      if (c == '\t') {
-          //Fill out the map for the tabs
-          for (int t = 0; t < TAB_WIDTH && j < m_nWidth; t++) {
-              m_chMap[i][j] = 'E';
-              if (t + 1 != TAB_WIDTH) {
-                  j++;
+      room->PrintMap();
+      printf("\n\n\n");
+
+      //Get the top left corner of the room in world coordinates
+      Vector2 topLeft = Vector2(room->centerPos.x - (room->m_rWidth * m_fTileSize) / 2.0f, room->centerPos.y + (room->m_rHeight * m_fTileSize) / 2.0f);
+
+      //Now do it in map coordinates
+      int mapStartX = static_cast<int>((topLeft.x - mapStartPos.x) / m_fTileSize + m_nWidth / 2);
+      int mapStartY = m_nHeight - static_cast<int>((topLeft.y - mapStartPos.y) / m_fTileSize + m_nHeight / 2);
+
+      //Now populate the map with the rooms character map
+      for (int i = 0; i < room->m_rHeight; ++i) {
+          for (int j = 0; j < room->m_rWidth; ++j) {
+              //Get the character we're rocking with
+              char tileChar = room->m_chMap[i][j];
+              //get the according index for the total floor map
+              int globalX = mapStartX + j;
+              int globalY = mapStartY + i;
+
+              //Make sure they're in bounds
+              if (globalX >= 0 && globalX < m_nWidth && globalY >= 0 && globalY < m_nHeight) {
+                  m_chMap[globalY][globalX] = tileChar;
               }
           }
       }
-      else {
-          //Where you would process other data.
-          m_chMap[i][j] = c; //load character into map
-      }
-      index++; //next index
-    } //for
+  }
 
-    index += 1; //skip end of line character (assume single linefeed now)
-  } //for
+  
+
+  printMap();
 
   m_vWorldSize = Vector2((float)m_nWidth, (float)m_nHeight)*m_fTileSize;
-  MakeBoundingBoxes();
-
-  delete [] buffer; //clean up
 } //LoadMap
 
+/*
 /// This is for debug purposes so that you can verify that
 /// the collision shapes are in the right places.
 /// \param t Line sprite to be stretched to draw the line.
@@ -320,7 +317,7 @@ void CTileManager::MakeWalls() {
         wallShapes.push_back(right);
     }
 }
-
+*/
 
 /// Draw order is top-down, left-to-right so that the image
 /// agrees with the map text file viewed in NotePad.
@@ -333,18 +330,24 @@ void CTileManager::Draw(eSprite t){
   const int h = (int)ceil(m_nWinHeight/m_fTileSize) + 2; //height of window in tiles, with 2 extra
 
   const Vector2 campos = m_pRenderer->GetCameraPos(); //camera position
-  const Vector2 origin = campos + 0.5f*m_nWinWidth*Vector2(-1.0f, 1.0f); //position of top left corner of window
+  const Vector2 topLeftCorner = campos + 0.5f * m_nWinWidth * Vector2(-1.0f, 1.0f); // top-left corner of the view
 
-  const int top = std::max(0, (int)m_nHeight - (int)round(origin.y/m_fTileSize) + 1); //index of top tile
-  const int bottom = std::min(top + h + 1, (int)m_nHeight - 1); //index of bottom tile
+  //Get the center index of the map based off of the center position in world space
+  const Vector2 mapCenter = m_pRoomManager->getMapCenter();
+  const int centerX = mapCenter.x / m_fTileSize;
+  const int centerY = mapCenter.y / m_fTileSize;
 
-  const int left = std::max(0, (int)round(origin.x/m_fTileSize) - 1); //index of left tile
-  const int right = std::min(left + w, (int)m_nWidth - 1); //index of right tile
+  //Get the bounds for the camera (the indices)
+  const int left = std::max(0, centerX + (int)(round((topLeftCorner.x - mapCenter.x) / m_fTileSize)) - 1); // left bound
+  const int right = std::min(left + w, (int)m_nWidth - 1); // right bound
+  const int top = std::max(0, centerY - (int)(round((topLeftCorner.y - mapCenter.y) / m_fTileSize)) + 1); // top bound
+  const int bottom = std::min(top + h, (int)m_nHeight - 1); // bottom bound
 
   for(int i=top; i<=bottom; i++) //for each column
     for(int j=left; j<=right; j++){ //for each row
-      desc.m_vPos.x = (j + 0.5f)*m_fTileSize; //horizontal component of tile position
-      desc.m_vPos.y = (m_nHeight - 1 - i + 0.5f)*m_fTileSize; //vertical component of tile position
+        //Get the positions for the tiles
+        desc.m_vPos.x = (j - centerX) * m_fTileSize + mapCenter.x;
+        desc.m_vPos.y = (centerY - i) * m_fTileSize + mapCenter.y;
 
       switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
         case 'F': desc.m_nCurrentFrame = 0; break; //floor
@@ -423,6 +426,16 @@ Vector2* CTileManager::getWorldCoord(int row, int column) {
     y += (m_fTileSize) / 2;
 
     return new Vector2(x, y);
+}
+
+void CTileManager::printMap() {
+    //print out the map
+    for (int i = 0; i < m_nHeight; i++) {
+        for (int j = 0; j < m_nWidth; j++) {
+            printf("%c ", m_chMap[i][j]);
+        }
+        printf("\n");
+    }
 }
 /*
 /// Check whether a circle is visible from a point, that is, either the left

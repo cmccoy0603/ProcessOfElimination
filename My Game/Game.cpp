@@ -74,7 +74,9 @@ void CGame::BeginGame(){
   m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
   m_pParticleEngine->clear();
-  m_pTileManager->LoadMap("Media\\Maps\\map.txt");
+  
+  //Chug away and calculate the first floor
+  m_pRoomManager->GenerateFloor();
 
 } //BeginGame
 
@@ -215,7 +217,7 @@ void CGame::ProcessFrame(){
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
           m_pObjectManager->move();
           FollowCamera();
-          m_pWaveController->move();
+          //m_pWaveController->move();
           });
 
       RenderFrame(); // Render a frame of animation

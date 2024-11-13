@@ -30,27 +30,21 @@ class CTileManager:
 
     char** m_chMap = nullptr; ///< The level map.
 
-    std::vector<CAabb2D> m_vecWalls; ///< AABBs for the walls.
-
-    void MakeBoundingBoxes(); ///< Make bounding boxes for walls.
-    void MakeWalls();  ///< Make wall compound shapes
+    void printMap();
 
   public:
     CTileManager(size_t); ///< Constructor.
     ~CTileManager(); ///< Destructor.
 
-    void LoadMap(char*); ///< Load a map.
+    void LoadFloor(); ///< Load the floor from the roomManager 
     void Draw(eSprite); ///< Draw the map with a given tile.
-    void DrawBoundingBoxes(eSprite); ///< Draw the bounding boxes.
     Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
     char getTileAt(Vector2 pos);    ///< Get the tile at a position
     Vector2* getFloorPos();          ///< Randomly gets a valid floor location
-
-    std::vector<CShape*> wallShapes;
     
-    const bool Visible(const Vector2&, const Vector2&, float) const; ///< Check visibility.
-    const bool CollideWithWall(BoundingSphere, Vector2&, float&) const; ///< Object-wall collision test.
-    const bool CollideWithWall(BoundingBox aabb, Vector2&, float&) const; ///< Object-wall collision test but with boxes
+    //const bool Visible(const Vector2&, const Vector2&, float) const; ///< Check visibility.
+    //const bool CollideWithWall(BoundingSphere, Vector2&, float&) const; ///< Object-wall collision test.
+    //const bool CollideWithWall(BoundingBox aabb, Vector2&, float&) const; ///< Object-wall collision test but with boxes
 }; //CTileManager
 
 #endif //__L4RC_GAME_TILEMANAGER_H__

@@ -8,6 +8,8 @@
 #include "TileManager.h"
 #include <Contact.h>
 #include <Shape.h>
+#include "RoomManager.h"
+#include "Room.h"
 
 CObjectManager::CObjectManager() {
 } //constructor
@@ -187,7 +189,7 @@ void CObjectManager::draw() {
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
 
-    m_pTileManager->DrawBoundingBoxes(eSprite::GreenLine);
+    m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
 } //Draw
 
 void CObjectManager::move() {
@@ -219,6 +221,25 @@ void CObjectManager::move() {
     //Update each game object with its position
     for (auto const& p : m_stdObjectList)
         p->Update();
+
+    Room* newRoom;
+    std::vector<Room*> rooms = m_pRoomManager->GetAllRooms();
+
+    //Check to see what room the player is in
+    for (auto i = rooms.begin(); i != rooms.end(); i++) {
+        //Check to see if they collide
+        if (m_pPlayer->GetAABB() && (*i)->GetRoomBounds()) {
+            //Update which room the player is in
+            newRoom = (*i);
+            //Check to see if the player was just already in that room
+            if (newRoom != m_pRoomManager->GetCurrentRoom()) {
+                //If not update the room in the room manager and do the new stuff
+                m_pRoomManager->SetCurrentRoom(newRoom);
+                break;
+            }
+        }
+
+    }
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
@@ -266,8 +287,8 @@ void CObjectManager::BroadPhase() {
             for (auto const& pShape : m_stdShapes[STATIC]) //static shapes
                 NarrowPhase(pShape, pCirc);
 
-            //Check collisions with all walls
-            for (auto const& wall : m_pTileManager->wallShapes) {
+            //Check collisions with all walls in the current room the players in
+            for (auto const& wall : m_pRoomManager->GetCurrentRoom()->GetRoomWalls()) {
                 NarrowPhase(wall, pCirc);
             }
 
