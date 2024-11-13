@@ -48,6 +48,7 @@ void Player::move() {
         dashTimer = 0.0;
         m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
         m_fAlpha = 0.2;
+        energy -= 5;
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
