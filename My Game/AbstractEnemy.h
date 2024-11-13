@@ -13,7 +13,7 @@ public:
     void move();
     void onDeath();
     void dropScrap();
-
+    void dropBattery();
 protected:
     float m_scrapAmt;
     list<Behavior*> behaviors;

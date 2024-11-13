@@ -43,9 +43,10 @@ protected:
 public:
     Player(const Vector2& pos); ///< Constructor.
     float energy = 100.0;   //current energy level
-    float energyDrain = 10.0;   //energy drained per second while dashing
+    
     float getheatlh() const;
-
+	int getrecharge() const;
+	void incrementrecharge();
     //void Shoot();
 
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }

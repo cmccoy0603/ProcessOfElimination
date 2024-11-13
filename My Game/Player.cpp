@@ -8,6 +8,7 @@
 #include "Shotgun.h"
 #include "TileManager.h"
 #include <iostream>
+#include "Sniper.h"
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.25;
@@ -18,8 +19,11 @@ Player::Player(const Vector2& pos) :
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
 
-    Shotgun* gun = new Shotgun(m_vPos);
-    EquipWeapon(gun);
+    Shotgun* Sgun = new Shotgun(m_vPos);
+    EquipWeapon(Sgun);
+
+	Sniper* Rgun = new Sniper(m_vPos);
+	EquipWeapon(Rgun);
 } //constructor
 
 void Player::move() {
@@ -58,6 +62,10 @@ void Player::move() {
         energyrecharge--;
     }
 
+    if (m_pKeyboard->TriggerDown('3')) {
+        ChangeHeldWeapon(3);
+    }
+    
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
         collisionActive = true;
@@ -132,4 +140,14 @@ float Player::getheatlh() const {
 	
     
 	return m_health;
+}
+int Player::getrecharge() const {
+
+
+	return energyrecharge;
+}
+void Player::incrementrecharge() {
+    if (energyrecharge < 3) {
+        energyrecharge++;
+    }
 }

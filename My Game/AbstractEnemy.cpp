@@ -1,7 +1,7 @@
 #include "AbstractEnemy.h"
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
-
+#include <random>
 AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt)
     : LivingEntity(health, damage, speed, position, spriteType) {
     m_scrapAmt = scrapAmt;
@@ -18,7 +18,13 @@ AbstractEnemy::~AbstractEnemy() {
 }
 
 void AbstractEnemy::onDeath() {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dis(1, 10);
     dropScrap();
+    if (dis(gen) == 1) {
+        dropBattery();
+    }
     LivingEntity::onDeath();
 }
 
@@ -56,4 +62,10 @@ void AbstractEnemy::dropScrap() {
         scrapDrop->scrapAmt = m_scrapAmt;
     }
     //TODO: Play a sound
+}
+
+void AbstractEnemy::dropBattery() {
+    //Drop battery at position
+    CObject* object = m_pObjectManager->createPickup(eGameObjects::Battery, m_vPos);
+    BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
 }
