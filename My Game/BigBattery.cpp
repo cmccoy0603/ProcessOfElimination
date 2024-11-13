@@ -13,8 +13,9 @@ BigBattery::BigBattery(const Vector2& pos) :
 void BigBattery::onPickup() {
     m_pPlayer->IncEnergycap();
         PickupableObject::onPickup();
+
     }
     //Play a fun noise
 
 
-   // PickupableObject::onPickup();
+   
