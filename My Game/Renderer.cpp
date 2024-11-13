@@ -58,7 +58,9 @@ void CRenderer::DrawBox(const Vector2& center, float length) {
     DrawLine(eSprite::Line, topLeft, bottomLeft); ///<The left line
     DrawLine(eSprite::Line, topRight, bottomRight); ///<The right line
 }
-void CRenderer::DrawCShapeBox(CAabb2D box) {
+
+/*  TODO: fix this to work with box2d 
+void CRenderer::DrawCShapeBox(b2AABB box) {
     Vector2 topLeft = box.GetTopLeft();
     Vector2 bottomRight = box.GetBottomRt();
     Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
@@ -71,6 +73,8 @@ void CRenderer::DrawCShapeBox(CAabb2D box) {
     DrawLine(eSprite::GreenLine, topLeft, bottomLeft); ///<The left line
     DrawLine(eSprite::GreenLine, topRight, bottomRight); ///<The right line
 }
+*/
+
 void CRenderer::DrawRectangle(const Vector2& position, float width, float height, float scale) {
     // Adjust the position based on the scale to ensure proper placement
     float scaledWidth = width * scale;

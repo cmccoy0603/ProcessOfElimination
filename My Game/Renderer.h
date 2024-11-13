@@ -5,7 +5,7 @@
 
 #include "GameDefines.h"
 #include "SpriteRenderer.h"
-#include "Shape.h"
+#include "box2d/box2d.h"
 
 using namespace std;
 
@@ -23,7 +23,7 @@ public:
     void DrawBox(const Vector2& center, float length);
     void DrawRectangle(const Vector2& position, float width, float height, float scale);
     void DrawSphere(const Vector2& center, float radius, const Color& color);
-    void DrawCShapeBox(CAabb2D);
+    //void DrawCShapeBox(b2AABB);   //TODO: fix this to work with box2d
     void DrawScreenTextScaled(const wchar_t* text, const Vector2& p, float scale, XMVECTORF32 color = Colors::Black);
 
     float MeasureTextWidth(const wchar_t* text);

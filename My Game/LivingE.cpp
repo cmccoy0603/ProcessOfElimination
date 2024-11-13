@@ -28,9 +28,6 @@ void LivingEntity::move() {
         isFlashed = false;
     }
 
-    //Set the shapes velocity. Common to all LivingEntities
-    GetShape()->SetVel(m_pVelocity);
-
     CObject::move();
 }
 void LivingEntity::CollisionResponse(CObject* pObj) {

@@ -14,7 +14,7 @@ Player::Player(const Vector2& pos) :
     m_fXScale = 0.9;
     m_fYScale = 0.9;
     m_pPlayer = this;
-	
+
     //Give the player a default gun for now
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);

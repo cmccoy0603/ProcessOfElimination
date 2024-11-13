@@ -7,8 +7,6 @@
 #include "Renderer.h"
 #include "Random.h"
 #include "WallShape.h"
-#include <Compound.h>
-#include "WallShape.h"
 
 #define TAB_WIDTH 4
 
@@ -36,7 +34,6 @@ void CTileManager::MakeBoundingBoxes(){
   m_vecWalls.clear(); //no walls yet
 
   BoundingBox aabb; //current bounding box
-  CAabb2D cAabb;    ///< The larc bounding box
   const float t = m_fTileSize; //shorthand for tile width and height
   const Vector3 vTileExtents = 0.5f*t*Vector3::One; //tile extents extended to 3D
   BoundingBox b; //single-tile bounding box
@@ -75,8 +72,7 @@ void CTileManager::MakeBoundingBoxes(){
       } //while
 
       if (!bSingleTile) { //skip this wall if it is a single tile
-          cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
-          m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+          m_vecWalls.push_back(aabb); //add horizontal wall to the list
       }
     } //while
 
@@ -115,8 +111,7 @@ void CTileManager::MakeBoundingBoxes(){
       } //while
       
       if (!bSingleTile) { //skip this wall if it is a single tile
-          cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
-          m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+          m_vecWalls.push_back(aabb); //add horizontal wall to the list
       }
     } //while
 
@@ -137,8 +132,7 @@ void CTileManager::MakeBoundingBoxes(){
         )
       ){    
         b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        cAabb = CAabb2D(Vector2(b.Center.x - b.Extents.x, b.Center.y + b.Extents.y), Vector2(b.Center.x + b.Extents.x, b.Center.y - b.Extents.y));
-        m_vecWalls.push_back(cAabb); //add single-tile wall to the list
+        m_vecWalls.push_back(aabb); //add single-tile wall to the list
       } //if
 
       pos.x += t; //next column
@@ -270,54 +264,23 @@ void CTileManager::LoadMap(char* filename){
 /// the collision shapes are in the right places.
 /// \param t Line sprite to be stretched to draw the line.
 
+/*  TODO
 void CTileManager::DrawBoundingBoxes(eSprite t){
   for(auto& p: m_vecWalls)
-    m_pRenderer->DrawCShapeBox(p);
+    m_pRenderer->DrawCShapeBox(p); 
 } //DrawBoundingBoxes
+*/
 
 //Make the wall compound shapes and add them to the static collision list (suffer)
 void CTileManager::MakeWalls() {
-    //Make four line segments
-    CLineSegDesc lsSeg0;
-    lsSeg0.m_fElasticity = 0.1f;
-    lsSeg0.m_eMotionType = STATIC;
-    CLineSegDesc lsSeg1(lsSeg0);
-    CLineSegDesc lsSeg2(lsSeg0);
-    CLineSegDesc lsSeg3(lsSeg0);
-
     //Loop through the list of wall bounding boxes
-    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {
-        //Get the end points
-        Vector2 topLeft = (*i).GetTopLeft();
-        Vector2 bottomRight = (*i).GetBottomRt();
-        Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
-        Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
-        Vector2 center = Vector2(topLeft.x - ((*i).GetWidth() / 2), topLeft.y - ((*i).GetHt() / 2));
-        
-        //Set their end points
-        lsSeg0.SetEndPts(topLeft, topRight);
-        lsSeg1.SetEndPts(topLeft, bottomLeft);
-        lsSeg2.SetEndPts(bottomLeft, bottomRight);
-        lsSeg3.SetEndPts(topRight, bottomRight);
-
-        //Make the line shapes and add them to the list
-        CLineSeg* top = new CLineSeg(lsSeg0);
-        CLineSeg* left = new CLineSeg(lsSeg1);
-        CLineSeg* bottom = new CLineSeg(lsSeg2);
-        CLineSeg* right = new CLineSeg(lsSeg3);
-
-        //Give all of the lines a parent
-        WallShape* wall = new WallShape(center);
-
-        top->SetUserPtr(wall);
-        left->SetUserPtr(wall);
-        bottom->SetUserPtr(wall);
-        right->SetUserPtr(wall);
-
-        wallShapes.push_back(top);
-        wallShapes.push_back(left);
-        wallShapes.push_back(bottom);
-        wallShapes.push_back(right);
+    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {        
+        b2BodyDef wallDef = b2DefaultBodyDef();
+        wallDef.position = { (*i).Center.x, (*i).Center.y };
+        b2BodyId wallId = b2CreateBody(worldId, &wallDef);
+        b2Polygon wallBox = b2MakeBox( (*i).Extents.x, (*i).Extents.y );
+        b2ShapeDef wallShape = b2DefaultShapeDef();
+        b2CreatePolygonShape(wallId, &wallShape, &wallBox);
     }
 }
 
