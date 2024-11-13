@@ -48,6 +48,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         default:
             break;
     }
+    obj->createShape();
     m_stdObjectList.push_back(obj);
     return obj;
 }

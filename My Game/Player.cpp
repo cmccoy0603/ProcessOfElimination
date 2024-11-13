@@ -26,6 +26,16 @@ Player::Player(const Vector2& pos) :
 	EquipWeapon(Rgun);
 } //constructor
 
+void Player::createShape() {
+    bodyId = b2CreateBody(worldId, &bodyDef);
+    b2Circle circle = { {0, 0}, 20.0 };
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
+    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    b2CreateCircleShape(bodyId, &shapeDef, &circle);
+    shapeCreated = true;
+}
+
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
 

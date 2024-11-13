@@ -26,6 +26,9 @@ protected:
     bool m_bDead = false; ///< Is dead or not.
     virtual void CollisionResponse(CObject*);
     b2BodyId bodyId;
+    b2BodyDef bodyDef;
+    b2ShapeDef shapeDef;
+    bool shapeCreated = false;
 
 private:
     Vector2 m_vSpriteOffset;
@@ -43,6 +46,8 @@ public:
 
     void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
     Vector2 GetVelocity() { return m_pVelocity; }
+
+    void createShape();
 
     teams team;
 }; //CObject#pragma once

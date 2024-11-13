@@ -56,5 +56,7 @@ public:
     void move(); 
     void CollisionResponse(CObject*);
 
+    void createShape();
+
     void onDeath();
 }; //Player

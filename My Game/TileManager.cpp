@@ -196,6 +196,7 @@ void CTileManager::LoadMap(char* filename){
       }
       else {
           w++;
+          printf("Value %i Character value %c\n", w, buffer[i]);
       }
   }
 
@@ -280,6 +281,7 @@ void CTileManager::MakeWalls() {
         b2BodyId wallId = b2CreateBody(worldId, &wallDef);
         b2Polygon wallBox = b2MakeBox( (*i).Extents.x, (*i).Extents.y );
         b2ShapeDef wallShape = b2DefaultShapeDef();
+        wallShape.filter.categoryBits = collisionTypes::Enviornment;
         b2CreatePolygonShape(wallId, &wallShape, &wallBox);
     }
 }
