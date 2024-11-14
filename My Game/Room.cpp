@@ -45,7 +45,6 @@ void Room::MakeRoom() {
         if (c == '\n') {
             //Make sure things 
             if (w != 0) {
-                printf("Reached new line\n");
                 maxWidth = std::max(maxWidth, w);
                 m_rHeight++;
                 w = 0;
@@ -56,7 +55,6 @@ void Room::MakeRoom() {
         //Otherwise increment the value
         else {
             w++;
-            printf("Value %i Character value %c\n", w, c);
         }
     }
 
@@ -67,7 +65,6 @@ void Room::MakeRoom() {
         m_rHeight++;
     }
 
-    printf("Room width: %i Room Height %i\n", m_rWidth, m_rHeight);
 
     //Open the map again to do populate the map file
     file.close();
@@ -107,33 +104,6 @@ void Room::MakeRoom() {
         j = 0;
         i++;
     }
-
-    /*
-    for (size_t i = 0; i < m_rHeight; i++) {
-        for (size_t j = 0; j < m_rWidth; j++) {
-            file.get(c);
-
-            //If we reach the new line character (and still have more room for the line)
-            if (c == '\n') {
-                //Finish the loop and set m_chMap to 'e' for empty
-                while (j < m_rWidth) {
-                    m_chMap[i][j] = 'E';
-                    j++;
-                }
-                //Go to outer loop
-                break;
-            }
-            else {
-                //Where you would process other data.
-                m_chMap[i][j] = c; //load character into map
-            }
-        } //for
-        
-    } //for
-    */
-
-    //Print the left column
-    //PrintLeftColumn();
 
     PrintMap();
 
@@ -323,7 +293,7 @@ void Room::MakeWalls() {
 }
 
 void Room::EnterRoom() {
-    printf("Entered the room\n");
+    printf("ENTERED THE ROOM!!!!\n");
     if (!visited) {
         visited = true;
         //Lock doors
@@ -338,11 +308,5 @@ void Room::PrintMap() {
             printf("%c ", m_chMap[i][j]);
         }
         printf("\n");
-    }
-}
-
-void Room::PrintLeftColumn() {
-    for (int i = 0; i < m_rHeight; i++) {
-        printf("%c\n", m_chMap[i][0]);
     }
 }

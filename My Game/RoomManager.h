@@ -21,7 +21,7 @@ public:
 	Vector2 GetRandomPos(Room*);	///<Gets a random position in a room (valid)
 	float getTileSize() { return m_fTileSize; }
 	float getMapSize() { return mapSize; }
-	Vector2 getMapCenter() { return mapCenter; }
+	Vector2 getMapCenter() { return mapCenter; }	///<Gets the center of the map in world space (Well not really, more like the position of the center of the start room)
 
 	Room*** m_roomMap = nullptr; ///< The level map.
 
@@ -35,7 +35,7 @@ private:
 	void onRoomEnter();		///<What should happen when a room is entered
 	Room* currentRoom;		///<Whatever room the player is currently on
 	std::vector<Room*> floorRooms;		///<All of the rooms in the floor the player is on
-	Vector2 mapCenter;
+	Vector2 mapCenter;					///Center of the map in world space
 
 };
 

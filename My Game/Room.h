@@ -38,6 +38,5 @@ public:
 	void DrawBoundingBoxes();
 
 	void PrintMap();
-	void PrintLeftColumn();
 };
 

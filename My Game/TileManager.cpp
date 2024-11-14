@@ -212,12 +212,14 @@ void CTileManager::LoadFloor(){
       }
   }
 
-  printMap();
-  printf("\n\n\n");
 
   //load the map information from the buffer to the map
 
   Vector2 mapStartPos = m_pRoomManager->getMapCenter();
+  //Map center in index
+  mapCenterX = m_nWidth / 2;
+  mapCenterY = m_nHeight / 2;
+
 
   //Loop through every map in the floorMap
   for (size_t r = 0; r < mapSize; ++r) {
@@ -228,15 +230,15 @@ void CTileManager::LoadFloor(){
           continue;
       }
 
-      room->PrintMap();
-      printf("\n\n\n");
+      //Get the center of the room in map coords
+      int roomCenterX = (mapCenterX * room->centerPos.x) / (mapStartPos.x);
+      int roomCenterY = ((mapCenterY * room->centerPos.y) / (mapStartPos.y));
 
-      //Get the top left corner of the room in world coordinates
-      Vector2 topLeft = Vector2(room->centerPos.x - (room->m_rWidth * m_fTileSize) / 2.0f, room->centerPos.y + (room->m_rHeight * m_fTileSize) / 2.0f);
 
-      //Now do it in map coordinates
-      int mapStartX = static_cast<int>((topLeft.x - mapStartPos.x) / m_fTileSize + m_nWidth / 2);
-      int mapStartY = m_nHeight - static_cast<int>((topLeft.y - mapStartPos.y) / m_fTileSize + m_nHeight / 2);
+      //top left
+      int topLeftX = roomCenterX - (room->m_rWidth / 2);
+      int topLeftY = (roomCenterY - (room->m_rHeight / 2));
+
 
       //Now populate the map with the rooms character map
       for (int i = 0; i < room->m_rHeight; ++i) {
@@ -244,8 +246,8 @@ void CTileManager::LoadFloor(){
               //Get the character we're rocking with
               char tileChar = room->m_chMap[i][j];
               //get the according index for the total floor map
-              int globalX = mapStartX + j;
-              int globalY = mapStartY + i;
+              int globalX = topLeftX + j;
+              int globalY = topLeftY + i;
 
               //Make sure they're in bounds
               if (globalX >= 0 && globalX < m_nWidth && globalY >= 0 && globalY < m_nHeight) {
@@ -334,20 +336,18 @@ void CTileManager::Draw(eSprite t){
 
   //Get the center index of the map based off of the center position in world space
   const Vector2 mapCenter = m_pRoomManager->getMapCenter();
-  const int centerX = mapCenter.x / m_fTileSize;
-  const int centerY = mapCenter.y / m_fTileSize;
 
   //Get the bounds for the camera (the indices)
-  const int left = std::max(0, centerX + (int)(round((topLeftCorner.x - mapCenter.x) / m_fTileSize)) - 1); // left bound
+  const int left = std::max(0, mapCenterX + (int)(round((topLeftCorner.x - mapCenter.x) / m_fTileSize)) - 1); // left bound
   const int right = std::min(left + w, (int)m_nWidth - 1); // right bound
-  const int top = std::max(0, centerY - (int)(round((topLeftCorner.y - mapCenter.y) / m_fTileSize)) + 1); // top bound
+  const int top = std::max(0, mapCenterY - (int)(round((topLeftCorner.y - mapCenter.y) / m_fTileSize)) + 1); // top bound
   const int bottom = std::min(top + h, (int)m_nHeight - 1); // bottom bound
 
   for(int i=top; i<=bottom; i++) //for each column
     for(int j=left; j<=right; j++){ //for each row
         //Get the positions for the tiles
-        desc.m_vPos.x = (j - centerX) * m_fTileSize + mapCenter.x;
-        desc.m_vPos.y = (centerY - i) * m_fTileSize + mapCenter.y;
+        desc.m_vPos.x = (j - mapCenterX) * m_fTileSize + mapCenter.x;
+        desc.m_vPos.y = (mapCenterY - i) * m_fTileSize + mapCenter.y;
 
       switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
         case 'F': desc.m_nCurrentFrame = 0; break; //floor

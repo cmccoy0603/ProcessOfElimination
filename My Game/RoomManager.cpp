@@ -98,6 +98,7 @@ Room* RoomManager::generateHallway(Vector2 centerPos, hallwayType type) {
 
 //Sets the current room the player is in
 void RoomManager::SetCurrentRoom(Room* room) {
+	printf("Setting current room\n");
 	currentRoom = room;
 	onRoomEnter();
 }

@@ -32,6 +32,9 @@ class CTileManager:
 
     void printMap();
 
+    int mapCenterX;
+    int mapCenterY;
+
   public:
     CTileManager(size_t); ///< Constructor.
     ~CTileManager(); ///< Destructor.
