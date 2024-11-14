@@ -6,7 +6,7 @@
 
 BatteryDrop::BatteryDrop(const Vector2& pos) :
     PickupableObject(eSprite::Ball, pos, true, 100, 10) {
-    pickupRadius = m_pPlayer->GetSphere().Radius;
+    pickupRadius = m_pPlayer->GetShape()->GetRadius();
     m_f4Tint = XMFLOAT4(Colors::Green); //Make it gold
 }
 

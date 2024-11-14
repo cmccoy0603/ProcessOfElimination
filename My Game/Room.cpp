@@ -4,6 +4,7 @@
 #include "WallShape.h"
 #include "Renderer.h"
 #include <Shape.h>
+#include <fstream>
 
 #define TAB_WIDTH 4
 
@@ -22,53 +23,40 @@ void Room::MakeRoom() {
 
     FILE* input; //input file handle
 
-    fopen_s(&input, fileName, "rb"); //open the map file
-    if (input == nullptr) //abort if it's missing
-        ABORT("Map &s not found.", fileName); //panic
+    //Open a file stream
+    fstream file;
+    //Open the file in read mode
+    file.open(fileName, ios::in);
+    
 
-    //read map file into a character buffer 
-    fseek(input, 0, SEEK_END); //seek to end of map file
-    const size_t n = ftell(input); //get file size in bytes
-    rewind(input); //seek to start of file
-
-    char* buffer = new char[n + 1]; //temporary character buffer
-    fread(buffer, n, 1, input); //read the whole thing in a chunk
-    fclose(input); //close the map file, we're done with it
-
-    //get map width and height into m_nWidth and m_nHeight
-
+    //Set some values to default values
     m_rHeight = 0;
     m_rWidth = 0;
     size_t w = 0; //width of current row
     size_t maxWidth = 0;
     bool bFirstLine = true;
+    char c;
 
-    printf("Buffer contents:\n");
-    for (size_t i = 0; i < n; i++) {
-        // Check for newline and tab characters to print them explicitly
-        if (buffer[i] == '\n') {
-            printf("\\n\n");  // Print newline as "\n" for clarity
+    //Loop through each character in the buffer
+    while (!file.eof()) {
+        //Get the next character
+        file.get(c);
+        //Check to see if its a new line
+        if (c == '\n') {
+            //Make sure things 
+            if (w != 0) {
+                printf("Reached new line\n");
+                maxWidth = std::max(maxWidth, w);
+                m_rHeight++;
+                w = 0;
+            }
+            
         }
-        else if (buffer[i] == '\t') {
-            printf("\\t");    // Print tab as "\t"
-        }
-        else {
-            printf("%c", buffer[i]);  // Print regular characters as is
-        }
-    }
-    printf("\nEnd of buffer\n");
 
-    //Find the line of the longest length to set that to the width
-    for (size_t i = 0; i < n; i++) {
-        //Account for using tabs instead of spaces (messes everything up)
-        if (buffer[i] == '\n') {
-            maxWidth = std::max(maxWidth, w);
-            m_rHeight++;
-            w = 0;
-        }
+        //Otherwise increment the value
         else {
             w++;
-            printf("W value %i Character value %c\n", w, buffer[i]);
+            printf("Value %i Character value %c\n", w, c);
         }
     }
 
@@ -78,6 +66,14 @@ void Room::MakeRoom() {
     if (w > 0) {
         m_rHeight++;
     }
+
+    printf("Room width: %i Room Height %i\n", m_rWidth, m_rHeight);
+
+    //Open the map again to do populate the map file
+    file.close();
+
+    //Reopen the map file
+    file.open(fileName, ios::in);
 
     //allocate space for the map 
 
@@ -89,12 +85,33 @@ void Room::MakeRoom() {
     printf("Room width: %i Room Height %i\n", m_rWidth, m_rHeight);
 
     //load the map information from the buffer to the map
+    //Loop while the file hasn't reached the end
+    int i = 0; ///<The row
+    int j = 0; ///<The column
+    while (i < m_rHeight && !file.eof()) {
+        //Get the first character
+        file.get(c);
+        //Loop through the columns
+        
+        while (j < m_rWidth) {
+            //If the character is a new line (end of the line)
+            if (c == '\n') {
+                m_chMap[i][j] = 'E';
+            }
+            else {
+                m_chMap[i][j] = c;
+                file.get(c);
+            }
+            j++;
+        }
+        j = 0;
+        i++;
+    }
 
-    size_t index = 0; //index into character buffer
-
+    /*
     for (size_t i = 0; i < m_rHeight; i++) {
         for (size_t j = 0; j < m_rWidth; j++) {
-            const char c = buffer[index];
+            file.get(c);
 
             //If we reach the new line character (and still have more room for the line)
             if (c == '\n') {
@@ -106,35 +123,21 @@ void Room::MakeRoom() {
                 //Go to outer loop
                 break;
             }
-            /*
-            if (c == '\t') {
-                //Fill out the map for the tabs
-                for (int t = 0; t < TAB_WIDTH && j < m_rWidth; t++) {
-                    m_chMap[i][j] = 'E';
-                    if (t + 1 != TAB_WIDTH) {
-                        j++;
-                    }
-                }
-            }
-            */
             else {
                 //Where you would process other data.
                 m_chMap[i][j] = c; //load character into map
             }
-            index++; //next index
         } //for
-        index += 1; //skip end of line character (assume single linefeed now)
         
     } //for
+    */
 
-    //Print whats in the 0th index
-    printf("THE ZERO INDEX %c\n", m_chMap[0][0]);
-    printf("THE ONE BELOW IT %c\n", m_chMap[1][0]);
-    PrintLeftColumn();
+    //Print the left column
+    //PrintLeftColumn();
 
     PrintMap();
 
-    delete[] buffer; //clean up
+    file.close();
 }
 
 //Creates the wall bounding boxes for the specific room
