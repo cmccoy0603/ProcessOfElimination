@@ -15,6 +15,24 @@ Projectile::~Projectile() {
     
 }
 
+void Projectile::createShape() {
+    bodyId = b2CreateBody(worldId, &bodyDef);
+    b2Circle circle = { {0, 0}, 10.0 };
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.isSensor = true;
+    if (team == teams::SNAKE) {
+        shapeDef.filter.categoryBits = collisionTypes::FriendlyProjectiles;
+        shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies;
+    }
+    else if (team == teams::PREY) {
+        shapeDef.filter.categoryBits = collisionTypes::EnemyProjectiles;
+        shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::PlayerLayer;
+    }
+    b2CreateCircleShape(bodyId, &shapeDef, &circle);
+    shapeCreated = true;
+    CObject::createShape();
+}
+
 void Projectile::move() {
     //Delete the projectile after 10 seconds of being on the screen
     if (m_pTimer->GetTime() - lifeTime > 5) {
@@ -25,10 +43,7 @@ void Projectile::move() {
 }
 
 void Projectile::CollisionResponse(CObject* pObj) {
-    //Check to see if it didn't just collide with another projectile (or something from the same team)
-    if (dynamic_cast<Projectile*>(pObj) != nullptr || pObj->team == team || pObj->isDead()) {
-        return;
-    }
+    CObject::CollisionResponse(pObj);
 
     if (!m_bDead) {
         onDeath();  ///<Kill the projectile by calling onDeath :)

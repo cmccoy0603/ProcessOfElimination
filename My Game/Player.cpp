@@ -14,6 +14,7 @@ Player::Player(const Vector2& pos) :
     m_fXScale = 0.9;
     m_fYScale = 0.9;
     m_pPlayer = this;
+    team = teams::SNAKE;
 
     //Give the player a default gun for now
     heldItem = new Rifle(m_vPos);
@@ -34,6 +35,11 @@ void Player::createShape() {
     shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
+    CObject::createShape();
+
+    for (auto const& i : equippedWeapons) {
+        i->bodyId = bodyId;
+    }
 }
 
 void Player::move() {

@@ -33,13 +33,14 @@ void LivingEntity::move() {
 void LivingEntity::CollisionResponse(CObject* pObj) {
 	CObject::CollisionResponse(pObj);
 
-    if (isDead() || pObj->isDead()) {
+    if (isDead()) {
         return;
     }
 
     //This code is giving some weird errors right now but it should be how to damage any living entity
     //See if it collided with a projectile and damage
-    if (Projectile* proj = dynamic_cast<Projectile*>(pObj); proj && proj->team != team) {
+    Projectile* proj = dynamic_cast<Projectile*>(pObj);
+    if (proj && proj->team != team) {
         takeDamage(proj->m_damage);
     } 
     

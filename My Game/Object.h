@@ -11,7 +11,6 @@
 #include "BaseObject.h"
 #include "box2d/box2d.h"
 
-
 /// \brief The game object. 
 ///
 /// CObject is the abstract representation of an object.
@@ -25,7 +24,6 @@ protected:
     Vector2 m_pVelocity;
     bool m_bDead = false; ///< Is dead or not.
     virtual void CollisionResponse(CObject*);
-    b2BodyId bodyId;
     b2BodyDef bodyDef;
     b2ShapeDef shapeDef;
     bool shapeCreated = false;
@@ -47,7 +45,9 @@ public:
     void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
     Vector2 GetVelocity() { return m_pVelocity; }
 
-    void createShape();
+    virtual void createShape();
 
     teams team;
+
+    b2BodyId bodyId;
 }; //CObject#pragma once

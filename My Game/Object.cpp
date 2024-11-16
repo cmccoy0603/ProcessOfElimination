@@ -13,10 +13,10 @@ CObject::CObject(eSprite t, const Vector2& pos) :
     bodyDef.position = { pos.x, pos.y };
     bodyDef.type = b2_dynamicBody;
     bodyDef.fixedRotation = true;
+    bodyDef.userData = this;    //userdata is an unspecified pointer you can put whatever you want in, for our game userdata should point to the game object that the physics body is attached to so we can retreive it when handling collisions 
 } //constructor
 
 void CObject::createShape() {
-    
 }
 
 void CObject::move() {
@@ -34,12 +34,12 @@ void CObject::move() {
 } //move
 
 void CObject::CollisionResponse(CObject* obj) {
+    if (obj == nullptr) return;
     if (m_bDead || obj->isDead()) return; // dead, bail out
 }
 
 void CObject::kill() {
     m_bDead = true;
-    b2DestroyBody(bodyId);
 }
 
 

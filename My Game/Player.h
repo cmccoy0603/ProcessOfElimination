@@ -42,6 +42,7 @@ protected:
 
 public:
     Player(const Vector2& pos); ///< Constructor.
+    void createShape();
     float energy = energycap;   //current energy level
     
     float gethealth() const;
@@ -55,8 +56,6 @@ public:
 
     void move(); 
     void CollisionResponse(CObject*);
-
-    void createShape();
 
     void onDeath();
 }; //Player

@@ -23,18 +23,22 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
     switch (t) {
         case eGameObjects::Player:
             obj = new Player(v);
+            obj->createShape();
             break;
         case eGameObjects::Projectile:
             obj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
             break;
         case eGameObjects::Enemy1:
             obj = new TestEnemy(v);
+            obj->createShape();
             break;
        case eGameObjects::MachineGunner:
             obj = new MachineGun(v);
+            obj->createShape();
             break;
         case eGameObjects::Enemy2:
             obj = new SniperE(v);
+            obj->createShape();
             break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);
@@ -48,7 +52,6 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         default:
             break;
     }
-    obj->createShape();
     m_stdObjectList.push_back(obj);
     return obj;
 }
@@ -86,6 +89,7 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
     proj->team = source->team;
     proj->m_damage = damage;
     proj->SetVelocity(velocity);
+    proj->createShape();
     return proj;
 }
 
@@ -94,6 +98,10 @@ void CObjectManager::CullDeadObjects() {
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
         if ((*i)->isDead()) {
+            if ((*i)->shapeCreated) {
+                b2DestroyBody((*i)->bodyId);
+            }
+
             delete* i; //delete object
 
             //Also remove it from the enemy list (we need to stop having so many lists)
@@ -133,6 +141,20 @@ void CObjectManager::move() {
     //Call move on all objects first to get changes in velocity and the like
     for (auto const& p : m_stdObjectList)
         p->move();
+
+    //loop through all collision events from box2d
+    b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
+    for (int i = 0; i < sensorEvents.beginCount; i++) {
+        b2SensorBeginTouchEvent* beginTouch = sensorEvents.beginEvents + i;
+        CObject* objA = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->sensorShapeId)));
+        CObject* objB = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->visitorShapeId)));
+
+        if(objA != nullptr)
+            objA->CollisionResponse(objB);
+
+        if (objB != nullptr)
+            objB->CollisionResponse(objA);
+    }
 
     //Clear dead objects after broad phases
     CullDeadObjects();
