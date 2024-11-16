@@ -119,7 +119,7 @@ void Player::Shoot() {
 */
 
 void Player::CollisionResponse(CObject* obj) {
-    if (isDead() || obj->isDead()) {
+    if (isDead()) {
         return;
     }
     if (!dashing) {
