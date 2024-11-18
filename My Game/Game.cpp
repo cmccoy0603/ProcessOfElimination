@@ -49,6 +49,7 @@ void CGame::Initialize(){
 
   b2WorldDef worldDef = b2DefaultWorldDef();
   //any changes to the world parameters go here
+  worldDef.maximumLinearVelocity = 9999.0;
   worldId = b2CreateWorld(&worldDef);   //initalize box2d physics
 
   m_pObjectManager = new CObjectManager;

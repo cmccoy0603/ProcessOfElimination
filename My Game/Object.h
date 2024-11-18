@@ -36,8 +36,6 @@ public:
 
     void move(); ///< move object.
 
-    bool collisionActive = true;    //is this object able to collide
-
     void kill();
     bool isDead() { return m_bDead; }
     virtual void onDeath();

@@ -60,7 +60,12 @@ void Player::move() {
 
     if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown) {
         dashing = true;
-        collisionActive = false;
+        b2ShapeId shapeId;
+        b2Body_GetShapes(bodyId, &shapeId, 1);
+        b2Filter newFilter = b2Shape_GetFilter(shapeId);
+        newFilter.maskBits = collisionTypes::Enviornment;
+        newFilter.categoryBits = collisionTypes::Immune;
+        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
         m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
         m_fAlpha = 0.2;
@@ -84,7 +89,12 @@ void Player::move() {
     
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
-        collisionActive = true;
+        b2ShapeId shapeId;
+        b2Body_GetShapes(bodyId, &shapeId, 1);
+        b2Filter newFilter = b2Shape_GetFilter(shapeId);
+        newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+        newFilter.categoryBits = collisionTypes::PlayerLayer;
+        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
         m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
         m_fAlpha = 1.0;
