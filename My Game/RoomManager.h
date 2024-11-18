@@ -3,6 +3,8 @@
 #include <Settings.h>
 #include <Component.h>
 #include <vector>
+#include "RoomNode.h"
+#include <unordered_set>
 
 class Room;
 
@@ -24,6 +26,9 @@ public:
 	Vector2 getMapCenter() { return mapCenter; }	///<Gets the center of the map in world space (Well not really, more like the position of the center of the start room)
 
 	Room*** m_roomMap = nullptr; ///< The level map.
+	void MakeGraph();
+	void printGraph(RoomNode* start);
+	void printGraphDFS(RoomNode* node, unordered_set<RoomNode*>& visited);
 
 private:
 	float numRooms = 0;		///<Number of rooms on 

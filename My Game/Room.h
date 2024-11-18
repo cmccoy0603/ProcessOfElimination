@@ -33,7 +33,7 @@ public:
 	char** m_chMap = nullptr; ///< The character tile map of the room
 	std::vector<CShape*> GetRoomWalls() { return wallShapes; }
 
-	void EnterRoom();	///<What happens when a player enters the room
+	void EnterRoom();	///<What happens when a playwer enters the room
 	void MakeBoundingBoxes(); ///< Make bounding boxes for walls
 	void DrawBoundingBoxes();
 

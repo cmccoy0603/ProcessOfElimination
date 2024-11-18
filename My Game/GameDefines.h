@@ -45,4 +45,8 @@ enum hallwayType {
 	HORIZONTAL
 };
 
+enum roomTypes {
+	START, NORMAL, LARGE, BOSS
+};
+
 #endif //__L4RC_GAME_GAMEDEFINES_H__
