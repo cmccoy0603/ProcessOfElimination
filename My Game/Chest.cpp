@@ -1,0 +1,57 @@
+#include "Chest.h"
+#include <random>
+#include "ComponentIncludes.h"
+
+Chest::Chest(const Vector2& pos) :
+CObject(eSprite::Chest, pos) {
+	m_fXScale = 0.2;
+	m_fYScale = 0.2;
+	srand(time(NULL));
+	setContents(10);
+}
+
+void Chest::setContents(int count) {
+	for (int i = 0; i < count; i++) {
+		
+		if (rand()%5 == 0) {
+			contents.push_back(eGameObjects::Battery);
+		}
+		else if (rand() % 5 == 1) {
+			contents.push_back(eGameObjects::Bigbattery);
+		}
+		else {
+			contents.push_back(eGameObjects::Scrap);
+		}
+		
+	}
+}
+
+void Chest::open() {
+	float angle = 2*PI/contents.size();
+	int i = 0;
+	for (eGameObjects& obj : contents) {
+		Vector2 offset = Vector2(cos(angle * i), sin(angle * i)) * 50.0;
+		m_pObjectManager->createPickup(obj, m_vPos+offset);
+		i++;
+	}
+	kill();
+}
+
+void Chest::move() {
+	CObject::move();
+	float distance = m_vPos.Distance(m_vPos, m_pPlayer->m_vPos);
+
+	if (distance < openRadius && m_pPlayer->energy > 0) {
+		storedEnergy += drainRate * m_pTimer->GetFrameTime();
+		m_pPlayer->energy -= drainRate * m_pTimer->GetFrameTime();
+
+		if (m_pPlayer->energy < 0) { m_pPlayer->energy = 0; }
+
+	}
+
+	m_f4Tint = Vector4::Lerp(Vector4(1.0, 1.0, 1.0, 1.0), Vector4(0.75, 0.75, 1.0, 1.0), (storedEnergy / openCost));	//causes the chest to turn blue as it gains energy
+
+	if (storedEnergy >= openCost) {
+		open();
+	}
+}

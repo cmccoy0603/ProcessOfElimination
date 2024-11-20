@@ -5,7 +5,7 @@ class CurrencyDrop :
 {
     public:
         CurrencyDrop(const Vector2& pos);
-        int scrapAmt = scrapConst;
+        int scrapAmt;
     protected:
         void onPickup();
     private:

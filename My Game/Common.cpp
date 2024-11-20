@@ -95,3 +95,8 @@ T CCommon::GetRandomElement(const std::vector<T>& vec) {
 
 	return vec[dis(gen)];
 }
+}
+float CCommon::lerp(float a, float b, float t) {
+	return (a * (1.0 - t)) + (b * t);
+}
+

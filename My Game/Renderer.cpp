@@ -37,6 +37,10 @@ void CRenderer::LoadImages() {
     Load(eSprite::Smoke, "smoke");
     Load(eSprite::Spark, "spark");
     Load(eSprite::GreenLine, "greenline");
+    Load(eSprite::Enemy_Roach, "enemy_roach");
+    Load(eSprite::Enemy_Snake, "enemy_snake");
+    Load(eSprite::Chest, "chest");
+    Load(eSprite::Player, "player");
 
 	EndResourceUpload();
 } //LoadImages
@@ -54,13 +58,12 @@ void CRenderer::DrawBox(const Vector2& center, float length) {
     DrawLine(eSprite::Line, topLeft, bottomLeft); ///<The left line
     DrawLine(eSprite::Line, topRight, bottomRight); ///<The right line
 }
-
 void CRenderer::DrawCShapeBox(CAabb2D box) {
     Vector2 topLeft = box.GetTopLeft();
     Vector2 bottomRight = box.GetBottomRt();
     Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
     Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
-    
+
 
     //Draw the lines connecting all the points
     DrawLine(eSprite::GreenLine, topLeft, topRight); ///<The top line
@@ -68,6 +71,25 @@ void CRenderer::DrawCShapeBox(CAabb2D box) {
     DrawLine(eSprite::GreenLine, topLeft, bottomLeft); ///<The left line
     DrawLine(eSprite::GreenLine, topRight, bottomRight); ///<The right line
 }
+void CRenderer::DrawRectangle(const Vector2& position, float width, float height, float scale) {
+    // Adjust the position based on the scale to ensure proper placement
+    float scaledWidth = width * scale;
+    float scaledHeight = height * scale;
+
+    // Get the four points for the rectangle
+    Vector2 topLeft = Vector2(position.x - scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 topRight = Vector2(position.x + scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 bottomLeft = Vector2(position.x - scaledWidth / 2, position.y - scaledHeight / 2);
+    Vector2 bottomRight = Vector2(position.x + scaledWidth / 2, position.y - scaledHeight / 2);
+
+    // Draw the lines connecting all the points to form the rectangle with a default color (e.g., White)
+    DrawLine(eSprite::Line, topLeft, topRight);     // Top line
+    DrawLine(eSprite::Line, bottomLeft, bottomRight); // Bottom line
+    DrawLine(eSprite::Line, topLeft, bottomLeft);    // Left line
+    DrawLine(eSprite::Line, topRight, bottomRight);  // Right line
+}
+
+
 
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
 	// Implement the logic to draw a sphere with the given center and radius with the given color

@@ -27,9 +27,10 @@
     <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="Room.cpp" />
     <ClCompile Include="WallShape.cpp" />
-    <ClCompile Include="BatteryDrop.cpp" />
-    <ClCompile Include="Sniper.cpp" />
     <ClCompile Include="RoomNode.cpp" />
+    <ClCompile Include="Sniper.cpp" />
+    <ClCompile Include="Chest.cpp" />
+    <ClCompile Include="BigBattery.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -62,6 +63,8 @@
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Sniper.h" />
     <ClInclude Include="RoomNode.h" />
+    <ClInclude Include="Chest.h" />
+    <ClInclude Include="BigBattery.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

@@ -34,6 +34,44 @@ void UIManager::drawScrap() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); //draw to screen and set text color to white
 }
+/*
+void UIManager::drawEnergy() {
+    float energyBarWidth = 200.0f;  // Width of the energy bar
+    float energyBarHeight = 20.0f;  // Height of the energy bar
+
+    // Adjust X and Y to be in the UI space
+    float energyBarX = m_nWinWidth - energyBarWidth - 40;  // X position on the screen
+    float energyBarY = 60;  // Y position on the screen (space for UI elements like scrap)
+
+    // Draw the background of the energy bar (gray color)
+    m_pRenderer->DrawRectangle(Vector2(energyBarX + energyBarWidth / 2, energyBarY + energyBarHeight / 2), energyBarWidth, energyBarHeight); // Background box
+
+    // Calculate the width of the filled portion based on the player's energy
+    float filledEnergyWidth = energyBarWidth * (m_pPlayer->energy / 100.0f);  // Assuming energy is between 0 and 100
+    m_pRenderer->DrawRectangle(Vector2(energyBarX + filledEnergyWidth / 2, energyBarY + energyBarHeight / 2), filledEnergyWidth, energyBarHeight); // Filled portion
+}
+
+
+void UIManager::drawHealth() {
+    float healthBarWidth = 200.0f;  // Width of the health bar
+    float healthBarHeight = 20.0f;  // Height of the health bar
+
+    // Adjust X and Y to be in the UI space
+    float healthBarX = m_nWinWidth - healthBarWidth - 760;  // X position on the screen
+    float healthBarY = 10;  // Y position on the screen (space for other UI elements)
+
+    // Draw the background of the health bar (dark red color)
+    m_pRenderer->DrawRectangle(Vector2(healthBarX + healthBarWidth / 2, healthBarY + healthBarHeight / 2), healthBarWidth, healthBarHeight); // Background box
+
+    // Calculate the width of the filled portion based on the player's health
+    float filledHealthWidth = healthBarWidth * (m_pPlayer->gethealth() / 100.0f);  // Assuming health is between 0 and 100
+    m_pRenderer->DrawRectangle(Vector2(healthBarX + filledHealthWidth / 2, healthBarY + healthBarHeight / 2), filledHealthWidth, healthBarHeight); // Filled portion
+}
+*/
+
+
+
+
 
 void UIManager::drawEnergy() {
    
@@ -51,7 +89,7 @@ void UIManager::drawHealth() {
     
 
     // Create the wide string we want to display
-    std::wstring wideString = L"Health: " + std::to_wstring(m_pPlayer->getheatlh());
+    std::wstring wideString = L"Health: " + std::to_wstring(m_pPlayer->gethealth());
     // Get how wide it'd be if we displayed it
     float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
     // Calculate padding from the right-hand side of the screen
@@ -60,6 +98,7 @@ void UIManager::drawHealth() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
 }
+
 void UIManager::drawBattery() {
 
 

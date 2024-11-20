@@ -11,6 +11,7 @@
 #include "RoomManager.h"
 #include "Room.h"
 
+#include "BigBattery.h"
 CObjectManager::CObjectManager() {
 } //constructor
 
@@ -47,6 +48,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
+            break;
+       /* case eGameObjects::Chest:
+            obj = new Chest(v);
+            break;*/
         default:
             break;
     }
@@ -118,6 +123,12 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
 	case eGameObjects::Battery:
 		obj = new BatteryDrop(v);
 		break;
+    case eGameObjects::Chest:
+        obj = new Chest(v);
+        break;
+    case eGameObjects::Bigbattery:
+        obj = new BigBattery(v);
+        break;
     default:
         break;
     }
@@ -126,7 +137,7 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
 }
 
 //Creates a projectile by finding which type it maps to and spawning it
-Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source, Vector2& direction, float speed, float damage) {
+Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObject* source, Vector2& velocity, float damage) {
     Projectile* proj = nullptr;
     switch (t) {
         case projectileTypes::Basic:
@@ -134,10 +145,8 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
             break;
     }
     proj->team = source->team;
-    proj->m_direction = direction;
-    proj->m_speed = speed;
     proj->m_damage = damage;
-    proj->SetVelocity(direction * speed);
+    proj->SetVelocity(velocity);
     return proj;
 }
 

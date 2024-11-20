@@ -62,4 +62,5 @@ public:
     static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
     static float EaseInOut(float t);
     template <typename T> T GetRandomElement(const std::vector<T>& vec);    ///< Gets a random element from a vector
+    static float lerp(float a, float b, float t);
 }; //CCommon

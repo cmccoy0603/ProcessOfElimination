@@ -3,9 +3,9 @@
 #include "Player.h"
 
 TestEnemy::TestEnemy(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::Rat, 5) {
-    m_fXScale = 0.45;
-    m_fYScale = 0.45;
+    : AbstractEnemy(25, 5, 150, pos, eSprite::Enemy_Snake, 5) {
+    m_fXScale = 0.6;
+    m_fYScale = 0.6;
 
     /*
     //Add linear shoot

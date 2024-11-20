@@ -10,9 +10,9 @@
 #include <iostream>
 #include "Sniper.h"
 Player::Player(const Vector2& pos) :
-    LivingEntity(100, 00, speed, pos, eSprite::Snake_head) {  // Pass Snake_head as the sprite for the head
-    m_fXScale = 0.25;
-    m_fYScale = 0.25;
+    LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
+    m_fXScale = 0.9;
+    m_fYScale = 0.9;
     m_pPlayer = this;
 	
     //Give the player a default gun for now
@@ -58,7 +58,7 @@ void Player::move() {
     }
 
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
-        energy = 100;
+        energy = energycap;
         energyrecharge--;
     }
 
@@ -136,18 +136,18 @@ void Player::ChangeHeldWeapon(int slot) {
     int index = slot - 1;
     heldItem = equippedWeapons.at(index);
 }
-float Player::getheatlh() const {
-	
-    
+float Player::gethealth() const {
 	return m_health;
 }
 int Player::getrecharge() const {
-
-
 	return energyrecharge;
 }
 void Player::incrementrecharge() {
     if (energyrecharge < 3) {
         energyrecharge++;
     }
+}
+void Player::IncEnergycap() {
+    energycap += 10;
+    
 }

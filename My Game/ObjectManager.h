@@ -18,6 +18,7 @@
 #include "SniperE.h"
 #include <DynamicCircle.h>
 #include "BatteryDrop.h"
+#include "Chest.h"
 using namespace std;
 
 /// \brief The object manager.
@@ -47,7 +48,7 @@ public:
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
 
     //Projectile functions
-    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& direction, float speed, float damage);
+    Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& velocity, float damage);
 
     //Deletes all dead things
     void CullDeadObjects();

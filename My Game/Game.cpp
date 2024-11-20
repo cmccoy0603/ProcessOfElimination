@@ -109,6 +109,9 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;
 
+  if (m_pKeyboard->TriggerDown('C'))
+      m_pObjectManager->createPickup(eGameObjects::Chest, *m_mousePos);
+
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
 } //KeyboardHandler

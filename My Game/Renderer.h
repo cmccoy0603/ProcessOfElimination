@@ -21,9 +21,9 @@ public:
     void LoadImages(); ///< Load images.
     
     void DrawBox(const Vector2& center, float length);
-    void DrawCShapeBox(CAabb2D);
+    void DrawRectangle(const Vector2& position, float width, float height, float scale);
     void DrawSphere(const Vector2& center, float radius, const Color& color);
-
+    void DrawCShapeBox(CAabb2D);
     void DrawScreenTextScaled(const wchar_t* text, const Vector2& p, float scale, XMVECTORF32 color = Colors::Black);
 
     float MeasureTextWidth(const wchar_t* text);
