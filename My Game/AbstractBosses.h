@@ -1,0 +1,24 @@
+#pragma once
+
+
+#include "LivingE.h"
+#include "GameDefines.h"
+#include "list"
+#include "Behavior.h"
+
+class AbstractEnemy : public LivingEntity {
+public:
+    AbstractEnemy(float health, float damage, float speed, const Vector2& position, eSprite spriteType, float scrapAmt);
+    ~AbstractEnemy();
+
+    void move();
+    void onDeath();
+   
+protected:
+    float m_scrapAmt;
+    list<Behavior*> behaviors;
+    Vector2 facingDir;
+    float rotationSpeed = 2.5;    // speed that the enemy rotates when moving
+    float rotationOffset = 0.25;
+    bool lockRotation = false;
+};

@@ -71,6 +71,7 @@ void Player::move() {
         m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
         m_fAlpha = 0.2;
         m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
+        energy -= 5;
     }
 
     if (m_pKeyboard->TriggerDown('1')) {

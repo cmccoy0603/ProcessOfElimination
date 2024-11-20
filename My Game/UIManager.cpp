@@ -16,7 +16,7 @@ void UIManager::draw() {
 	drawHealth();
 	drawBattery();
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
-    drawShop();
+    //drawShop();
 }
 
 void UIManager::drawScrap() {

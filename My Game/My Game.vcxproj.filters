@@ -32,6 +32,7 @@
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="BigBattery.cpp" />
     <ClCompile Include="AudioManager.cpp" />
+    <ClCompile Include="RatBoss.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -66,6 +67,7 @@
     <ClInclude Include="Chest.h" />
     <ClInclude Include="BigBattery.h" />
     <ClInclude Include="AudioManager.h" />
+    <ClInclude Include="RatBoss.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

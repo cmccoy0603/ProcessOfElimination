@@ -40,6 +40,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             obj = new SniperE(v);
             obj->createShape();
             break;
+        case eGameObjects::Rat_Boss:
+            obj = new RatBoss(v);
+            obj->createShape();
+            break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);
             break;
@@ -173,6 +177,8 @@ void CObjectManager::move() {
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
     m_enemyList.push_back(enemy);
 } //Adds enemy to the enemy list
+
+
 
 AbstractEnemy* CObjectManager::getRandomEnemy() {
     if (m_enemyList.size() == 0) {

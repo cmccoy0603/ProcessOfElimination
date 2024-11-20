@@ -13,7 +13,7 @@ public:
     LivingEntity(float health, float damage, float speed, const Vector2& position, eSprite spriteType);
     ~LivingEntity();
 
-    void takeDamage(float amount);
+    virtual void takeDamage(float amount);
     void move();
     virtual void onDeath();
     void heal(float healAmt);
