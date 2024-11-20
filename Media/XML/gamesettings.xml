@@ -19,26 +19,28 @@
     <sprite name="line" file="line.png"/>
 	<sprite name="background_image" file="background_image.png"/>
 	<sprite name="main_menu_image" file="main_menu_image.png"/>
+	<sprite name="death_image" file="death_image.png"/>
 	<sprite name="tile" file="tile" ext ="png" frames="3"/>
 	<sprite name="smoke" file="graysmoke.png"/>
 	<sprite name="spark" file="spark.png"/>
 	<sprite name="greenline" file="greenline.png"/>
 	<sprite name="enemy_snake" file="enemy_snake.png"/>
 	<sprite name="enemy_roach" file="enemy_roach.png"/>
-	<sprite name="player" file="player.png"/>	
-	<sprite name="tile" file="tile" ext ="png" frames="3"/>
-	<sprite name="smoke" file="graysmoke.png"/>
-	<sprite name="spark" file="spark.png"/>
-	<sprite name="greenline" file="greenline.png"/>
-	<sprite name="chest" file="chest.png"/>
+	<sprite name="player" file="player.png"/>
+	<sprite name="battery_icon" file="battery_icon.png"/>
+  <sprite name="tile" file="tile" ext ="png" frames="3"/>
+  <sprite name="smoke" file="graysmoke.png"/>
+  <sprite name="spark" file="spark.png"/>
+  <sprite name="greenline" file="greenline.png"/>
+  <sprite name="chest" file="chest.png"/>
   </sprites>
 
   <!-- sound -->
-  
-  <sounds path="Media\Sounds">
-	<sound name="Damage" file="Damage.wav" instances="8"/>
-	<sound name="Shoot" file="Shoot.wav" instances="8"/>
-	<sound name="Dash" file="Dash.wav" instances="1"/>
-	
-  </sounds>
+
+	<sounds path="Media\Sounds">
+		<sound name="Damage" file="Damage.wav" instances="8"/>
+		<sound name="Shoot" file="Shoot.wav" instances="8"/>
+		<sound name="Dash" file="Dash.wav" instances="1"/>
+		<sound name="background_music" file="background_music.wav" instances="8"/>
+	</sounds>
 </settings>

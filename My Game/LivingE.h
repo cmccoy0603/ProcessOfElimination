@@ -5,7 +5,10 @@
 #include "EventTimer.h"
 #include "box2d/box2d.h"
 
-class LivingEntity : public CObject {
+class LivingEntity : 
+    public CObject,
+    public CCommon  // Only LivingEntity inherits from CCommon 
+{
 public:
     LivingEntity(float health, float damage, float speed, const Vector2& position, eSprite spriteType);
     ~LivingEntity();

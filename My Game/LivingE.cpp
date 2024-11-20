@@ -51,6 +51,7 @@ void LivingEntity::CollisionResponse(CObject* pObj) {
 void LivingEntity::onDeath() {
     // Implement onDeath logic here
     kill();
+    CCommon::SetGameState(GameState::GameOver);
 }
 
 void LivingEntity::heal(float healAmt) {

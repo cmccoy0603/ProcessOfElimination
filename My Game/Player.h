@@ -18,7 +18,7 @@ using namespace std;
 
 class Player :
     public LivingEntity
-{
+{   
     friend class CObjectManager;
 
 private:

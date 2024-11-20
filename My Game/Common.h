@@ -47,6 +47,7 @@ protected:
     static RoomManager* m_pRoomManager;
 
     static b2WorldId worldId;
+    static GameState* m_pGameState; 
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin
@@ -57,4 +58,7 @@ public:
     static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
     static float EaseInOut(float t);
     static float lerp(float a, float b, float t);
+    static void SetGameState(GameState state) { if (m_pGameState) *m_pGameState = state; }
+    static GameState GetGameState() { return m_pGameState ? *m_pGameState : GameState::Playing; }
+    static void InitGameState(GameState* pGameState) { m_pGameState = pGameState; }
 }; //CCommon

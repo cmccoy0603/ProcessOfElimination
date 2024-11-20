@@ -48,7 +48,7 @@ private:
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
-   
+    
     void draw(); ///< Draw all UI Elements.
 }; //CObjectManager
 

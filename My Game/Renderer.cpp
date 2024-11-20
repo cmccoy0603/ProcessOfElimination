@@ -33,6 +33,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Line, "line");
     Load(eSprite::Background_image, "background_image");
     Load(eSprite::Main_menu_image, "main_menu_image");
+    Load(eSprite::Death_Image, "death_image");
     Load(eSprite::Tile, "tile");
     Load(eSprite::Smoke, "smoke");
     Load(eSprite::Spark, "spark");
@@ -41,6 +42,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Enemy_Snake, "enemy_snake");
     Load(eSprite::Chest, "chest");
     Load(eSprite::Player, "player");
+    Load(eSprite::Battery_Icon, "battery_icon");
 
 	EndResourceUpload();
 } //LoadImages
@@ -94,10 +96,36 @@ void CRenderer::DrawRectangle(const Vector2& position, float width, float height
 }
 
 
+void CRenderer::DrawScreenRectangle(const Vector2& position, float width, float height, const Vector4& color) {
+    // Store current camera position
+    Vector3 oldCameraPos = GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    SetCameraPos(Vector3::Zero);
+
+    // Calculate the corners of the rectangle
+    float scaledWidth = width;
+    float scaledHeight = height;
+
+    Vector2 topLeft = Vector2(position.x - scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 topRight = Vector2(position.x + scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 bottomLeft = Vector2(position.x - scaledWidth / 2, position.y - scaledHeight / 2);
+    Vector2 bottomRight = Vector2(position.x + scaledWidth / 2, position.y - scaledHeight / 2);
+
+    // Draw the rectangle outline using lines
+    DrawLine(eSprite::Line, topLeft, topRight);     // Top line
+    DrawLine(eSprite::Line, bottomLeft, bottomRight); // Bottom line
+    DrawLine(eSprite::Line, topLeft, bottomLeft);    // Left line
+    DrawLine(eSprite::Line, topRight, bottomRight);  // Right line
+
+    // Restore camera position
+    SetCameraPos(oldCameraPos);
+}
 
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
 	// Implement the logic to draw a sphere with the given center and radius with the given color
 }
+
 
 float CRenderer::MeasureTextWidth(const wchar_t* text) {
     //Make sure the font is real
