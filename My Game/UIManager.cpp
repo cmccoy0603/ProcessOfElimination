@@ -34,6 +34,8 @@ void UIManager::drawScrap() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::Black); //draw to screen and set text color to white
 }
+
+
 void UIManager::drawHealth() {
     // Constants for health bar appearance
     float healthBarWidth = 200.0f;
@@ -43,27 +45,25 @@ void UIManager::drawHealth() {
     float healthBarX = -500.0f;  // Left margin
     float healthBarY = 350.0f;  // Top margin
 
-    // Draw the background bar (empty health - dark red) (colors for some reason are not working)
-    const Vector4 emptyHealthColor(0.3f, 0.0f, 0.0f, 1.0f); // Dark red
+    // Draw the background bar outline (black)
     m_pRenderer->DrawScreenRectangle(
         Vector2(healthBarX + (healthBarWidth / 2), healthBarY + (healthBarHeight / 2)),
         healthBarWidth,
         healthBarHeight,
-        emptyHealthColor
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
     );
 
     // Calculate filled portion of health bar
     float healthPercentage = m_pPlayer->gethealth() / 100.0f;  // Assuming max health is 100
     float filledHealthWidth = healthBarWidth * healthPercentage;
 
-    // Draw the filled portion (current health - bright red)
+    // Fill the bar with red
     if (healthPercentage > 0) {
-        const Vector4 fullHealthColor(1.0f, 0.0f, 0.0f, 1.0f); // Bright red
         m_pRenderer->DrawScreenRectangle(
             Vector2(healthBarX + (filledHealthWidth / 2), healthBarY + (healthBarHeight / 2)),
             filledHealthWidth,
             healthBarHeight,
-            fullHealthColor
+            Vector4(1.0f, 0.0f, 0.0f, 1.0f)  // Bright red
         );
     }
 
@@ -86,27 +86,25 @@ void UIManager::drawEnergy() {
     float energyBarX = -500.0f;  // Same left margin as health bar
     float energyBarY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
 
-    // Draw the background bar (empty energy - dark blue)
-    const Vector4 emptyEnergyColor(0.0f, 0.0f, 0.3f, 1.0f); // Dark blue
+    // Draw the background bar outline (black)
     m_pRenderer->DrawScreenRectangle(
         Vector2(energyBarX + (energyBarWidth / 2), energyBarY + (energyBarHeight / 2)),
         energyBarWidth,
         energyBarHeight,
-        emptyEnergyColor
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
     );
 
     // Calculate filled portion of energy bar
     float energyPercentage = m_pPlayer->energy / 100.0f;  // Assuming max energy is 100
     float filledEnergyWidth = energyBarWidth * energyPercentage;
 
-    // Draw the filled portion (current energy - bright blue)
+    // Fill the bar with blue
     if (energyPercentage > 0) {
-        const Vector4 fullEnergyColor(0.0f, 0.0f, 1.0f, 1.0f); // Bright blue
         m_pRenderer->DrawScreenRectangle(
             Vector2(energyBarX + (filledEnergyWidth / 2), energyBarY + (energyBarHeight / 2)),
             filledEnergyWidth,
             energyBarHeight,
-            fullEnergyColor
+            Vector4(0.0f, 0.0f, 1.0f, 1.0f)  // Bright blue
         );
     }
 
@@ -156,7 +154,7 @@ void UIManager::drawHealth() {
 
 void UIManager::drawBattery() {
 
-
+    //m_pRenderer->DrawSprite(eSprite::Battery_Icon, Vector2(batteryIconX, batteryIconY), 0.5f);
     // Create the wide string we want to display
     std::wstring wideString = L"Batteries: " + std::to_wstring(m_pPlayer->getrecharge());
     // Get how wide it'd be if we displayed it

@@ -31,6 +31,7 @@
     <ClCompile Include="Sniper.cpp" />
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="BigBattery.cpp" />
+    <ClCompile Include="AudioManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -64,6 +65,7 @@
     <ClInclude Include="Sniper.h" />
     <ClInclude Include="Chest.h" />
     <ClInclude Include="BigBattery.h" />
+    <ClInclude Include="AudioManager.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

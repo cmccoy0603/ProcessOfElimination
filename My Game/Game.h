@@ -40,6 +40,7 @@ class CGame:
   public:
     ~CGame(); ///< Destructor.
     void RenderGameOver();
+    void RenderPause();
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.
     void Release(); ///< Release the renderer.

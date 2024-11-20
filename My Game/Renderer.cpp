@@ -42,6 +42,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Enemy_Snake, "enemy_snake");
     Load(eSprite::Chest, "chest");
     Load(eSprite::Player, "player");
+    Load(eSprite::Battery_Icon, "battery_icon");
 
 	EndResourceUpload();
 } //LoadImages
@@ -124,6 +125,7 @@ void CRenderer::DrawScreenRectangle(const Vector2& position, float width, float 
 void CRenderer::DrawSphere(const Vector2& center, float radius, const Color& color) {
 	// Implement the logic to draw a sphere with the given center and radius with the given color
 }
+
 
 float CRenderer::MeasureTextWidth(const wchar_t* text) {
     //Make sure the font is real

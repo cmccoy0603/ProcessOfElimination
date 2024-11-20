@@ -11,6 +11,7 @@
 
 #include "shellapi.h"
 #include "WaveController.h"
+#include "AudioManager.h"
 
 using namespace std;
 
@@ -34,6 +35,10 @@ void CGame::Initialize(){
   m_pRenderer = new CRenderer; 
   m_pRenderer->Initialize(eSprite::Size); 
   m_pRenderer->LoadImages(); //load images from xml file list
+
+
+  // Start playing background music when the game starts
+  m_pAudio->play(eSound::Background_music);
 
   m_pParticleEngine = new LParticleEngine2D(m_pRenderer);
   m_pTileManager = new CTileManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
@@ -138,13 +143,24 @@ void CGame::RenderMenu() {
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
+
+
+    // Display menu title
+    const std::wstring title1 = L"King Mecha-Cobra";
+    m_pRenderer->DrawScreenTextScaled(title1.c_str(), Vector2(m_nWinWidth / 2 - 247, m_nWinHeight / 4 + 2), 2, Colors::Black);
+
     // Display menu title
     const std::wstring title = L"King Mecha-Cobra";
     m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
 
+
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
-    m_pRenderer->DrawScreenText(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2));
+    m_pRenderer->DrawScreenTextScaled(playText.c_str(), Vector2(m_nWinWidth / 2 - 147, m_nWinHeight / 2 + 2), 1, Colors::Black);
+
+    // Display play button instructions
+    const std::wstring playText1 = L"Press Enter to Play";
+    m_pRenderer->DrawScreenTextScaled(playText1.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2), 1, Colors::White);
 
     //m_pRenderer->DrawBox(Vector2(0, 0), 100);
 
@@ -176,6 +192,32 @@ void CGame::RenderGameOver() {
         Colors::Black);
 
     m_pRenderer->EndFrame();
+}
+
+void CGame::RenderPause() {
+    m_pRenderer->BeginFrame(); // Required before rendering
+
+    
+
+    // Display "Paused" text
+    const std::wstring pausedText = L"PAUSED";
+    m_pRenderer->DrawScreenTextScaled(
+        pausedText.c_str(),
+        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 - 50),
+        2.0f,
+        Colors::Black
+    );
+
+    // Display resume instructions
+    const std::wstring resumeText = L"Press ESC to Resume";
+    m_pRenderer->DrawScreenTextScaled(
+        resumeText.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 60),
+        1.0f,
+        Colors::Black
+    );
+
+    m_pRenderer->EndFrame(); // Required after rendering
 }
 
 /// Make the camera follow the player, but don't let it get too close to the
@@ -248,6 +290,14 @@ void CGame::ProcessFrame() {
         }
     }
     else if (m_eGameState == GameState::Playing) {
+        // Check for pause input
+        if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
+            m_eGameState = GameState::Paused;
+
+            m_pAudio->stop(eSound::Background_music); // Stop background music when paused
+            return;
+        }
+
         m_pAudio->BeginFrame(); // Notify audio player that frame has begun
 
         m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
@@ -259,11 +309,24 @@ void CGame::ProcessFrame() {
 
         RenderFrame(); // Render a frame of animation
     }
+    else if (m_eGameState == GameState::Paused) {
+        RenderPause();
+
+        // Unpause on Escape
+        if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
+            m_eGameState = GameState::Playing;
+
+            m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+        }
+    }
     else if (m_eGameState == GameState::GameOver) {
         RenderGameOver();
         if (m_pKeyboard->TriggerDown(VK_RETURN)) {
             m_eGameState = GameState::Playing;
             BeginGame();
+
+            // Restart music
+            m_pAudio->loop(eSound::Background_music);
         }
     }
 }//ProcessFrame

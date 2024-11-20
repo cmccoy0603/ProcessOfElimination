@@ -25,5 +25,10 @@ public:
 	eGameObjects getRandomEnemy();
 	void move();
 	void enemyDeath();
+
+	void Reset() {
+		waveNumber = 0;    // Reset wave number to start from the beginning
+		enemyCount = 0;    // Reset enemy count
+	}
 };
 

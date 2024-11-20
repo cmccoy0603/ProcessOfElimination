@@ -121,10 +121,20 @@ void CObjectManager::CullDeadObjects() {
 } //CullDeadObjects
 
 void CObjectManager::clear() {
-    for (auto const& p : m_stdObjectList) //for each object
-        delete p; //delete object
 
-    m_stdObjectList.clear(); //clear the object list
+    // Delete all objects
+    for (auto const& p : m_stdObjectList)
+        delete p; 
+
+    // Clear both the main object list and the enemy list
+    m_stdObjectList.clear(); 
+    m_enemyList.clear();
+
+    // Reset any other necessary game state elements
+    // For example, if you have a wave controller, you might want to reset it
+    if (m_pWaveController) {
+        m_pWaveController->Reset(); // Assuming you add a Reset method to WaveController
+    }
 } //clear
 
 void CObjectManager::draw() {

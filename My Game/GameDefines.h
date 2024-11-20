@@ -13,7 +13,7 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image,
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon,
   Size  //MUST BE LAST
 }; //eSprite
 
@@ -48,7 +48,15 @@ enum class GameState {
 	Menu,
 	GameOver,
 	Playing,
+	Paused,
 };
+
+enum class eSound : UINT {
+	Clang,      
+	Grunt,       
+	Background_music,  
+	Size  // MUST BE LAST
+}; //eSound
 
 enum hallwayType {
 	VERTICAL,
