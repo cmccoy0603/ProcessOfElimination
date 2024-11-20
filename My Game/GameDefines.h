@@ -18,7 +18,9 @@ enum class eSprite: UINT{
 }; //eSprite
 
 enum class eSound {
-	Shoot, Damage, Dash,
+	Shoot, Damage, Dash, 
+	Clang, Grunt,
+	Background_music,
 	Size //MUST BE LAST
 }; //eSound
 
@@ -53,13 +55,6 @@ enum class GameState {
 	Playing,
 	Paused,
 };
-
-enum class eSound : UINT {
-	Clang,      
-	Grunt,       
-	Background_music,  
-	Size  // MUST BE LAST
-}; //eSound
 
 enum hallwayType {
 	VERTICAL,

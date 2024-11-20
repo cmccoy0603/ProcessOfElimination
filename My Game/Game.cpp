@@ -264,6 +264,7 @@ void CGame::FollowCamera() {
 
     //Update the camera position
     m_pRenderer->SetCameraPos(finalPos); //camera to player
+    printf("%f %f\n", finalPos.x, finalPos.y);
 } //FollowCamera
 
 
@@ -312,8 +313,8 @@ void CGame::ProcessFrame() {
 
         m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
             b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
-            m_pObjectManager->move();
             FollowCamera();
+            m_pObjectManager->move();
             m_pWaveController->move();
             });
 
@@ -326,7 +327,7 @@ void CGame::ProcessFrame() {
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Playing;
 
-            m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+           // m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
         }
     }
     else if (m_eGameState == GameState::GameOver) {
@@ -336,7 +337,7 @@ void CGame::ProcessFrame() {
             BeginGame();
 
             // Restart music
-            m_pAudio->loop(eSound::Background_music);
+            //m_pAudio->loop(eSound::Background_music);
         }
     }
 }//ProcessFrame
