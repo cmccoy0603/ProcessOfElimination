@@ -24,6 +24,9 @@ RatBoss::RatBoss(const Vector2& pos)
     
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     
+    Behavior* spiralShoot = new SpiralShoot(0.1, 0.01, 400, 3, this, projectileTypes::Basic, 35.0f);
+    spiralShoot->AddCondition([&]() { return m_health > 50; });
+    behaviors.push_back(spiralShoot);
 
     SeriesBehavior* firstphase = new SeriesBehavior(1.0, this);
     firstphase->addPeriods({ 1.0f, 2.0f });

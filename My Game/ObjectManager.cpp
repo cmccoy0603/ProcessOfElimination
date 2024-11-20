@@ -42,6 +42,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
         case eGameObjects::Rat_Boss:
             obj = new RatBoss(v);
+            obj->createShape();
             break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);
