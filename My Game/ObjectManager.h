@@ -16,7 +16,7 @@
 #include "MachineGunner.h"
 #include "CurrencyDrop.h"
 #include "SniperE.h"
-#include <DynamicCircle.h>
+#include "box2d/box2d.h"
 #include "BatteryDrop.h"
 #include "Chest.h"
 #include "RatBoss.h"
@@ -33,14 +33,8 @@ class CObjectManager :
     public LSettings {
 
 private:
-    vector<CShape*> m_stdShapes[NUM_MOTIONTYPES];   ///< Array of the list of motion types (like dynamic, kinematic, etc)
     list<CObject*> m_stdObjectList; ///< Object list.
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
-	
-
-    //Collision and detection responses
-    void BroadPhase();
-    bool NarrowPhase(CShape* pShape, CDynamicCircle* pCirc);
 
 public:
     CObjectManager(); ///< Constructor.
@@ -59,8 +53,8 @@ public:
     void move(); ///< Move all objects.
     void draw(); ///< Draw all objects.
     void addEnemy(AbstractEnemy*);    ///< Add an enemy to the enemy list(to get referenced later)
-    CShape* MakeShape(CShapeDesc* sd);  ///< Makes a shape
-    CShape* AddShape(CShape*);
+
+
     //Functions to get enemies
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point

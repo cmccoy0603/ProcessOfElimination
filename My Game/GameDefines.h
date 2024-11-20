@@ -35,6 +35,15 @@ enum teams {
 	SNAKE, PREY, NEUTRAL
 };
 
+enum collisionTypes {
+	Enviornment =			0x00000002,
+	FriendlyProjectiles =	0x00000004,
+	EnemyProjectiles =		0x00000008,
+	PlayerLayer =			0x00000016,
+	Enemies =				0x00000032,
+	Immune =				0x00000064,
+};
+
 enum class GameState {
 	Menu,
 	Playing

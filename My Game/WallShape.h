@@ -1,8 +1,7 @@
 #pragma once
 #include <Component.h>
 #include "Common.h"
-#include <Shape.h>
-#include <Compound.h>
+#include "box2d/box2d.h"
 #include "Object.h"
 
 class WallShape:

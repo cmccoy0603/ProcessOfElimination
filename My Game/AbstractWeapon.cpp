@@ -6,6 +6,7 @@ AbstractWeapon::AbstractWeapon(eSprite t, const Vector2& pos, float cooldown, fl
 	this->cooldown = cooldown;
 	this->damage = damage;
 	this->energyCost = energyCost;
+	bodyId = m_pPlayer->bodyId;
 	shotTime = m_pTimer->GetTime();
 }
 

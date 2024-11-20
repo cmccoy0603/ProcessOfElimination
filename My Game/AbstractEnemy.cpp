@@ -17,6 +17,17 @@ AbstractEnemy::~AbstractEnemy() {
     behaviors.clear();
 }
 
+void AbstractEnemy::createShape() {
+    bodyId = b2CreateBody(worldId, &bodyDef);
+    b2Circle circle = { {0, 0}, 20.0 };
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.filter.categoryBits = collisionTypes::Enemies;
+    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles;
+    b2CreateCircleShape(bodyId, &shapeDef, &circle);
+    shapeCreated = true;
+    CObject::createShape();
+}
+
 void AbstractEnemy::onDeath() {
     std::random_device rd;
     std::mt19937 gen(rd());
