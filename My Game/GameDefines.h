@@ -17,7 +17,10 @@ enum class eSprite: UINT{
   Size  //MUST BE LAST
 }; //eSprite
 
-
+enum class eSound {
+	Shoot, Damage, Dash,
+	Size //MUST BE LAST
+}; //eSound
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Scrap, Battery, Chest, Bigbattery,  Size

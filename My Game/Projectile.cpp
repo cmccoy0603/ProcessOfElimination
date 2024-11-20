@@ -44,7 +44,6 @@ void Projectile::move() {
 
 void Projectile::CollisionResponse(CObject* pObj) {
     CObject::CollisionResponse(pObj);
-
     if (!m_bDead) {
         onDeath();  ///<Kill the projectile by calling onDeath :)
     }

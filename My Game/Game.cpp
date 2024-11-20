@@ -52,12 +52,22 @@ void CGame::Initialize(){
   worldDef.maximumLinearVelocity = 9999.0;
   worldId = b2CreateWorld(&worldDef);   //initalize box2d physics
 
+  LoadSounds();
+
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
   m_pWaveController = new WaveController;
 
   m_eGameState = GameState::Menu; // Initialize game state to Menu
 } //Initialize
+
+void CGame::LoadSounds() {
+    m_pAudio->Initialize(eSound::Size);
+
+    m_pAudio->Load(eSound::Damage, "Damage");
+    m_pAudio->Load(eSound::Shoot, "Shoot");
+    m_pAudio->Load(eSound::Dash, "Dash");
+} //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
 
