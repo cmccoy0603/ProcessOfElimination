@@ -198,14 +198,14 @@ void CTileManager::Draw(eSprite t){
   const int w = (int)ceil(m_nWinWidth/m_fTileSize) + 2; //width of window in tiles, with 2 extra
   const int h = (int)ceil(m_nWinHeight/m_fTileSize) + 2; //height of window in tiles, with 2 extra
 
-  printf("Window width %i Window Height %i\n", w, h);
+  //printf("Window width %i Window Height %i\n", w, h);
 
   const Vector2 campos = m_pRenderer->GetCameraPos(); //camera position
   //Get camera position but in tiles
   int cameraCenterX = (campos.x - m_pRoomManager->m_smallestX) / m_fTileSize;
   int cameraCenterY = m_nHeight - (campos.y - m_pRoomManager->m_smallestY) / m_fTileSize;
 
-  printf("Camera pos X:%f Y:%f tile position %i %i\n", campos.x, campos.y, cameraCenterX, cameraCenterY);
+  //printf("Camera pos X:%f Y:%f tile position %i %i\n", campos.x, campos.y, cameraCenterX, cameraCenterY);
 
   //The corners in tiles
   const int left = std::max(0, cameraCenterX - (w / 2));
@@ -213,7 +213,7 @@ void CTileManager::Draw(eSprite t){
   const int top = std::max(0, cameraCenterY - (w / 2));
   const int bottom = std::min(cameraCenterY + (w / 2), (int)m_nHeight - 1);
 
-  printf("Left %i Right %i top %i bottom %i\n", left, right, top, bottom);
+  //printf("Left %i Right %i top %i bottom %i\n", left, right, top, bottom);
 
 
 
@@ -254,8 +254,8 @@ void CTileManager::Draw(eSprite t){
     */
   for (int i = 0; i < m_nHeight; ++i) {
       for (int j = 0; j < m_nWidth; ++j) {
-          desc.m_vPos.x = (j - mapCenterX) * m_fTileSize + mapCenter.x;
-          desc.m_vPos.y = (mapCenterY - i) * m_fTileSize + mapCenter.y;
+          desc.m_vPos.x = (j - mapCenterX - 9) * m_fTileSize + mapCenter.x;
+          desc.m_vPos.y = (mapCenterY - i - 13) * m_fTileSize + mapCenter.y;
 
           switch (m_chMap[i][j]) { //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
