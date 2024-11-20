@@ -25,7 +25,42 @@ RatBoss::RatBoss(const Vector2& pos)
     shotGunBehavior->SetTarget([&]() {return m_pPlayer->m_vPos; });
     
     Behavior* spiralShoot = new SpiralShoot(0.1, 0.01, 400, 3, this, projectileTypes::Basic, 35.0f);
-    spiralShoot->AddCondition([&]() { return m_health > 50; });
+    spiralShoot->AddCondition([&]() {return isFiring; });
+    spiralShoot->SetTarget([&]() {
+        return firePos; });
+    behaviors.push_back(spiralShoot);
+
+    //Start firing if the enemy is within a certain range
+    OperationBehavior* startFiring = new OperationBehavior(0, 0, this, ([&]() {
+        isFiring = true;
+        firePos = m_pPlayer->m_vPos;
+        lockRotation = false; }));
+    startFiring->AddCondition([&]() { return !isFiring && !isCooldown; });
+    startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 500; });
+    behaviors.push_back(startFiring);
+
+    OperationBehavior* stopFiring = new OperationBehavior(2.75, 0, this, ([&]() { isFiring = false; lockRotation = false; }));
+    stopFiring->AddCondition([&]() { return isFiring; });
+    behaviors.push_back(stopFiring);
+
+    OperationBehavior* startCooldown = new OperationBehavior(0, 0, this, ([&]() {
+        isCooldown = true;
+        }));
+    startCooldown->AddCondition([&]() { return !isFiring && !isCooldown; });
+    behaviors.push_back(startCooldown);
+
+    OperationBehavior* stopCooldown = new OperationBehavior(1.1, 0, this, ([&]() {
+        isCooldown = false;
+        }));
+    stopCooldown->AddCondition([&]() { return isCooldown; });
+    behaviors.push_back(stopCooldown);
+
+    //Testing stayInRange behavior
+    Behavior* stayInRange = new StayInRangeBehavior(275, 50, 800, this);
+    stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
+    stayInRange->AddCondition([&]() {return !isFiring; });
+    behaviors.push_back(stayInRange);
+    /*spiralShoot->AddCondition([&]() { return m_health > 50; });
     behaviors.push_back(spiralShoot);
 
     SeriesBehavior* firstphase = new SeriesBehavior(1.0, this);
@@ -50,7 +85,7 @@ RatBoss::RatBoss(const Vector2& pos)
     Behavior* stayInRange = new StayInRangeBehavior(175, 350, 1600, this);
     stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
     stayInRange->AddCondition([&]() { return m_health <= 50; });
-    behaviors.push_back(stayInRange);
+    behaviors.push_back(stayInRange);*/
 
 
 }
