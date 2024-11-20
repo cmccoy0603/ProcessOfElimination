@@ -1,4 +1,5 @@
 #include "RoomNode.h"
+#include <Random.h>
 
 RoomNode::RoomNode(roomTypes type) {
 	this->type = type;
@@ -13,7 +14,7 @@ RoomNode::RoomNode(roomTypes type) {
 			name = 'N';
 			break;
 		case roomTypes::LARGE:
-			numAvailableDoors = 2;
+			numAvailableDoors = m_pRandom->randn(2, 3);
 			name = 'L';
 			break;
 		case roomTypes::BOSS:
@@ -23,4 +24,13 @@ RoomNode::RoomNode(roomTypes type) {
 		default:
 			break;
 	}
+}
+
+void RoomNode::print() {
+	printf("%c%i\n", name, id);
+	printf("Adjacent Rooms: ");
+	for (RoomNode* node : directedRooms) {
+		printf("%c%i ", node->name, node->id);
+	}
+	printf("\n");
 }

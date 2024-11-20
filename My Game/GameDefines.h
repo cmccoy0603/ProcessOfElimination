@@ -49,4 +49,8 @@ enum roomTypes {
 	START, NORMAL, LARGE, BOSS
 };
 
+enum roomEdges {
+	TOP, LEFT, RIGHT, BOTTOM
+};
+
 #endif //__L4RC_GAME_GAMEDEFINES_H__

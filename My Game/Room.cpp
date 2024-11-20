@@ -4,6 +4,7 @@
 #include "WallShape.h"
 #include "Renderer.h"
 #include <Shape.h>
+#include <map>
 #include <fstream>
 
 #define TAB_WIDTH 4
@@ -234,9 +235,90 @@ void Room::MakeBoundingBoxes() {
     Vector2 topLeft = Vector2(centerPos.x - (m_rWidth * t) / 2, centerPos.y + (m_rHeight * t) / 2);
     Vector2 bottomRight = Vector2(centerPos.x + (m_rWidth * t) / 2, centerPos.y - (m_rHeight * t) / 2);
     roomBounds = CAabb2D(topLeft, bottomRight);
+    m_aAbb = BoundingBox();
+    m_aAbb.Center = Vector3(centerPos);
+    m_aAbb.Extents = Vector3(Vector2(m_rWidth / 2 * m_pRoomManager->getTileSize(), m_rHeight / 2 * m_pRoomManager->getTileSize()));
+
 
     //Make the walls for the room
     MakeWalls();  ///< Make wall compound shapes
+    MakeDoors();  ///< Make all doors for the room
+}
+
+void Room::MakeDoors() {
+    edgeMap.clear();
+    possibleDoorPositions.clear();
+
+    const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
+    //Get the offset to find the in space positions (we can convert tile position to world position for this)
+    int mapCenterX = m_rWidth / 2;
+    int mapCenterY = m_rHeight / 2;
+
+    //Get the max positions to compare it to to get the edge its on
+    float maxX = centerPos.x + ((m_rWidth / 2) * t);
+    float maxY = centerPos.y + ((m_rHeight / 2) * t);
+    float minX = centerPos.x - ((m_rWidth / 2) * t);
+    float minY = centerPos.y - ((m_rHeight / 2) * t);
+
+    Vector2 center;
+    roomEdges edge;
+    //Go through the tile list
+    for (size_t i = 0; i < m_rHeight; i++) { //for each row
+        for (size_t j = 0; j < m_rWidth; j++) { //for each column
+            if (m_chMap[i][j] == 'D') {
+                //Check to make sure we don't go out of bounds
+                bool first = i > 0;
+                bool second = i + 1 < m_rHeight;
+                bool third = j > 0;
+                bool fourth = j + 1 < m_rWidth;
+
+                int vert = static_cast<int>(i);
+                int horz = static_cast<int>(j);
+                //Check horizontal
+                if (third && fourth) {
+                    //Found valid horizontal
+                    if ((m_chMap[i][j - 1] == 'D' && m_chMap[i][j + 1] == 'D')) {
+                        //We found the door center
+                        float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
+                        float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
+                        center = Vector2(m_vPosX, m_vPosY);
+                        possibleDoorPositions.push_back(center);
+
+                        //Can only be either top or bottom edge (since its uh a horizontal door)
+                        //Basically check to see if its at the bounds?
+                        //Its a top wall if vert - 1 is less than zero, or if the index above it is empty...
+                        if (vert - 1 < 0 || (i - 1 >= 0 && m_chMap[i - 1][j] == 'E')) {
+                            edgeMap.emplace(center, roomEdges::TOP);
+                        }
+
+                        if (vert + 1 >= m_rHeight || (i + 1 < m_rHeight && m_chMap[i + 1][j] == 'E')) {
+                            edgeMap.emplace(center, roomEdges::BOTTOM);
+                        }
+                        
+                    }
+                }
+                else if (first && second) {
+                    if (m_chMap[i - 1][j] == 'D' && m_chMap[i + 1][j] == 'D') {
+                        //We found the door center
+                        float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
+                        float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
+                        center = Vector2(m_vPosX, m_vPosY);
+                        possibleDoorPositions.push_back(center);
+                        //center = Vector2((centerPos.x * j) / mapCenterX, (centerPos.y * i) / mapCenterY);
+                        //possibleDoorPositions.push_back(center);
+
+                        if (horz - 1 < 0 || m_chMap[i][j - 1] == 'E') {
+                            edgeMap.emplace(center, roomEdges::LEFT);
+                        }
+                        if (horz + 1 >= m_rWidth || m_chMap[i][j + 1] == 'E') {
+                            edgeMap.emplace(center, roomEdges::RIGHT);
+                        }
+                    }
+                }
+
+            }
+        } //for
+    } //for
 }
 
 //Draw bounding boxes for the walls
@@ -247,6 +329,7 @@ void Room::DrawBoundingBoxes() {
 
 //Make the wall compound shapes and add them to the static collision list (suffer)
 void Room::MakeWalls() {
+    wallShapes.clear();
     //Make four line segments
     CLineSegDesc lsSeg0;
     lsSeg0.m_fElasticity = 0.1f;

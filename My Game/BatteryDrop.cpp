@@ -5,7 +5,8 @@
 #include "ComponentIncludes.h"
 
 BatteryDrop::BatteryDrop(const Vector2& pos) :
-    PickupableObject(eSprite::Ball, pos, true, 100, 10) {
+    PickupableObject(eSprite::Ball, pos, true, 100, 100) {
+    isPulled = false;
     pickupRadius = m_pPlayer->GetShape()->GetRadius();
     m_f4Tint = XMFLOAT4(Colors::Green); //Make it gold
 }
