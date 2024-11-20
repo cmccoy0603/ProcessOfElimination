@@ -38,8 +38,9 @@
   <!-- sound -->
 
 	<sounds path="Media\Sounds">
-		<sound name="clang" file="clang.wav" instances="8"/>
-		<sound name="grunt" file="umph.wav" instances="8"/>
+		<sound name="Damage" file="Damage.wav" instances="8"/>
+		<sound name="Shoot" file="Shoot.wav" instances="8"/>
+		<sound name="Dash" file="Dash.wav" instances="1"/>
 		<sound name="background_music" file="background_music.wav" instances="8"/>
 	</sounds>
 </settings>

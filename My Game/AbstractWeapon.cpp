@@ -1,4 +1,5 @@
 #include "AbstractWeapon.h"
+#include "ComponentIncludes.h"
 #include <Timer.h>
 #include "Player.h"
 
@@ -40,6 +41,8 @@ void AbstractWeapon::shoot() {
 		// Activate the effect
 		(*i)(radians);
 	}
+
+	m_pAudio->play(eSound::Shoot, Vector2::Zero, 0.5);
 
 	// Now fire the weapon
 	fireInTheHole(radians);

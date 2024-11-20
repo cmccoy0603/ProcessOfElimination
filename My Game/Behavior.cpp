@@ -252,4 +252,5 @@ void ShotgunShoot::BehaviorAction() {
 
 		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
 	}
+
 }

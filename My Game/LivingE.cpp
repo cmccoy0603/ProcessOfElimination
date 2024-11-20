@@ -11,6 +11,7 @@ LivingEntity::~LivingEntity() {
 }
 
 void LivingEntity::takeDamage(float amount) {
+    m_pAudio->play(eSound::Damage, Vector2::Zero, 0.05);
     m_health -= amount;
     if (!isFlashed) {
         m_f4Tint = XMFLOAT4(100.0f, 100.0f, 100.0f, 1.0); 
