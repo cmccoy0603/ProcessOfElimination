@@ -47,11 +47,6 @@ void CGame::Initialize(){
   *m_scrapAmt = 0;
   cameraVelocity = new Vector3(0.0f, 0.0f, 0.0f);
 
-  b2WorldDef worldDef = b2DefaultWorldDef();
-  //any changes to the world parameters go here
-  worldDef.maximumLinearVelocity = 9999.0;
-  worldId = b2CreateWorld(&worldDef);   //initalize box2d physics
-
   LoadSounds();
 
   m_pObjectManager = new CObjectManager;
@@ -80,7 +75,12 @@ void CGame::Release(){
 /// you can restart a new game without having to shut down and restart the
 /// program.
 
-void CGame::BeginGame(){  
+void CGame::BeginGame(){
+    b2WorldDef worldDef = b2DefaultWorldDef();
+    //any changes to the world parameters go here
+    worldDef.maximumLinearVelocity = 9999.0;
+    worldId = b2CreateWorld(&worldDef);   //initalize box2d physics
+
   m_pObjectManager->clear();
 
   m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
