@@ -11,7 +11,7 @@
 #include "Sprite.h"
 #include "GameDefines.h"
 #include <Component.h>
-#include <Shape.h>
+#include "box2d/box2d.h"
 
 /// \brief The tile manager.
 ///
@@ -31,6 +31,7 @@ class CTileManager:
     char** m_chMap = nullptr; ///< The level map.
 
     void printMap();
+    std::vector<BoundingBox> m_vecWalls; ///< AABBs for the walls.
 
     int mapCenterX;
     int mapCenterY;

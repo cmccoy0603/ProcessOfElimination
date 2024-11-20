@@ -38,7 +38,7 @@ class CGame:
 
   public:
     ~CGame(); ///< Destructor.
-
+    void LoadSounds(); ///< Load sounds.
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.
     void Release(); ///< Release the renderer.

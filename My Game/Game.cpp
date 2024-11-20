@@ -24,6 +24,7 @@ CGame::~CGame(){
   delete m_pParticleEngine;
   delete m_pTileManager;
   delete m_pRoomManager;
+  b2DestroyWorld(worldId);
 } //destructor
 
 /// Create the renderer and the sprite descriptor load images and sounds, and
@@ -41,14 +42,17 @@ void CGame::Initialize(){
   //Draw the background image for window
   //m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
-  //Some shape values to be updated
-  m_fFrequency = 60.0f * m_nMIterations;
-  m_fTimeStep = 1.0f / m_fFrequency;
-
   m_mousePos = new Vector2(0, 0);
   m_scrapAmt = new int;
   *m_scrapAmt = 0;
   cameraVelocity = new Vector3(0.0f, 0.0f, 0.0f);
+
+  b2WorldDef worldDef = b2DefaultWorldDef();
+  //any changes to the world parameters go here
+  worldDef.maximumLinearVelocity = 9999.0;
+  worldId = b2CreateWorld(&worldDef);   //initalize box2d physics
+
+  LoadSounds();
 
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
@@ -56,6 +60,14 @@ void CGame::Initialize(){
 
   m_eGameState = GameState::Menu; // Initialize game state to Menu
 } //Initialize
+
+void CGame::LoadSounds() {
+    m_pAudio->Initialize(eSound::Size);
+
+    m_pAudio->Load(eSound::Damage, "Damage");
+    m_pAudio->Load(eSound::Shoot, "Shoot");
+    m_pAudio->Load(eSound::Dash, "Dash");
+} //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
 
@@ -218,6 +230,7 @@ void CGame::ProcessFrame(){
       m_pAudio->BeginFrame(); // Notify audio player that frame has begun
 
       m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
+          b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
           m_pObjectManager->move();
           FollowCamera();
           //m_pWaveController->move();

@@ -14,7 +14,8 @@ Player::Player(const Vector2& pos) :
     m_fXScale = 0.9;
     m_fYScale = 0.9;
     m_pPlayer = this;
-	
+    team = teams::SNAKE;
+
     //Give the player a default gun for now
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
@@ -25,6 +26,21 @@ Player::Player(const Vector2& pos) :
 	Sniper* Rgun = new Sniper(m_vPos);
 	EquipWeapon(Rgun);
 } //constructor
+
+void Player::createShape() {
+    bodyId = b2CreateBody(worldId, &bodyDef);
+    b2Circle circle = { {0, 0}, 20.0 };
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
+    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    b2CreateCircleShape(bodyId, &shapeDef, &circle);
+    shapeCreated = true;
+    CObject::createShape();
+
+    for (auto const& i : equippedWeapons) {
+        i->bodyId = bodyId;
+    }
+}
 
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
@@ -44,10 +60,16 @@ void Player::move() {
 
     if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown) {
         dashing = true;
-        collisionActive = false;
+        b2ShapeId shapeId;
+        b2Body_GetShapes(bodyId, &shapeId, 1);
+        b2Filter newFilter = b2Shape_GetFilter(shapeId);
+        newFilter.maskBits = collisionTypes::Enviornment;
+        newFilter.categoryBits = collisionTypes::Immune;
+        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
         m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
         m_fAlpha = 0.2;
+        m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
@@ -68,7 +90,12 @@ void Player::move() {
     
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
-        collisionActive = true;
+        b2ShapeId shapeId;
+        b2Body_GetShapes(bodyId, &shapeId, 1);
+        b2Filter newFilter = b2Shape_GetFilter(shapeId);
+        newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+        newFilter.categoryBits = collisionTypes::PlayerLayer;
+        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
         m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
         m_fAlpha = 1.0;
@@ -103,7 +130,7 @@ void Player::Shoot() {
 */
 
 void Player::CollisionResponse(CObject* obj) {
-    if (isDead() || obj->isDead()) {
+    if (isDead()) {
         return;
     }
     if (!dashing) {

@@ -22,12 +22,7 @@ LParticleEngine2D* CCommon::m_pParticleEngine = nullptr;
 CTileManager* CCommon::m_pTileManager = nullptr;
 RoomManager* CCommon::m_pRoomManager = nullptr;
 
-//Set up stuff for the fancy new physics engine
-int CCommon::m_nMIterations = 4;
-int CCommon::m_nCIterations = 1;
-float CCommon::m_fGravity = 0.0f;
-float CCommon::m_fFrequency = 60.0f * m_nMIterations;
-float CCommon::m_fTimeStep = 0;
+b2WorldId CCommon::worldId = { 0, 0 };
 
 
 float CCommon::GetRadians(Vector2 posOne, Vector2 posTwo) {

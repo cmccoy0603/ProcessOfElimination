@@ -14,6 +14,8 @@ public:
     void onDeath();
     void dropScrap();
     void dropBattery();
+
+    void createShape();
 protected:
     float m_scrapAmt;
     list<Behavior*> behaviors;

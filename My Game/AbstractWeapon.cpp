@@ -1,4 +1,5 @@
 #include "AbstractWeapon.h"
+#include "ComponentIncludes.h"
 #include <Timer.h>
 #include "Player.h"
 
@@ -6,6 +7,7 @@ AbstractWeapon::AbstractWeapon(eSprite t, const Vector2& pos, float cooldown, fl
 	this->cooldown = cooldown;
 	this->damage = damage;
 	this->energyCost = energyCost;
+	bodyId = m_pPlayer->bodyId;
 	shotTime = m_pTimer->GetTime();
 }
 
@@ -39,6 +41,8 @@ void AbstractWeapon::shoot() {
 		// Activate the effect
 		(*i)(radians);
 	}
+
+	m_pAudio->play(eSound::Shoot, Vector2::Zero, 0.5);
 
 	// Now fire the weapon
 	fireInTheHole(radians);

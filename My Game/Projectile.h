@@ -9,13 +9,13 @@ public:
     ~Projectile();
      void move();
 
-    CShape* createShape();
-
     float m_damage;
     float m_speed;
     Vector2 m_direction;
     projectileTypes m_type;
     float lifeTime;
+
+    void createShape();
 protected:
    void CollisionResponse(CObject*);
 };

@@ -17,7 +17,10 @@ enum class eSprite: UINT{
   Size  //MUST BE LAST
 }; //eSprite
 
-
+enum class eSound {
+	Shoot, Damage, Dash,
+	Size //MUST BE LAST
+}; //eSound
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Scrap, Battery, Chest, Bigbattery,  Size
@@ -33,6 +36,15 @@ enum eNumTypes {
 
 enum teams {
 	SNAKE, PREY, NEUTRAL
+};
+
+enum collisionTypes {
+	Enviornment =			0x00000002,
+	FriendlyProjectiles =	0x00000004,
+	EnemyProjectiles =		0x00000008,
+	PlayerLayer =			0x00000016,
+	Enemies =				0x00000032,
+	Immune =				0x00000064,
 };
 
 enum class GameState {

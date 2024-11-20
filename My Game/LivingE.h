@@ -3,7 +3,7 @@
 #include "Object.h"
 #include "GameDefines.h"
 #include "EventTimer.h"
-#include "DynamicCircle.h"
+#include "box2d/box2d.h"
 
 class LivingEntity : public CObject {
 public:

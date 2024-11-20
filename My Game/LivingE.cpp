@@ -11,6 +11,7 @@ LivingEntity::~LivingEntity() {
 }
 
 void LivingEntity::takeDamage(float amount) {
+    m_pAudio->play(eSound::Damage, Vector2::Zero, 0.05);
     m_health -= amount;
     if (!isFlashed) {
         m_f4Tint = XMFLOAT4(100.0f, 100.0f, 100.0f, 1.0); 
@@ -28,21 +29,19 @@ void LivingEntity::move() {
         isFlashed = false;
     }
 
-    //Set the shapes velocity. Common to all LivingEntities
-    GetShape()->SetVel(m_pVelocity);
-
     CObject::move();
 }
 void LivingEntity::CollisionResponse(CObject* pObj) {
 	CObject::CollisionResponse(pObj);
 
-    if (isDead() || pObj->isDead()) {
+    if (isDead()) {
         return;
     }
 
     //This code is giving some weird errors right now but it should be how to damage any living entity
     //See if it collided with a projectile and damage
-    if (Projectile* proj = dynamic_cast<Projectile*>(pObj); proj && proj->team != team) {
+    Projectile* proj = dynamic_cast<Projectile*>(pObj);
+    if (proj && proj->team != team) {
         takeDamage(proj->m_damage);
     } 
     
