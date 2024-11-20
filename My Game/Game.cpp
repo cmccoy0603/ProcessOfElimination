@@ -267,7 +267,6 @@ void CGame::FollowCamera() {
 
     //Update the camera position
     m_pRenderer->SetCameraPos(finalPos); //camera to player
-    printf("%f %f\n", finalPos.x, finalPos.y);
 } //FollowCamera
 
 
