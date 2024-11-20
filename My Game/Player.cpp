@@ -9,6 +9,7 @@
 #include "TileManager.h"
 #include <iostream>
 #include "Sniper.h"
+#include "Common.h"
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.9;
@@ -150,8 +151,13 @@ void Player::CollisionResponse(CObject* obj) {
 
 
 void Player::onDeath() {
-    printf("you died :(\n");  //make this do something later
-    LivingEntity::onDeath();
+    
+    kill();
+    CCommon::SetGameState(GameState::GameOver);
+    //LivingEntity::onDeath();
+    //CCommon::SetGameState(GameState::GameOver);
+    //printf("you died :(\n");  //make this do something later
+    
 }
 
 void Player::ChangeHeldWeapon(int slot) {

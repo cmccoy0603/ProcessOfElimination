@@ -32,16 +32,19 @@ class CGame:
     void DisplayPos();
     void DisplayScrap();
     void FollowCamera(); ///< Make camera follow player character.
-    GameState m_eGameState; ///< Current game state.
+    
     Vector3* cameraVelocity;    ///<Just a value to update the camera velocity
     void RenderMenu();
+    GameState m_eGameState = GameState::Menu;
 
   public:
     ~CGame(); ///< Destructor.
-
+    void RenderGameOver();
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.
     void Release(); ///< Release the renderer.
+    //GameState m_eGameState; ///< Current game state.
+
 }; //CGame
 
 #endif //__L4RC_GAME_GAME_H__

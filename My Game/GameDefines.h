@@ -13,7 +13,7 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest,
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image,
   Size  //MUST BE LAST
 }; //eSprite
 
@@ -46,7 +46,8 @@ enum collisionTypes {
 
 enum class GameState {
 	Menu,
-	Playing
+	GameOver,
+	Playing,
 };
 
 enum hallwayType {

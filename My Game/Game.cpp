@@ -56,7 +56,12 @@ void CGame::Initialize(){
   m_pUIManager = new UIManager;
   m_pWaveController = new WaveController;
 
-  m_eGameState = GameState::Menu; // Initialize game state to Menu
+  m_eGameState = GameState::Menu;
+  CCommon::InitGameState(&m_eGameState); // Initialize the static pointer
+
+  //m_eGameState = GameState::Menu; // Initialize game state to Menu
+  //m_pGameState = &m_eGameState; // Set the pointer in CCommon
+
 } //Initialize
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -141,9 +146,36 @@ void CGame::RenderMenu() {
     const std::wstring playText = L"Press Enter to Play";
     m_pRenderer->DrawScreenText(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2));
 
-    m_pRenderer->DrawBox(Vector2(0, 0), 100);
+    //m_pRenderer->DrawBox(Vector2(0, 0), 100);
 
     m_pRenderer->EndFrame(); // Required after rendering
+}
+
+void CGame::RenderGameOver() {
+    m_pRenderer->BeginFrame();
+
+    // Draw a white background
+    //m_pRenderer->Draw(eSprite::Death_Image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+
+    // Display "Game Over" text
+    
+    //const std::wstring gameOverText = L"Game Over";
+    //m_pRenderer->DrawScreenTextScaled(gameOverText.c_str(),
+    //    Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 3),
+    //    2.0f,
+    //    Colors::Black);
+
+    const std::wstring title = L"Game Over";
+    m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 3, Colors::Black);
+
+    // Display restart instruction
+    const std::wstring restartText = L"Press Enter to Restart";
+    m_pRenderer->DrawScreenTextScaled(restartText.c_str(),
+        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2),
+        1.0f,
+        Colors::Black);
+
+    m_pRenderer->EndFrame();
 }
 
 /// Make the camera follow the player, but don't let it get too close to the
@@ -204,26 +236,34 @@ void CGame::RenderFrame(){
 /// multiple copies of a sound from starting on the same frame.  
 /// Move the game objects. Render a frame of animation.
 
-void CGame::ProcessFrame(){
-  KeyboardHandler(); //handle keyboard input
 
-  if (m_eGameState == GameState::Menu) {
-      RenderMenu(); // Render the main menu
-      if (m_pKeyboard->TriggerDown(VK_RETURN)) { // Start game on 'Enter'
-          m_eGameState = GameState::Playing;
-          BeginGame(); // Start a new game
-      }
-  }
-  else if (m_eGameState == GameState::Playing) {
-      m_pAudio->BeginFrame(); // Notify audio player that frame has begun
+void CGame::ProcessFrame() {
+    KeyboardHandler(); //handle keyboard input
 
-      m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
-          b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
-          m_pObjectManager->move();
-          FollowCamera();
-          m_pWaveController->move();
-          });
+    if (m_eGameState == GameState::Menu) {
+        RenderMenu(); // Render the main menu
+        if (m_pKeyboard->TriggerDown(VK_RETURN)) { // Start game on 'Enter'
+            m_eGameState = GameState::Playing;
+            BeginGame(); // Start a new game
+        }
+    }
+    else if (m_eGameState == GameState::Playing) {
+        m_pAudio->BeginFrame(); // Notify audio player that frame has begun
 
-      RenderFrame(); // Render a frame of animation
-  }
-} //ProcessFrame
+        m_pTimer->Tick([&]() { // <--- all the time-dependent function calls should go here
+            b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
+            m_pObjectManager->move();
+            FollowCamera();
+            m_pWaveController->move();
+            });
+
+        RenderFrame(); // Render a frame of animation
+    }
+    else if (m_eGameState == GameState::GameOver) {
+        RenderGameOver();
+        if (m_pKeyboard->TriggerDown(VK_RETURN)) {
+            m_eGameState = GameState::Playing;
+            BeginGame();
+        }
+    }
+}//ProcessFrame
