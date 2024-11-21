@@ -54,9 +54,12 @@ void LivingEntity::onDeath() {
 }
 
 void LivingEntity::heal(float healAmt) {
-    m_health = std::max(m_health + healAmt, m_maxHealth);
+    m_health = std::min(m_health + healAmt, m_maxHealth);
 }
 
 void LivingEntity::setHealth(float healthAmt) {
     m_health = std::max(healthAmt, m_maxHealth);
+}
+void LivingEntity::increaseHealthCap(float amount) {
+    m_maxHealth += amount;
 }

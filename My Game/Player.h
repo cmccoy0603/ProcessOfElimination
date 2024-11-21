@@ -31,7 +31,8 @@ private:
     float dashTimer = dashCooldown; //time since last dash
     int energyrecharge = 3;
     float energycap = 100;
-
+    float maxhealth;
+    float damageModifier = 1.0f;
 protected:
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
     Vector2 moveDirection = Vector2::Zero;    //the direction the player will move by this frame
@@ -49,8 +50,11 @@ public:
 	int getrecharge() const;
 	void incrementrecharge();
     void IncEnergycap();
+	void Healthup();
+    float getMaxHealth() const;
+    float getMaxEnergy() const;
     //void Shoot();
-
+    void upgradeHealthCap(float amount);
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }
     void ChangeHeldWeapon(int slot);
 
@@ -58,6 +62,7 @@ public:
     void CollisionResponse(CObject*);
 
     void rechargeEnergy() { energy = energycap; }
-
+    float getDamageModifier() const;
+    void setDamageModifier(float modifier);
     void onDeath();
 }; //Player
