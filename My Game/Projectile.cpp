@@ -46,6 +46,12 @@ void Projectile::move() {
 
 void Projectile::CollisionResponse(CObject* pObj) {
     CObject::CollisionResponse(pObj);
+
+    //If it is piercing and it isn't colliding with a wall
+    if (isPiercing && pObj != nullptr) {
+        return;
+    }
+
     if (!m_bDead) {
         LParticleDesc2D d;
 

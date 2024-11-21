@@ -103,6 +103,9 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
         case projectileTypes::Basic:
             proj = (Projectile*) create(eGameObjects::Projectile, v);
             break;
+        case projectileTypes::Piercing:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->isPiercing = true;
     }
     proj->team = source->team;
     proj->m_damage = damage;

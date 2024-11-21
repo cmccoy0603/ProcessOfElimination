@@ -87,6 +87,7 @@ void WaveController::enemyDeath() {
 void WaveController::bossDeath() {
 	bossCount--;
 	if (bossCount <= 0) {
+		SetGameState(GameState::Victory);
 		printf("Floor over, lets wrap it up folks\n");
 	}
 }

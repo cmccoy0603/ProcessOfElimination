@@ -98,6 +98,8 @@ void CGame::BeginGame(){
   m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
   m_pParticleEngine->clear();
+
+  m_pRoomManager->clear();
   
   //Chug away and calculate the first floor
   m_pRoomManager->GenerateFloor();
@@ -207,6 +209,26 @@ void CGame::RenderGameOver() {
 
     m_pRenderer->EndFrame();
 }
+
+void CGame::RenderVictory() {
+    m_pRenderer->BeginFrame();
+    m_pRenderer->SetCameraPos(Vector3(m_vWinCenter));
+
+    m_pRenderer->Draw(eSprite::Victory_menu_image, Vector2(m_vWinCenter.x / 2, m_vWinCenter.y));
+
+    const std::wstring title = L"Congratulations! You have won";
+    m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 350, m_nWinHeight / 4), 1.75f, Colors::Gold);
+
+    // Display restart instruction
+    const std::wstring restartText = L"Press Enter to play again";
+    m_pRenderer->DrawScreenTextScaled(restartText.c_str(),
+        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2),
+        1.0f,
+        Colors::Black);
+
+    m_pRenderer->EndFrame();
+}
+
 
 void CGame::RenderPause() {
     m_pRenderer->BeginFrame(); // Required before rendering
@@ -337,6 +359,16 @@ void CGame::ProcessFrame() {
     }
     else if (m_eGameState == GameState::GameOver) {
         RenderGameOver();
+        if (m_pKeyboard->TriggerDown(VK_RETURN)) {
+            m_eGameState = GameState::Playing;
+            BeginGame();
+
+            // Restart music
+            //m_pAudio->loop(eSound::Background_music);
+        }
+    }
+    else if (m_eGameState == GameState::Victory) {
+        RenderVictory();
         if (m_pKeyboard->TriggerDown(VK_RETURN)) {
             m_eGameState = GameState::Playing;
             BeginGame();

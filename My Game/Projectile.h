@@ -14,6 +14,7 @@ public:
     Vector2 m_direction;
     projectileTypes m_type;
     float lifeTime;
+    bool isPiercing = false;
 
     void createShape();
 protected:

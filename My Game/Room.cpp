@@ -17,6 +17,13 @@ Room::Room(char* mapFile) {
 	MakeRoom();
 }
 
+Room::~Room() {
+    for (size_t i = 0; i < m_rHeight; i++)
+        delete[] m_chMap[i];
+
+    delete[] m_chMap;
+}
+
 void Room::MakeRoom() {
     if (m_chMap != nullptr) { //unload any previous maps
         for (size_t i = 0; i < m_rHeight; i++)

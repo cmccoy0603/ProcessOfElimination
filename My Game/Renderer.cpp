@@ -33,6 +33,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Line, "line");
     Load(eSprite::Background_image, "background_image");
     Load(eSprite::Main_menu_image, "main_menu_image");
+    Load(eSprite::Victory_menu_image, "victory_menu_image");
     Load(eSprite::Death_Image, "death_image");
     Load(eSprite::Tile, "tile");
     Load(eSprite::Smoke, "smoke");
