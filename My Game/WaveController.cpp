@@ -35,10 +35,30 @@ eGameObjects WaveController::getRandomEnemy() {
 
 }
 
-void WaveController::spawnEnemies() {
-	waveNumber++;
-	waveNumber = std::min(7, waveNumber);
-	for (int i = 0; i < waveNumber; i++) {
+//Should get called by each room. Spawns a number of waves in the room for the player to fight
+void WaveController::startWave(int numWaves) {
+	printf("Starting %i waves!\n", numWaves);
+	//If a wave starts, the players energy needs to go to max. Surely
+	m_pPlayer->rechargeEnergy();
+
+	//Set up the stuff for the waves to spawn
+	currWave = numWaves;
+	waveActive = true;
+	//Spawn the first one
+	waveSpawn();
+}
+
+void WaveController::waveSpawn() {
+	currWave--;
+	if (!waveActive) {
+		return;
+	}
+	if (currWave == 0) {
+		printf("The room is over\n");
+		waveActive = false;
+		//Tell the room manager that its all over
+	}
+	for (int i = 0; i < m_pRandom->randn(5, 9); i++) {
 		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
 		if (pos == nullptr) {
 			continue;
@@ -46,15 +66,14 @@ void WaveController::spawnEnemies() {
 		m_pObjectManager->create(getRandomEnemy(), *(pos));
 		enemyCount++;
 	}
+	
 }
 
-
-void WaveController::enemyDeath()
-{
+//Gets called when an enemy gets killed
+void WaveController::enemyDeath() {
 	enemyCount--;
-}
-
-void WaveController::move() {
-	if (enemyCount == 0)
-		spawnEnemies();
+	printf("Enemy died! Now we have %i enemies remaining\n", enemyCount);
+	if (enemyCount <= 0) {
+		waveSpawn();
+	}
 }

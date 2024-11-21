@@ -130,7 +130,10 @@ void CObjectManager::clear() {
 } //clear
 
 void CObjectManager::draw() {
-    m_pTileManager->Draw(eSprite::Tile);
+    for (Room* room : m_pRoomManager->GetAllRooms()) {
+        room->Draw(eSprite::Tile);
+    }
+    
 
     for (auto const& p : m_stdObjectList) //for each object
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite

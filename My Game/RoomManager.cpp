@@ -72,7 +72,7 @@ void RoomManager::CreateRooms() {
 
 	//Now make it?
 	//I guess just attempt to plug in everything else
-	Room* biggestRoom = generateRoom(roomToStart->type, m_vWinCenter);
+	Room* biggestRoom = generateRoom(roomTypes::NORMAL, m_vWinCenter);
 	biggestRoom->type = roomToStart->type;
 	//Put it in the map and the list
 	roomsToNodes.emplace(biggestRoom, roomToStart);
@@ -119,15 +119,15 @@ void RoomManager::CreateRooms() {
 		printf("Intersected\n");
 		//Now try to get the center position of the next room
 		//Pick a random door from the biggestRoom
-		Vector2 door = GetRandomDoor(biggestRoom);
+		door = GetRandomDoor(biggestRoom);
 
 		//Find which direction it is?
-		roomEdges direction = biggestRoom->edgeMap[door];
+		direction = biggestRoom->edgeMap[door];
 
 
-		float room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-		Vector2 startCenter = door;
-		int offset = m_fTileSize * 6;
+		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
+		startCenter = door;
+		offset = m_fTileSize * 6;
 
 		switch (direction) {
 		case roomEdges::TOP:
@@ -151,9 +151,94 @@ void RoomManager::CreateRooms() {
 		numTries--;
 	}
 
-	//Put it into the list
 	floorRooms.push_back(startRoom);
+	startRoom->type = graphStart->type;
 	roomsToNodes.emplace(startRoom, graphStart);
+
+	//Remove the door from the door list
+	biggestRoom->RemoveDoorPosition(door);
+
+	//Now make the boss room
+	//Just make the start room (change in the future)
+	Room* bossRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
+
+	//Now try to get the center position of the next room
+	//Pick a random door from the biggestRoom
+	door = GetRandomDoor(biggestRoom);
+
+	//Find which direction it is?
+	direction = biggestRoom->edgeMap[door];
+
+	room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
+	Vector2 bossCenter = door;
+	offset = m_fTileSize * 6;
+
+	switch (direction) {
+	case roomEdges::TOP:
+		bossCenter.y += room2Width + offset;
+		break;
+	case roomEdges::RIGHT:
+		bossCenter.x += room2Width + offset;
+		break;
+	case roomEdges::LEFT:
+		bossCenter.x -= (room2Width + offset);
+		break;
+	case roomEdges::BOTTOM:
+		bossCenter.y -= (room2Width + offset);
+		break;
+	default:
+		break;
+	}
+
+	bossRoom->centerPos = bossCenter;
+	bossRoom->MakeBoundingBoxes();
+	numTries = 10;
+
+	while ((bossRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) && (bossRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) && numTries >= 0) {
+		printf("Intersected\n");
+		//Now try to get the center position of the next room
+		//Pick a random door from the biggestRoom
+		door = GetRandomDoor(biggestRoom);
+
+		//Find which direction it is?
+		direction = biggestRoom->edgeMap[door];
+
+		room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
+		bossCenter = door;
+		offset = m_fTileSize * 6;
+
+		switch (direction) {
+		case roomEdges::TOP:
+			bossCenter.y += room2Width + offset;
+			break;
+		case roomEdges::RIGHT:
+			bossCenter.x += room2Width + offset;
+			break;
+		case roomEdges::LEFT:
+			bossCenter.x -= (room2Width + offset);
+			break;
+		case roomEdges::BOTTOM:
+			bossCenter.y -= (room2Width + offset);
+			break;
+		default:
+			break;
+		}
+
+		bossRoom->centerPos = bossCenter;
+		bossRoom->MakeBoundingBoxes();
+		numTries--;
+	}
+
+	//Remove the door from the door list
+	biggestRoom->RemoveDoorPosition(door);
+
+	//Now get another door to spawn the boss room
+
+	//Put it into the list
+	floorRooms.push_back(bossRoom);
+	RoomNode* bossNode = new RoomNode(roomTypes::BOSS);
+	bossRoom->type = bossNode->type;
+	roomsToNodes.emplace(bossRoom, bossNode);
 }
 
 //This function returns the width and height of the floor (the size?)
@@ -220,20 +305,20 @@ Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
 	Room* room;
 	string textFile;
 	switch (type) {
-		case roomTypes::START:
-			textFile = "Media\\Maps\\rooms\\start_room.txt";
-			break;
-		case roomTypes::NORMAL:
-			textFile = "Media\\Maps\\rooms\\normal_room.txt";
-			break;
-		case roomTypes::LARGE:
-			textFile = "Media\\Maps\\rooms\\large_room.txt";
-			break;
-		case roomTypes::BOSS:
-			textFile = "Media\\Maps\\rooms\\start_room.txt";
-			break;
-		default:
-			break;
+	case roomTypes::START:
+		textFile = "Media\\Maps\\rooms\\start_room.txt";
+		break;
+	case roomTypes::NORMAL:
+		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		break;
+	case roomTypes::LARGE:
+		textFile = "Media\\Maps\\rooms\\large_room.txt";
+		break;
+	case roomTypes::BOSS:
+		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		break;
+	default:
+		break;
 
 	}
 	//Copy to a normal char*
@@ -265,6 +350,8 @@ Vector2 RoomManager::GetRandomDoor(Room* room) {
 	int randomIndex = m_pRandom->randn(0, room->GetDoorPositions().size() - 1);
 	return room->GetDoorPositions().at(randomIndex);
 }
+
+
 
 void RoomManager::MakeGraph() {
 	//Start node

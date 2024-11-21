@@ -15,15 +15,16 @@ class WaveController :
 	public LComponent,
 	public CCommon {
 private:
-	int waveNumber = 4;
 	int enemyType;
+	int currWave;
+	bool waveActive = false;
+	void waveSpawn();
 
 public:
 	int enemyCount = 0;
 	WaveController();
-	void spawnEnemies();
+	void startWave(int numWaves);
 	eGameObjects getRandomEnemy();
-	void move();
 	void enemyDeath();
 };
 

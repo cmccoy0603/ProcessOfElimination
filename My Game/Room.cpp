@@ -11,6 +11,8 @@
 
 #define TAB_WIDTH 4
 
+using namespace std;
+
 Room::Room(char* mapFile) {
 	fileName = mapFile;
 	MakeRoom();
@@ -25,6 +27,8 @@ void Room::MakeRoom() {
     } //if
 
     FILE* input; //input file handle
+
+    tileSize = m_pRoomManager->getTileSize();
 
     //Open a file stream
     fstream file;
@@ -109,6 +113,9 @@ void Room::MakeRoom() {
     }
 
     PrintMap();
+
+    roomCenterX = m_rWidth / 2;
+    roomCenterY = m_rHeight / 2;
 
     file.close();
 }
@@ -340,16 +347,29 @@ void Room::MakeWalls() {
 }
 
 void Room::EnterRoom() {
-    printf("ENTERED THE ROOM!!!!\n");
     if (!visited) {
-        printf("Not visited\n");
         visited = true;
         //Lock doors
         //Spawn enemies
         if (type == roomTypes::NORMAL || type == roomTypes::LARGE) {
-            printf("Spawning enemies\n");
-            m_pWaveController->spawnEnemies();
+            //Spawn the enemies
+            m_pWaveController->startWave(1);
+
+            //Also spawn in a chest to be opened during the fight
+            roomChest = (Chest*) m_pObjectManager->createPickup(eGameObjects::Chest, *(getFloorPos()));
         }
+
+        //If its a boss room spawn the boss in the center and yeah
+        if (type == roomTypes::BOSS) {
+            printf("BOSS ROOOOOOOOOOM!\n");
+        }
+    }
+}
+
+void Room::ExitRoom() {
+    //Kill the chest if the player exits the room?
+    if (roomChest != nullptr) {
+        roomChest->kill();
     }
 }
 
@@ -366,7 +386,7 @@ void Room::PrintMap() {
 //Gets a random position in the tile map that is a floor position
 Vector2* Room::getFloorPos() {
     bool isValid = false;
-    int count = 500;
+    int count = 100;
     int randomRow = m_pRandom->randn(0, m_rHeight - 1);
     int randomCol = m_pRandom->randn(0, m_rWidth - 1);
     //Try to get a valid location for count number of times
@@ -384,10 +404,7 @@ Vector2* Room::getFloorPos() {
         count--;
     }
 
-    //Mak sure row bottom left is (0,0)
-    int flippedRow = m_rHeight - 1 - randomRow;
-
-    Vector2* pos = isValid ? getWorldCoord(flippedRow, randomCol) : nullptr;
+    Vector2* pos = isValid ? getWorldCoord(randomRow, randomCol) : nullptr;
 
     printf("Found valid floor at Row: %d Column: %d\n", randomRow, randomCol);
     if (isValid) {
@@ -406,12 +423,60 @@ Vector2* Room::getWorldCoord(int row, int column) {
     }
     float t = m_pRoomManager->getTileSize();
 
-    float x = column * t;
-    float y = row * t;
+    float x = (column - roomCenterX) * tileSize + centerPos.x;
+    float y = (roomCenterY - row) * tileSize + centerPos.y;
 
     //Also push them to the center of the tile
     x += (t) / 2;
     y += (t) / 2;
 
     return new Vector2(x, y);
+}
+
+void Room::Draw(eSprite t) {
+    LSpriteDesc2D desc; //sprite descriptor for tile
+    desc.m_nSpriteIndex = (UINT)t; //sprite index for tile
+
+    const int w = (int)ceil(m_nWinWidth / tileSize) + 2; //width of window in tiles, with 2 extra
+    const int h = (int)ceil(m_nWinHeight / tileSize) + 2; //height of window in tiles, with 2 extra
+
+    //printf("Window width %i Window Height %i\n", w, h);
+
+    const Vector2 campos = m_pRenderer->GetCameraPos(); //camera position
+
+    const Vector2 topLeftCorner = campos + 0.5f * m_nWinWidth * Vector2(-1.0f, 1.0f); // top-left corner of the view
+
+    //Get the center index of the map based off of the center position in world space
+    const Vector2 mapCenter = centerPos;
+
+    //Get the bounds for the camera (the indices)
+    const int left = std::max(0, roomCenterX + (int)(round((topLeftCorner.x - mapCenter.x) / tileSize)) - 1); // left bound
+    const int right = std::min(left + w, (int)m_rWidth - 1); // right bound
+    const int top = std::max(0, roomCenterY - (int)(round((topLeftCorner.y - mapCenter.y) / tileSize)) + 1); // top bound
+    const int bottom = std::min(top + h, (int)m_rHeight - 1); // bottom bound
+    
+    for(int i=top; i<=bottom; i++) //for each column
+      for(int j=left; j<=right; j++){ //for each row
+          desc.m_vPos.x = (j - roomCenterX) * tileSize + mapCenter.x;
+          desc.m_vPos.y = (roomCenterY - i) * tileSize + mapCenter.y;
+
+        switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
+          case 'F': desc.m_nCurrentFrame = 0; break; //floor
+          case 'W': desc.m_nCurrentFrame = 1; break; //wall
+          default:  desc.m_nCurrentFrame = 2; break; //empty tile
+        } //switch
+
+        m_pRenderer->Draw(&desc); //finally we can draw a tile
+      } //for
+      
+}
+
+void Room::RemoveDoorPosition(Vector2 pos) {
+    for (auto i = possibleDoorPositions.begin(); i != possibleDoorPositions.end(); i++) {
+        if ((*i) == pos) {
+            possibleDoorPositions.erase(i);
+            edgeMap.erase(pos);
+            return;
+        }
+    }
 }
