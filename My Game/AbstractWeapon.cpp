@@ -26,12 +26,13 @@ void AbstractWeapon::move() {
 
 void AbstractWeapon::shoot() {
     if (m_pPlayer->energy < energyCost) {
-        printf("Not enough energy to shoot!\n");
+        printf("Not enough energy to shoot! %f\n", m_pPlayer->energy);
         return;
     }
 
     // Drain energy
-    m_pPlayer->energy -= energyCost;
+
+    m_pPlayer->DecreaseEnergy(energyCost);
 
     // Reset the shot time
     shotTime = m_pTimer->GetTime();

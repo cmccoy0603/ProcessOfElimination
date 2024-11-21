@@ -58,6 +58,8 @@ public:
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }
     void ChangeHeldWeapon(int slot);
 
+    void DecreaseEnergy(float amt);
+
     void move(); 
     void CollisionResponse(CObject*);
 

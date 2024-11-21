@@ -59,7 +59,7 @@ void Player::move() {
         moveDirection.Normalize();
     }
 
-    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown) {
+    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown && energy >= 5) {
         dashing = true;
         b2ShapeId shapeId;
         b2Body_GetShapes(bodyId, &shapeId, 1);
@@ -71,7 +71,7 @@ void Player::move() {
         m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
         m_fAlpha = 0.2;
         m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
-        energy -= 5;
+        DecreaseEnergy(5);
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
@@ -139,7 +139,7 @@ void Player::CollisionResponse(CObject* obj) {
         if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
             if (energy > 0) {
                 takeDamage(proj->m_damage / 2);
-                energy -= 10;
+                DecreaseEnergy(10);
             }
             else {
                 takeDamage(proj->m_damage);
@@ -202,5 +202,9 @@ void Player::setDamageModifier(float modifier) {
 }
 float Player::getDamageModifier() const {
     return damageModifier;
+}
+
+void Player::DecreaseEnergy(float amt) {
+    energy = std::fmax(0, energy - amt);
 }
 
