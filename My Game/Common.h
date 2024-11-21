@@ -47,6 +47,7 @@ protected:
     static RoomManager* m_pRoomManager;
 
     static b2WorldId worldId;
+    static GameState* m_pGameState; 
 
 public:
     static float GetRadians(Vector2, Vector2);   ///< This function returns the angle of the second vector using the first vector as the origin
@@ -58,4 +59,7 @@ public:
     static float EaseInOut(float t);
     template <typename T> T GetRandomElement(const std::vector<T>& vec);    ///< Gets a random element from a vector
     static float lerp(float a, float b, float t);
+    static void SetGameState(GameState state) { if (m_pGameState) *m_pGameState = state; }
+    static GameState GetGameState() { return m_pGameState ? *m_pGameState : GameState::Playing; }
+    static void InitGameState(GameState* pGameState) { m_pGameState = pGameState; }
 }; //CCommon

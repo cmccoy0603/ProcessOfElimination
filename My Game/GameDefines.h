@@ -13,17 +13,19 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest,
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon,
   Size  //MUST BE LAST
 }; //eSprite
 
 enum class eSound {
-	Shoot, Damage, Dash,
+	Shoot, Damage, Dash, 
+	Clang, Grunt,
+	Background_music,
 	Size //MUST BE LAST
 }; //eSound
 
 enum class eGameObjects : UINT {
-	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Scrap, Battery, Chest, Bigbattery,  Size
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,  Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
@@ -49,7 +51,9 @@ enum collisionTypes {
 
 enum class GameState {
 	Menu,
-	Playing
+	GameOver,
+	Playing,
+	Paused,
 };
 
 enum hallwayType {

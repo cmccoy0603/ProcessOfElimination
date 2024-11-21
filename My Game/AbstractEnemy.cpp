@@ -19,7 +19,7 @@ AbstractEnemy::~AbstractEnemy() {
 
 void AbstractEnemy::createShape() {
     bodyId = b2CreateBody(worldId, &bodyDef);
-    b2Circle circle = { {0, 0}, 20.0 };
+    b2Circle circle = { {0, 0}, 50.0*m_fXScale };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::Enemies;
     shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles;

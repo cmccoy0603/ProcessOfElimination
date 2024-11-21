@@ -170,3 +170,14 @@ protected:
     int numShots;
     float spread;
 }; //Shotgun Shoot Behavior
+
+class SpiralShoot : public ShootBehavior {
+public:
+    SpiralShoot(float period, float delay, float speed, float damage, AbstractEnemy* self, projectileTypes type, float angleIncrement);
+    void BehaviorAction() override;
+
+private:
+    float angleIncrement;
+    float currentAngle;
+	float totalAngle;
+};

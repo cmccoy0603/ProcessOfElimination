@@ -16,7 +16,7 @@ void UIManager::draw() {
 	drawHealth();
 	drawBattery();
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
-    drawShop();
+    //drawShop();
 }
 
 void UIManager::drawScrap() {
@@ -28,51 +28,101 @@ void UIManager::drawScrap() {
     //get how wide it'd be if we displayed it
     float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
     //calculate padding from the right hand side of the screen
-    float topPadding = 30;   ///<Just some arbitrary number for how far from the tp[ it should be
+    float topPadding = 0;   ///<Just some arbitrary number for how far from the tp[ it should be
     float rightPadding = (m_nWinWidth - width) - 40;    ///<Get how far from the right side to start displaying. And some other arbitrary padding
    
 
-    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); //draw to screen and set text color to white
-}
-/*
-void UIManager::drawEnergy() {
-    float energyBarWidth = 200.0f;  // Width of the energy bar
-    float energyBarHeight = 20.0f;  // Height of the energy bar
-
-    // Adjust X and Y to be in the UI space
-    float energyBarX = m_nWinWidth - energyBarWidth - 40;  // X position on the screen
-    float energyBarY = 60;  // Y position on the screen (space for UI elements like scrap)
-
-    // Draw the background of the energy bar (gray color)
-    m_pRenderer->DrawRectangle(Vector2(energyBarX + energyBarWidth / 2, energyBarY + energyBarHeight / 2), energyBarWidth, energyBarHeight); // Background box
-
-    // Calculate the width of the filled portion based on the player's energy
-    float filledEnergyWidth = energyBarWidth * (m_pPlayer->energy / 100.0f);  // Assuming energy is between 0 and 100
-    m_pRenderer->DrawRectangle(Vector2(energyBarX + filledEnergyWidth / 2, energyBarY + energyBarHeight / 2), filledEnergyWidth, energyBarHeight); // Filled portion
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::Black); //draw to screen and set text color to white
 }
 
 
 void UIManager::drawHealth() {
-    float healthBarWidth = 200.0f;  // Width of the health bar
-    float healthBarHeight = 20.0f;  // Height of the health bar
+    // Constants for health bar appearance
+    float healthBarWidth = 200.0f;
+    float healthBarHeight = 20.0f;
 
-    // Adjust X and Y to be in the UI space
-    float healthBarX = m_nWinWidth - healthBarWidth - 760;  // X position on the screen
-    float healthBarY = 10;  // Y position on the screen (space for other UI elements)
+    // Position the health bar in the top left corner
+    float healthBarX = -500.0f;  // Left margin
+    float healthBarY = 350.0f;  // Top margin
 
-    // Draw the background of the health bar (dark red color)
-    m_pRenderer->DrawRectangle(Vector2(healthBarX + healthBarWidth / 2, healthBarY + healthBarHeight / 2), healthBarWidth, healthBarHeight); // Background box
+    // Draw the background bar outline (black)
+    m_pRenderer->DrawScreenRectangle(
+        Vector2(healthBarX + (healthBarWidth / 2), healthBarY + (healthBarHeight / 2)),
+        healthBarWidth,
+        healthBarHeight,
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
+    );
 
-    // Calculate the width of the filled portion based on the player's health
-    float filledHealthWidth = healthBarWidth * (m_pPlayer->gethealth() / 100.0f);  // Assuming health is between 0 and 100
-    m_pRenderer->DrawRectangle(Vector2(healthBarX + filledHealthWidth / 2, healthBarY + healthBarHeight / 2), filledHealthWidth, healthBarHeight); // Filled portion
+    // Calculate filled portion of health bar
+    float healthPercentage = m_pPlayer->gethealth() / 100.0f;  // Assuming max health is 100
+    float filledHealthWidth = healthBarWidth * healthPercentage;
+
+    // Fill the bar with red
+    if (healthPercentage > 0) {
+        m_pRenderer->DrawHealth(
+            Vector2(healthBarX + (filledHealthWidth / 2), healthBarY + (healthBarHeight / 2)),
+            filledHealthWidth,
+            healthBarHeight,
+            Vector4(1.0f, 0.0f, 0.0f, 1.0f)  // Bright red
+        );
+    }
+
+    // Draw health text
+    std::wstring healthText = L"Health: " + std::to_wstring((int)m_pPlayer->gethealth());
+    m_pRenderer->DrawScreenTextScaled(
+        healthText.c_str(),
+        Vector2(healthBarX + healthBarWidth + 10, healthBarY),
+        1.0f,
+        Colors::White
+    );
 }
-*/
+
+void UIManager::drawEnergy() {
+    // Constants for energy bar appearance
+    float energyBarWidth = 200.0f;
+    float energyBarHeight = 20.0f;
+
+    // Position the energy bar below the health bar in the top left corner
+    float energyBarX = -500.0f;  // Same left margin as health bar
+    float energyBarY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+
+    // Draw the background bar outline (black)
+    m_pRenderer->DrawScreenRectangle(
+        Vector2(energyBarX + (energyBarWidth / 2), energyBarY + (energyBarHeight / 2)),
+        energyBarWidth,
+        energyBarHeight,
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
+    );
+
+    // Calculate filled portion of energy bar
+    float energyPercentage = m_pPlayer->energy / 100.0f;  // Assuming max energy is 100
+    float filledEnergyWidth = energyBarWidth * energyPercentage;
+
+    // Fill the bar with blue
+    if (energyPercentage > 0) {
+        m_pRenderer->DrawEnergy(
+            Vector2(energyBarX + (filledEnergyWidth / 2), energyBarY + (energyBarHeight / 2)),
+            filledEnergyWidth,
+            energyBarHeight,
+            Vector4(0.0f, 0.0f, 1.0f, 1.0f)  // Bright blue
+        );
+    }
+
+    // Draw energy text
+    std::wstring energyText = L"Energy: " + std::to_wstring(m_pPlayer->energy);
+    m_pRenderer->DrawScreenTextScaled(
+        energyText.c_str(),
+        Vector2(energyBarX + energyBarWidth + 10, energyBarY),
+        1.0f,
+        Colors::White
+    );
+}
 
 
 
 
 
+/*
 void UIManager::drawEnergy() {
    
     // Create the wide string we want to display
@@ -85,6 +135,8 @@ void UIManager::drawEnergy() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
 }
+
+
 void UIManager::drawHealth() {
     
 
@@ -98,20 +150,23 @@ void UIManager::drawHealth() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
 }
+*/
 
 void UIManager::drawBattery() {
 
-
+    //m_pRenderer->DrawSprite(eSprite::Battery_Icon, Vector2(batteryIconX, batteryIconY), 0.5f);
     // Create the wide string we want to display
     std::wstring wideString = L"Batteries: " + std::to_wstring(m_pPlayer->getrecharge());
     // Get how wide it'd be if we displayed it
     float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
     // Calculate padding from the right-hand side of the screen
-    float topPadding = 40;   ///< Just some arbitrary number for how far from the top it should be
-    float rightPadding = (m_nWinWidth - width) - 885;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
+    float topPadding = 65;   ///< Just some arbitrary number for how far from the top it should be
+    float rightPadding = (m_nWinWidth - width) - 875;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
 
-    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 0.8f, Colors::Black); // Draw to screen and set text color to white
 }
+
+
 //This function initializes the shop basically. Any changes made to the shop UI need to be made here
 //This is currently just a wireframe function that isn't what we want to do later, just for milestone 1
 void UIManager::calcShop() {
@@ -154,7 +209,7 @@ void UIManager::drawShop() {
     //Loop through the shop items to be drawn
     for (auto i = itemsInShop.begin(); i != itemsInShop.end(); i++) {
         //Draw the text
-        m_pRenderer->DrawScreenTextScaled((*i)->GetText().c_str(), drawPos, textScale, Colors::White); //draw to screen and make text white
+        m_pRenderer->DrawScreenTextScaled((*i)->GetText().c_str(), drawPos, textScale, Colors::Black); //draw to screen and make text white
 
         //Draw the box (IDK how to do this and maybe its not necessary?)
         //Vector2 boxCenter(drawPos.x + (shopItemWidth / 2.0f), drawPos.y);

@@ -166,6 +166,7 @@
   <ItemGroup>
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
+    <ClCompile Include="AudioManager.cpp" />
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="BigBattery.cpp" />
@@ -176,6 +177,7 @@
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="RatBoss.cpp" />
     <ClCompile Include="Rifle.cpp" />
     <ClCompile Include="Room.cpp" />
     <ClCompile Include="RoomManager.cpp" />
@@ -199,6 +201,7 @@
   <ItemGroup>
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
+    <ClInclude Include="AudioManager.h" />
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="BigBattery.h" />
@@ -209,6 +212,7 @@
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="RatBoss.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Rifle.h" />
     <ClInclude Include="Room.h" />

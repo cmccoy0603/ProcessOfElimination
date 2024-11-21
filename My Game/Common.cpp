@@ -22,6 +22,8 @@ LParticleEngine2D* CCommon::m_pParticleEngine = nullptr;
 CTileManager* CCommon::m_pTileManager = nullptr;
 RoomManager* CCommon::m_pRoomManager = nullptr;
 
+GameState* CCommon::m_pGameState = nullptr;
+
 b2WorldId CCommon::worldId = { 0, 0 };
 
 

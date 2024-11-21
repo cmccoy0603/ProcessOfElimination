@@ -26,5 +26,10 @@ public:
 	void startWave(int numWaves);
 	eGameObjects getRandomEnemy();
 	void enemyDeath();
+
+	void Reset() {
+		waveNumber = 0;    // Reset wave number to start from the beginning
+		enemyCount = 0;    // Reset enemy count
+	}
 };
 

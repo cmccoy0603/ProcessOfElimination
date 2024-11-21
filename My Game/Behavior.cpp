@@ -252,5 +252,20 @@ void ShotgunShoot::BehaviorAction() {
 
 		Projectile* proj = m_pObjectManager->spawnProjectile(projectileTypes::Basic, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
 	}
-
+}
+SpiralShoot::SpiralShoot(float period, float delay, float speed, float damage, AbstractEnemy* self, projectileTypes type, float angleIncrement)
+	: ShootBehavior(period, delay, speed, damage, self, type), angleIncrement(angleIncrement), currentAngle(0) {
+}
+void SpiralShoot::BehaviorAction() {
+	if (totalAngle >= 360.0f) {
+		// Reset the angle and total angle to start a new spiral
+		currentAngle = 0;
+		totalAngle = 0;
+		return;
+	}
+	float rads = XMConvertToRadians(currentAngle);
+	Vector2 velocity = Vector2(cosf(rads), sinf(rads));
+	velocity.Normalize();
+	Projectile* proj = m_pObjectManager->spawnProjectile(projType, enemy->m_vPos, enemy, velocity * projectileSpeed, projDamage);
+	currentAngle += angleIncrement;
 }
