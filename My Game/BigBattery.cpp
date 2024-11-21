@@ -4,8 +4,10 @@
 #include "ComponentIncludes.h"
 
 BigBattery::BigBattery(const Vector2& pos) :
-    PickupableObject(eSprite::Ball, pos, true, 100, 10) {
-    m_f4Tint = XMFLOAT4(Colors::Blue); //Make it green
+    PickupableObject(eSprite::Battery_Icon, pos, true, 100, 10) {
+	m_fXScale = 0.3f;
+	m_fYScale = 0.3f;
+    //m_f4Tint = XMFLOAT4(Colors::Blue); //Make it green
 	isPulled = false;
 }
 
