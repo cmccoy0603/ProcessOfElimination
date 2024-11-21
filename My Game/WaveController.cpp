@@ -48,6 +48,12 @@ void WaveController::startWave(int numWaves) {
 	waveSpawn();
 }
 
+void WaveController::startBoss(eGameObjects type, Vector2& pos) {
+	m_pObjectManager->create(eGameObjects::Rat_Boss, pos);
+	bossCount++;
+	bossActive = true;
+}
+
 void WaveController::waveSpawn() {
 	currWave--;
 	if (!waveActive) {
@@ -75,5 +81,12 @@ void WaveController::enemyDeath() {
 	printf("Enemy died! Now we have %i enemies remaining\n", enemyCount);
 	if (enemyCount <= 0) {
 		waveSpawn();
+	}
+}
+
+void WaveController::bossDeath() {
+	bossCount--;
+	if (bossCount <= 0) {
+		printf("Floor over, lets wrap it up folks\n");
 	}
 }

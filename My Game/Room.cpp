@@ -361,7 +361,7 @@ void Room::EnterRoom() {
 
         //If its a boss room spawn the boss in the center and yeah
         if (type == roomTypes::BOSS) {
-            printf("BOSS ROOOOOOOOOOM!\n");
+            m_pWaveController->startBoss(eGameObjects::Rat_Boss, centerPos);
         }
     }
 }

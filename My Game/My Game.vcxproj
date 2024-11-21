@@ -164,6 +164,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AbstractBoss.cpp" />
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="AudioManager.cpp" />
@@ -199,6 +200,7 @@
     <ClCompile Include="WaveController.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AbstractBoss.h" />
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="AudioManager.h" />

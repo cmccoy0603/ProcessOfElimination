@@ -317,7 +317,6 @@ void CGame::ProcessFrame() {
             b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
             FollowCamera();
             m_pObjectManager->move();
-            m_pWaveController->move();
             });
 
         RenderFrame(); // Render a frame of animation

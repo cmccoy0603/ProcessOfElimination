@@ -1,10 +1,10 @@
 #pragma once
 
 
-#include "AbstractEnemy.h"
+#include "AbstractBoss.h"
 #include "GameDefines.h"
 
-class RatBoss : public AbstractEnemy {
+class RatBoss : public AbstractBoss {
 public:
     RatBoss(const Vector2& position);
    
