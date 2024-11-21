@@ -32,6 +32,7 @@ private:
 
 public:
 	Room(char*);
+	~Room();
 	size_t m_rWidth;	///<The width of the room (in tiles not pixels)
 	size_t m_rHeight;	///<The height of the room in tiles
 

@@ -41,6 +41,7 @@ class CGame:
     ~CGame(); ///< Destructor.
     void RenderGameOver();
     void RenderPause();
+    void RenderVictory();
     void LoadSounds(); ///< Load sounds.
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.

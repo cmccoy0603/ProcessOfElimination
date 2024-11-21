@@ -19,6 +19,7 @@ class RoomManager :
 public:
 	RoomManager(size_t tileSize);
 	~RoomManager();
+	void clear();
 	bool GenerateFloor();	///<Generates a floor for the map. Takes an optional int (num rooms)
 	void CreateRooms();		///<Creates rooms based off of the directed graph
 	std::vector<Room*> GetAllRooms() { return floorRooms; }
@@ -59,7 +60,9 @@ private:
 	void dfsFindCycles(RoomNode* node, unordered_set<RoomNode*>& visited, stack<RoomNode*>& path, vector<vector<RoomNode*>>& cycles, unordered_set<string>& uniqueCycles);	///< The algorithm to find the cycles
 	RoomNode* getHighestDegree(RoomNode* start);
 	vector<vector<RoomNode*>> graphCycles;
-	RoomNode* graphStart;
+	RoomNode* graphStart = nullptr;
+	void deleteGraph(RoomNode* start, std::unordered_set<RoomNode*>& visited);
+	void deleteGraph(RoomNode* start);
 
 };
 

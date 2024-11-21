@@ -19,6 +19,22 @@ RoomManager::~RoomManager() {
 		delete room;
 	}
 	floorRooms.clear();
+	graphCycles.clear();
+	roomsToNodes.clear();
+	deleteGraph(graphStart);
+	graphCycles.clear();
+}
+
+void RoomManager::clear() {
+	for (Room* room : floorRooms) {
+		delete room;
+	}
+	floorRooms.clear();
+	graphCycles.clear();
+	roomsToNodes.clear();
+	deleteGraph(graphStart);
+	graphCycles.clear();
+	graphStart = nullptr;
 }
 
 //Generates the floor for the current floor. Should create a lot of rooms, put them in the room map, and then
@@ -706,4 +722,32 @@ void RoomManager::dfsFindCycles(RoomNode* node, unordered_set<RoomNode*>& visite
 	}
 
 	path.pop();
+}
+
+//This function recursively deletes room nodes. Yippee
+void RoomManager::deleteGraph(RoomNode* node, std::unordered_set<RoomNode*>& visited) {
+	//We dont want to revisit a node
+	if (!node || visited.count(node)) {
+		return;
+	}
+
+	//Mark it so we don't visit it again
+	visited.insert(node);
+
+	//Recursively delete all neighbors
+	for (RoomNode* neighbor : node->directedRooms) {
+		deleteGraph(neighbor, visited);
+	}
+
+	//Delete the current node
+	delete node;
+}
+
+//Main function to delete the graph
+void RoomManager::deleteGraph(RoomNode* startNode) {
+	if (startNode == nullptr) {
+		return;
+	}
+	std::unordered_set<RoomNode*> visited;
+	deleteGraph(startNode, visited);
 }
