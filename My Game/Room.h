@@ -3,7 +3,6 @@
 #include "Common.h"
 #include <Component.h>
 #include <Settings.h>
-#include <Shape.h>
 #include <map>
 #include "Chest.h"
 

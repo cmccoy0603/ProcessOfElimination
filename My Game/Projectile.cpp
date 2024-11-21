@@ -2,6 +2,8 @@
 #include "Player.h"
 #include "ComponentIncludes.h"
 #include "ObjectManager.h"
+#include "Particle.h"
+#include "ParticleEngine.h"
 #include "box2d/box2d.h"
 
 Projectile::Projectile(float damage, float speed, const Vector2& position, const Vector2& direction, projectileTypes type)
@@ -45,6 +47,18 @@ void Projectile::move() {
 void Projectile::CollisionResponse(CObject* pObj) {
     CObject::CollisionResponse(pObj);
     if (!m_bDead) {
+        LParticleDesc2D d;
+
+        d.m_nSpriteIndex = (UINT)eSprite::Smoke;
+        d.m_vPos = m_vPos;
+        d.m_fLifeSpan = 0.5f;
+        d.m_fMaxScale = 0.5f;
+        d.m_fScaleInFrac = 0.2f;
+        d.m_fFadeOutFrac = 0.8f;
+        d.m_fScaleOutFrac = d.m_fFadeOutFrac;
+
+        m_pParticleEngine->create(d); //create particle
+
         onDeath();  ///<Kill the projectile by calling onDeath :)
     }
 }

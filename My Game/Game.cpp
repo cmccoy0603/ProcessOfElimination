@@ -86,6 +86,8 @@ void CGame::Release(){
 /// program.
 
 void CGame::BeginGame(){
+    m_pParticleEngine->clear();
+
     b2WorldDef worldDef = b2DefaultWorldDef();
     //any changes to the world parameters go here
     worldDef.maximumLinearVelocity = 9999.0;
@@ -278,6 +280,7 @@ void CGame::RenderFrame(){
 
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();
+  m_pParticleEngine->Draw();
   //DisplayPos();
 
 
@@ -317,6 +320,7 @@ void CGame::ProcessFrame() {
             b2World_Step(worldId, m_pTimer->GetFrameTime(), 4);
             FollowCamera();
             m_pObjectManager->move();
+            m_pParticleEngine->step();
             });
 
         RenderFrame(); // Render a frame of animation
