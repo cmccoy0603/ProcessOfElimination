@@ -27,6 +27,7 @@ protected:
     b2BodyDef bodyDef;
     b2ShapeDef shapeDef;
     bool shapeCreated = false;
+    BoundingBox m_aAbb;
 
 private:
     Vector2 m_vSpriteOffset;
@@ -45,7 +46,11 @@ public:
 
     virtual void createShape();
 
+    BoundingBox getBounds() { return m_aAbb; }
+
     teams team;
 
     b2BodyId bodyId;
+
+
 }; //CObject#pragma once

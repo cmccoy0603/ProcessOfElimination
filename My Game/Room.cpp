@@ -6,6 +6,8 @@
 #include <Shape.h>
 #include <map>
 #include <fstream>
+#include <Random.h>
+#include "WaveController.h"
 
 #define TAB_WIDTH 4
 
@@ -115,7 +117,6 @@ void Room::MakeRoom() {
 void Room::MakeBoundingBoxes() {
     m_vecWalls.clear(); //no walls yet
 
-    CAabb2D cAabb;
     BoundingBox aabb; //current bounding box
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
 
@@ -160,8 +161,7 @@ void Room::MakeBoundingBoxes() {
             } //while
 
             if (!bSingleTile) //skip this wall if it is a single tile
-                cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
-                m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+                m_vecWalls.push_back(aabb); //add horizontal wall to the list
         } //while
 
         pos.y -= t; //next row
@@ -199,8 +199,7 @@ void Room::MakeBoundingBoxes() {
             } //while
 
             if (!bSingleTile) //skip this wall if it is a single tile
-                cAabb = CAabb2D(Vector2(aabb.Center.x - aabb.Extents.x, aabb.Center.y + aabb.Extents.y), Vector2(aabb.Center.x + aabb.Extents.x, aabb.Center.y - aabb.Extents.y));
-                m_vecWalls.push_back(cAabb); //add horizontal wall to the list
+                m_vecWalls.push_back(aabb); //add horizontal wall to the list
         } //while
 
         pos.x += t; //next column
@@ -220,8 +219,7 @@ void Room::MakeBoundingBoxes() {
                     )
                 ) {
                 b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-                cAabb = CAabb2D(Vector2(b.Center.x - b.Extents.x, b.Center.y + b.Extents.y), Vector2(b.Center.x + b.Extents.x, b.Center.y - b.Extents.y));
-                m_vecWalls.push_back(cAabb); //add single-tile wall to the list
+                m_vecWalls.push_back(aabb); //add single-tile wall to the list
             } //if
 
             pos.x += t; //next column
@@ -232,12 +230,9 @@ void Room::MakeBoundingBoxes() {
     } //for
 
     //Make the bounding box for the whole room.
-    Vector2 topLeft = Vector2(centerPos.x - (m_rWidth * t) / 2, centerPos.y + (m_rHeight * t) / 2);
-    Vector2 bottomRight = Vector2(centerPos.x + (m_rWidth * t) / 2, centerPos.y - (m_rHeight * t) / 2);
-    roomBounds = CAabb2D(topLeft, bottomRight);
     m_aAbb = BoundingBox();
     m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2(m_rWidth / 2 * m_pRoomManager->getTileSize(), m_rHeight / 2 * m_pRoomManager->getTileSize()));
+    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
 
 
     //Make the walls for the room
@@ -323,64 +318,38 @@ void Room::MakeDoors() {
 
 //Draw bounding boxes for the walls
 void Room::DrawBoundingBoxes() {
-    for (auto& p : m_vecWalls)
-        m_pRenderer->DrawCShapeBox(p);
+    for (BoundingBox aabb : m_vecWalls) {
+        m_pRenderer->DrawBoundingBox(eSprite::GreenLine,aabb);
+    }
 } //DrawBoundingBoxes
 
 //Make the wall compound shapes and add them to the static collision list (suffer)
 void Room::MakeWalls() {
-    wallShapes.clear();
     //Make four line segments
-    CLineSegDesc lsSeg0;
-    lsSeg0.m_fElasticity = 0.1f;
-    lsSeg0.m_eMotionType = STATIC;
-    CLineSegDesc lsSeg1(lsSeg0);
-    CLineSegDesc lsSeg2(lsSeg0);
-    CLineSegDesc lsSeg3(lsSeg0);
-
-
+    //Make the wall compound shapes and add them to the static collision list (suffer)
     //Loop through the list of wall bounding boxes
     for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {
-        //Get the end points
-        Vector2 topLeft = (*i).GetTopLeft();
-        Vector2 bottomRight = (*i).GetBottomRt();
-        Vector2 topRight = Vector2(bottomRight.x, topLeft.y);
-        Vector2 bottomLeft = Vector2(topLeft.x, bottomRight.y);
-        Vector2 center = Vector2(topLeft.x - ((*i).GetWidth() / 2), topLeft.y - ((*i).GetHt() / 2));
-
-        //Set their end points
-        lsSeg0.SetEndPts(topLeft, topRight);
-        lsSeg1.SetEndPts(topLeft, bottomLeft);
-        lsSeg2.SetEndPts(bottomLeft, bottomRight);
-        lsSeg3.SetEndPts(topRight, bottomRight);
-
-        //Make the line shapes and add them to the list
-        CLineSeg* top = new CLineSeg(lsSeg0);
-        CLineSeg* left = new CLineSeg(lsSeg1);
-        CLineSeg* bottom = new CLineSeg(lsSeg2);
-        CLineSeg* right = new CLineSeg(lsSeg3);
-
-        //Give all of the lines a parent
-        WallShape* wall = new WallShape(center);
-
-        top->SetUserPtr(wall);
-        left->SetUserPtr(wall);
-        bottom->SetUserPtr(wall);
-        right->SetUserPtr(wall);
-
-        wallShapes.push_back(top);
-        wallShapes.push_back(left);
-        wallShapes.push_back(bottom);
-        wallShapes.push_back(right);
+        b2BodyDef wallDef = b2DefaultBodyDef();
+        wallDef.position = { (*i).Center.x, (*i).Center.y };
+        b2BodyId wallId = b2CreateBody(worldId, &wallDef);
+        b2Polygon wallBox = b2MakeBox((*i).Extents.x, (*i).Extents.y);
+        b2ShapeDef wallShape = b2DefaultShapeDef();
+        wallShape.filter.categoryBits = collisionTypes::Enviornment;
+        b2CreatePolygonShape(wallId, &wallShape, &wallBox);
     }
 }
 
 void Room::EnterRoom() {
     printf("ENTERED THE ROOM!!!!\n");
     if (!visited) {
+        printf("Not visited\n");
         visited = true;
         //Lock doors
         //Spawn enemies
+        if (type == roomTypes::NORMAL || type == roomTypes::LARGE) {
+            printf("Spawning enemies\n");
+            m_pWaveController->spawnEnemies();
+        }
     }
 }
 
@@ -392,4 +361,57 @@ void Room::PrintMap() {
         }
         printf("\n");
     }
+}
+
+//Gets a random position in the tile map that is a floor position
+Vector2* Room::getFloorPos() {
+    bool isValid = false;
+    int count = 500;
+    int randomRow = m_pRandom->randn(0, m_rHeight - 1);
+    int randomCol = m_pRandom->randn(0, m_rWidth - 1);
+    //Try to get a valid location for count number of times
+    while (!isValid && count > 0) {
+        if (m_chMap[randomRow][randomCol] == 'F') {
+            isValid = true;
+        }
+        else
+        {
+            //Get a new coord
+            randomRow = m_pRandom->randn(0, m_rHeight - 1);
+            randomCol = m_pRandom->randn(0, m_rWidth - 1);
+        }
+        //Decrement count
+        count--;
+    }
+
+    //Mak sure row bottom left is (0,0)
+    int flippedRow = m_rHeight - 1 - randomRow;
+
+    Vector2* pos = isValid ? getWorldCoord(flippedRow, randomCol) : nullptr;
+
+    printf("Found valid floor at Row: %d Column: %d\n", randomRow, randomCol);
+    if (isValid) {
+        printf("Valid location at X:%f Y:%f\n", pos->x, pos->y);
+    }
+    else {
+        printf("Not valid\n");
+    }
+    return pos;
+}
+
+//Converts m_cMap coordinate to a world cordinate
+Vector2* Room::getWorldCoord(int row, int column) {
+    if (row < 0 || row >= m_rHeight || column < 0 || column >= m_rWidth) {
+        return nullptr;
+    }
+    float t = m_pRoomManager->getTileSize();
+
+    float x = column * t;
+    float y = row * t;
+
+    //Also push them to the center of the tile
+    x += (t) / 2;
+    y += (t) / 2;
+
+    return new Vector2(x, y);
 }

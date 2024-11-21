@@ -20,10 +20,8 @@ private:
 	void MakeWalls();
 	void MakeDoors();
 
-	std::vector<CAabb2D> m_vecWalls; ///< Bounding boxes for the walls
-	std::vector<CShape*> wallShapes;
+	std::vector<BoundingBox> m_vecWalls; ///< Bounding boxes for the walls
 	std::vector<Vector2> possibleDoorPositions;	///<The world positions of the center of each door
-	CAabb2D roomBounds;	///<The whole room bound
 	BoundingBox m_aAbb;	///<The rooms bounding box but directX
 
 public:
@@ -31,12 +29,16 @@ public:
 	size_t m_rWidth;	///<The width of the room (in tiles not pixels)
 	size_t m_rHeight;	///<The height of the room in tiles
 
-	CAabb2D GetRoomBounds() { return roomBounds; }
+	roomTypes type;
+
+
+	Vector2* getFloorPos();    ///< Randomly gets a valid floor location
+	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
+
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
 	Vector2 centerPos;	///<Center of the room in world space
 
 	char** m_chMap = nullptr; ///< The character tile map of the room
-	std::vector<CShape*> GetRoomWalls() { return wallShapes; }
 	std::vector<Vector2> GetDoorPositions() { return possibleDoorPositions; }
 	std::map<Vector2, roomEdges> edgeMap;
 

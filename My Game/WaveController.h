@@ -15,7 +15,7 @@ class WaveController :
 	public LComponent,
 	public CCommon {
 private:
-	int waveNumber = 0;
+	int waveNumber = 4;
 	int enemyType;
 
 public:

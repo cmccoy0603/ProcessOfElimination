@@ -8,6 +8,7 @@
 #include <Random.h>
 #include <string>
 #include <limits>
+#include "box2d/box2d.h"
 
 RoomManager::RoomManager(size_t tileSize) {
 	m_fTileSize = (float)tileSize;
@@ -52,7 +53,9 @@ bool RoomManager::GenerateFloor() {
 	SetCurrentRoom(start);
 	//Set the players position
 	m_pPlayer->m_vPos = start->centerPos;
-	m_pPlayer->GetShape()->SetPos(start->centerPos);
+	b2Vec2 b2Pos = { start->centerPos.x, start->centerPos.y };
+	b2Rot rot = b2Body_GetRotation(m_pPlayer->bodyId);
+	b2Body_SetTransform(m_pPlayer->bodyId, b2Pos, rot);
 
 	//Load the tile map
 	m_pTileManager->LoadFloor();
@@ -70,6 +73,7 @@ void RoomManager::CreateRooms() {
 	//Now make it?
 	//I guess just attempt to plug in everything else
 	Room* biggestRoom = generateRoom(roomToStart->type, m_vWinCenter);
+	biggestRoom->type = roomToStart->type;
 	//Put it in the map and the list
 	roomsToNodes.emplace(biggestRoom, roomToStart);
 	floorRooms.push_back(biggestRoom);
@@ -164,9 +168,9 @@ void RoomManager::getFloorSize() {
 	//Loop through every room in the floor map
 	for (Room* room : floorRooms) {
 		//Get the rooms points
-		CAabb2D temp = room->GetRoomBounds();
-		Vector2 topLeftTemp = temp.GetTopLeft();
-		Vector2 bottomRightTemp = temp.GetBottomRt();
+		BoundingBox temp = room->GetDirectXBounds();
+		Vector2 topLeftTemp = Vector2(temp.Center.x - temp.Extents.x, temp.Center.y + temp.Extents.y);
+		Vector2 bottomRightTemp = Vector2(temp.Center.x + temp.Extents.x, temp.Center.y - temp.Extents.y);
 		Vector2 topRightTemp = Vector2(bottomRightTemp.x, topLeftTemp.y);
 		Vector2 bottomLeftTemp = Vector2(topLeftTemp.x, bottomRightTemp.y);
 		//Now compare them to the values and set them.

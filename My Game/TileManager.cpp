@@ -7,7 +7,6 @@
 #include "Renderer.h"
 #include "Random.h"
 #include "WallShape.h"
-#include <Compound.h>
 #include "RoomManager.h"
 #include "Room.h"
 
@@ -29,126 +28,6 @@ CTileManager::~CTileManager(){
 
   delete [] m_chMap;
 } //destructor
-
-/// Make the AABBs for the walls. Care is taken to use the longest horizontal
-/// and vertical AABBs possible so that there aren't so many of them.
-
-void CTileManager::MakeBoundingBoxes(){
-  m_vecWalls.clear(); //no walls yet
-
-  BoundingBox aabb; //current bounding box
-  const float t = m_fTileSize; //shorthand for tile width and height
-  const Vector3 vTileExtents = 0.5f*t*Vector3::One; //tile extents extended to 3D
-  BoundingBox b; //single-tile bounding box
-  b.Extents = vTileExtents; //bounding box extents cover a single tile
-
-  //horizontal walls with more than one tile
-
-  const Vector2 vstart(t/2, t*(m_nHeight - 0.5f)); //start position
-  Vector2 pos = vstart; //set current position to start position
-  
-  for(size_t i=0; i<m_nHeight; i++){ //for each row
-    size_t j = 0; //column index
-    pos.x = vstart.x; //set start position x coordinate
-
-    while(j < m_nWidth){ //for each column
-      while(j < m_nWidth && m_chMap[i][j] != 'W'){ //skip over non-wall entries
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //while
-
-      if(j < m_nWidth){ //found leftmost tile in a wall
-        aabb.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        aabb.Extents = vTileExtents; //bounding box extents
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //if
-
-      bool bSingleTile = true; //as far as we know, this is a single-tile wall
-
-      while(j < m_nWidth && m_chMap[i][j] == 'W'){ //for each adjacent wall tile
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        BoundingBox::CreateMerged(aabb, aabb, b); //merge b into aabb
-        bSingleTile = false; //the wall now has at least 2 tiles in it
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //while
-
-      if (!bSingleTile) { //skip this wall if it is a single tile
-          m_vecWalls.push_back(aabb); //add horizontal wall to the list
-      }
-    } //while
-
-    pos.y -= t; //next row
-  } //for
-
-  //vertical walls, the single tiles get caught here
-
-  pos = vstart; //reset current position to start position
-  
-  for(size_t j=0; j<m_nWidth; j++){ //for each column
-    size_t i = 0; //row index
-    pos.y = vstart.y; //set start position y coordinate
-
-    while(i < m_nHeight){ //for each row
-      while(i < m_nHeight && m_chMap[i][j] != 'W'){ //skip over non-wall entries
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //while
-
-      if(i < m_nHeight){ //found topmost tile in a wall
-        aabb.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        aabb.Extents = vTileExtents; //bounding box extents
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //if
-      
-      bool bSingleTile = true; //as far as we know, this is a single-tile wall
-
-      while(i < m_nHeight && m_chMap[i][j] == 'W'){ //for each adjacent wall tile
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        BoundingBox::CreateMerged(aabb, aabb, b); //merge b into aabb
-        bSingleTile = false; //the wall now has at least 2 tiles in it
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //while
-      
-      if (!bSingleTile) { //skip this wall if it is a single tile
-          m_vecWalls.push_back(aabb); //add horizontal wall to the list
-      }
-    } //while
-
-    pos.x += t; //next column
-  } //for
-
-  //orphaned single tiles
-
-  pos = vstart; //reset current position to start position
-  
-  for(size_t i=0; i<m_nHeight; i++){ //for each row
-    for(size_t j=0; j<m_nWidth; j++){ //for each column
-      if(m_chMap[i][j] == 'W' && //is a wall tile and
-        ((i == 0 || m_chMap[i - 1][j] != 'W') && //has non-wall tile below or is on edge
-         (i == m_nHeight - 1 || m_chMap[i + 1][j] != 'W') && //has non-wall tile above or is on edge
-         (j == 0 || m_chMap[i][j - 1] != 'W') && //has non-wall tile at left or is on edge
-         (j == m_nWidth - 1 || m_chMap[i][j + 1] != 'W') //has non-wall tile at right or is on edge
-        )
-      ){    
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        m_vecWalls.push_back(aabb); //add single-tile wall to the list
-      } //if
-
-      pos.x += t; //next column
-    } //for
-    
-    pos.x = vstart.x; //first column
-    pos.y -= t; //next row
-  } //for
-
-  //Make line segments (just for now)
-  MakeWalls();
-
-} //MakeBoundingBoxes
 
 /// Delete the old map (if any), allocate the right sized chunk of memory for
 /// the new map, and read it from the maps?
@@ -260,21 +139,6 @@ void CTileManager::DrawBoundingBoxes(eSprite t){
 } //DrawBoundingBoxes
 */
 
-//Make the wall compound shapes and add them to the static collision list (suffer)
-void CTileManager::MakeWalls() {
-    //Loop through the list of wall bounding boxes
-    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {        
-        b2BodyDef wallDef = b2DefaultBodyDef();
-        wallDef.position = { (*i).Center.x, (*i).Center.y };
-        b2BodyId wallId = b2CreateBody(worldId, &wallDef);
-        b2Polygon wallBox = b2MakeBox( (*i).Extents.x, (*i).Extents.y );
-        b2ShapeDef wallShape = b2DefaultShapeDef();
-        wallShape.filter.categoryBits = collisionTypes::Enviornment;
-        b2CreatePolygonShape(wallId, &wallShape, &wallBox);
-    }
-}
-*/
-
 //int roomCenterX = (room->centerPos.x - m_pRoomManager->m_smallestX) / m_fTileSize;
 //int roomCenterY = (room->centerPos.y - m_pRoomManager->m_smallestY) / m_fTileSize;
 
@@ -342,10 +206,17 @@ void CTileManager::Draw(eSprite t){
       m_pRenderer->Draw(&desc); //finally we can draw a tile
     } //for
     */
+
+  Vector2 roomOffset = m_pRoomManager->getMapCenter() - Vector2((m_nWidth * m_fTileSize) / 2, (m_nHeight * m_fTileSize) / 2);
+  const Vector2 vstart(roomOffset.x + m_fTileSize / 2, roomOffset.y + m_fTileSize * (m_nHeight - 0.5f)); //start position (based off of room center)
+  Vector2 pos = vstart; //set current position to start position
+
   for (int i = 0; i < m_nHeight; ++i) {
+      pos.x = vstart.x;
       for (int j = 0; j < m_nWidth; ++j) {
-          desc.m_vPos.x = (j - mapCenterX - 9) * m_fTileSize + mapCenter.x;
-          desc.m_vPos.y = (mapCenterY - i - 13) * m_fTileSize + mapCenter.y;
+          desc.m_vPos = pos;
+          //desc.m_vPos.x = (j - mapCenterX - 9) * m_fTileSize + mapCenter.x;
+          //desc.m_vPos.y = (mapCenterY - i - 13) * m_fTileSize + mapCenter.y;
 
           switch (m_chMap[i][j]) { //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
@@ -354,7 +225,9 @@ void CTileManager::Draw(eSprite t){
           } //switch
 
           m_pRenderer->Draw(&desc); //finally we can draw a tile
+          pos.x += m_fTileSize;
       }
+      pos.y -= m_fTileSize;
   }
 
 } //Draw

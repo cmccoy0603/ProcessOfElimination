@@ -9,6 +9,8 @@
 #include "Component.h"
 #include "Random.h"
 #include "TileManager.h"
+#include "RoomManager.h"
+#include "Room.h"
 
 WaveController::WaveController() {
 	int waveNumber = 0;
@@ -37,7 +39,7 @@ void WaveController::spawnEnemies() {
 	waveNumber++;
 	waveNumber = std::min(7, waveNumber);
 	for (int i = 0; i < waveNumber; i++) {
-		Vector2* pos = m_pTileManager->getFloorPos();
+		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
 		if (pos == nullptr) {
 			continue;
 		}

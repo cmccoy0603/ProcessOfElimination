@@ -146,6 +146,15 @@ void CObjectManager::move() {
     for (auto const& p : m_stdObjectList)
         p->move();
 
+    //Check to see if the room changed
+    for (Room* room : m_pRoomManager->GetAllRooms()) {
+        //Check room collision bounds
+        if (room->GetDirectXBounds().Intersects(m_pPlayer->getBounds()) && room != m_pRoomManager->GetCurrentRoom()) {
+            m_pRoomManager->SetCurrentRoom(room);
+        }
+    }
+    
+
     //loop through all collision events from box2d
     b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
     for (int i = 0; i < sensorEvents.beginCount; i++) {
@@ -162,10 +171,6 @@ void CObjectManager::move() {
 
     //Clear dead objects after broad phases
     CullDeadObjects();
-
-    //Update each game object with its position
-    for (auto const& p : m_stdObjectList)
-        p->Update();
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {
