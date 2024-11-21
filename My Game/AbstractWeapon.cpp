@@ -2,6 +2,8 @@
 #include "ComponentIncludes.h"
 #include <Timer.h>
 #include "Player.h"
+#include "Particle.h"
+#include "ParticleEngine.h"
 
 AbstractWeapon::AbstractWeapon(eSprite t, const Vector2& pos, float cooldown, float damage, float energyCost) : CObject(t, pos) {
     this->cooldown = cooldown;
@@ -9,6 +11,7 @@ AbstractWeapon::AbstractWeapon(eSprite t, const Vector2& pos, float cooldown, fl
     this->energyCost = energyCost;
     bodyId = m_pPlayer->bodyId;
     shotTime = m_pTimer->GetTime();
+    srand(time(NULL));
 }
 
 void AbstractWeapon::move() {
@@ -43,6 +46,27 @@ void AbstractWeapon::shoot() {
     }
 
     m_pAudio->play(eSound::Shoot, Vector2::Zero, 0.5);
+
+    for (int i = 0; i < 5; i++) {
+        float randf = static_cast <float> (rand()) / static_cast <float> (RAND_MAX); //random number from 0.0 to 1.0
+        float randomOffset = static_cast <float> (rand()) / static_cast <float> (RAND_MAX); //random number from 0.0 to 1.0
+        randomOffset *= PI / 2.0;   //random number from 0.0 to PI/2
+        randomOffset -= PI / 4.0;   //random number from -PI/4 to PI/4
+
+        LParticleDesc2D d;
+        d.m_nSpriteIndex = (UINT)eSprite::Fragment;
+        d.m_vPos = m_vPos;
+        d.m_fLifeSpan = 0.5f;
+        d.m_fMaxScale = 1.0f;
+        d.m_fScaleInFrac = 0.2f;
+        d.m_fFadeOutFrac = 0.9f;
+        Vector2 direction = Vector2(cos(radians + randomOffset), sin(radians + randomOffset));
+        direction.Normalize();
+        d.m_vVel = direction * (200.0 + 100.0*randf);
+        d.m_vAccel = -direction * 5.0;
+        d.m_fRoll = radians + randomOffset - PI/4.0;
+        m_pParticleEngine->create(d); //create particle
+    }
 
     // Now fire the weapon
     fireInTheHole(radians);
