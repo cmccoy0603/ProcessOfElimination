@@ -19,8 +19,14 @@ void Chest::setContents(int count) {
 		else if (rand() % 5 == 1) {
 			contents.push_back(eGameObjects::Bigbattery);
 		}
+		else if (rand() % 5 == 2) {
+			contents.push_back(eGameObjects::HealthUp);
+		}
+		else if (rand() % 5 == 3) {
+			contents.push_back(eGameObjects::HealingPot);
+		}
 		else {
-			contents.push_back(eGameObjects::Scrap);
+			contents.push_back(eGameObjects::DamageUp);
 		}
 		
 	}

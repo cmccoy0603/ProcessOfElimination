@@ -10,6 +10,9 @@
 #include "RoomManager.h"
 #include "Room.h"
 #include "BigBattery.h"
+#include "HealthUp.h"
+#include "HealingPot.h"
+#include "DamageUp.h"
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -76,6 +79,15 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         break;
     case eGameObjects::Bigbattery:
         obj = new BigBattery(v);
+        break;
+    case eGameObjects::HealthUp:
+        obj = new HealthUp(v);
+        break;
+    case eGameObjects::HealingPot:
+        obj = new HealthPot(v);
+        break;
+    case eGameObjects::DamageUp:
+        obj = new DamageUpgrade(v);
         break;
     default:
         break;

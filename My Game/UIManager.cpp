@@ -38,12 +38,17 @@ void UIManager::drawScrap() {
 
 void UIManager::drawHealth() {
     // Constants for health bar appearance
-    float healthBarWidth = 200.0f;
     float healthBarHeight = 20.0f;
 
     // Position the health bar in the top left corner
     float healthBarX = -500.0f;  // Left margin
     float healthBarY = 350.0f;  // Top margin
+
+    // Get the player's maximum health
+    float maxHealth = m_pPlayer->getMaxHealth();
+
+    // Calculate the width of the health bar based on the maximum health
+    float healthBarWidth = 200.0f * (maxHealth / 100.0f);  // Assuming 200.0f is the width for 100 max health
 
     // Draw the background bar outline (black)
     m_pRenderer->DrawScreenRectangle(
@@ -54,7 +59,7 @@ void UIManager::drawHealth() {
     );
 
     // Calculate filled portion of health bar
-    float healthPercentage = m_pPlayer->gethealth() / 100.0f;  // Assuming max health is 100
+    float healthPercentage = m_pPlayer->gethealth() / maxHealth;
     float filledHealthWidth = healthBarWidth * healthPercentage;
 
     // Fill the bar with red
@@ -67,24 +72,29 @@ void UIManager::drawHealth() {
         );
     }
 
-    // Draw health text
-    std::wstring healthText = L"Health: " + std::to_wstring((int)m_pPlayer->gethealth());
-    m_pRenderer->DrawScreenTextScaled(
-        healthText.c_str(),
-        Vector2(healthBarX + healthBarWidth + 10, healthBarY),
-        1.0f,
-        Colors::White
-    );
+    //// Draw health text
+    //std::wstring healthText = L"Health: " + std::to_wstring((int)m_pPlayer->gethealth());
+    //m_pRenderer->DrawScreenTextScaled(
+    //    healthText.c_str(),
+    //    Vector2(healthBarX + healthBarWidth + 10, healthBarY),
+    //    1.0f,
+    //    Colors::White
+    //);
 }
 
 void UIManager::drawEnergy() {
     // Constants for energy bar appearance
-    float energyBarWidth = 200.0f;
     float energyBarHeight = 20.0f;
 
     // Position the energy bar below the health bar in the top left corner
     float energyBarX = -500.0f;  // Same left margin as health bar
     float energyBarY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+
+    // Get the player's maximum energy
+    float maxEnergy = m_pPlayer->getMaxEnergy();
+
+    // Calculate the width of the energy bar based on the maximum energy
+    float energyBarWidth = 200.0f * (maxEnergy / 100.0f);  // Assuming 200.0f is the width for 100 max energy
 
     // Draw the background bar outline (black)
     m_pRenderer->DrawScreenRectangle(
@@ -95,7 +105,7 @@ void UIManager::drawEnergy() {
     );
 
     // Calculate filled portion of energy bar
-    float energyPercentage = m_pPlayer->energy / 100.0f;  // Assuming max energy is 100
+    float energyPercentage = m_pPlayer->energy / maxEnergy;
     float filledEnergyWidth = energyBarWidth * energyPercentage;
 
     // Fill the bar with blue
@@ -108,14 +118,14 @@ void UIManager::drawEnergy() {
         );
     }
 
-    // Draw energy text
-    std::wstring energyText = L"Energy: " + std::to_wstring(m_pPlayer->energy);
-    m_pRenderer->DrawScreenTextScaled(
-        energyText.c_str(),
-        Vector2(energyBarX + energyBarWidth + 10, energyBarY),
-        1.0f,
-        Colors::White
-    );
+    //// Draw energy text
+    //std::wstring energyText = L"Energy: " + std::to_wstring(m_pPlayer->energy);
+    //m_pRenderer->DrawScreenTextScaled(
+    //    energyText.c_str(),
+    //    Vector2(energyBarX + energyBarWidth + 10, energyBarY),
+    //    1.0f,
+    //    Colors::White
+    //);
 }
 
 
