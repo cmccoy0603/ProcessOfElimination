@@ -6,6 +6,7 @@
 
 #include "Common.h"
 #include "Renderer.h"
+#include <Random.h>
 
 
 CRenderer* CCommon::m_pRenderer = nullptr;
@@ -78,6 +79,20 @@ Vector3 CCommon::SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocit
 float CCommon::EaseInOut(float t) {
 	return t < 0.5f ? 4 * t * t * t : 1 - std::pow(-2 * t + 2, 3) / 2;
 }
+
+template <typename T>
+T CCommon::GetRandomElement(const std::vector<T>& vec) {
+	if (vec.empty()) {
+		throw std::invalid_argument("Vector is empty, cannot get a random element.");
+	}
+
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<> dis(0, vec.size() - 1);
+
+	return vec[dis(gen)];
+}
+
 float CCommon::lerp(float a, float b, float t) {
 	return (a * (1.0 - t)) + (b * t);
 }

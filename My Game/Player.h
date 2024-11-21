@@ -57,5 +57,7 @@ public:
     void move(); 
     void CollisionResponse(CObject*);
 
+    void rechargeEnergy() { energy = energycap; }
+
     void onDeath();
 }; //Player

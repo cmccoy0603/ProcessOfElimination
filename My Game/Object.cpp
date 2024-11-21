@@ -9,6 +9,9 @@ CObject::CObject(eSprite t, const Vector2& pos) :
     LBaseObject(t, pos) {
     m_vSpriteOffset = Vector2(0.0f);
 
+    m_aAbb.Center = Vector3(pos);
+    m_aAbb.Extents = Vector3(Vector2(15, 15));
+
     bodyDef = b2DefaultBodyDef();
     bodyDef.position = { pos.x, pos.y };
     bodyDef.type = b2_dynamicBody;
@@ -31,6 +34,8 @@ void CObject::move() {
         b2Vec2 b2Vel = { m_pVelocity.x, m_pVelocity.y };
         b2Body_SetLinearVelocity(bodyId, b2Vel);
     }
+
+    m_aAbb.Center = Vector3(m_vPos);
 } //move
 
 void CObject::CollisionResponse(CObject* obj) {

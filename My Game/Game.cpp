@@ -96,7 +96,9 @@ void CGame::BeginGame(){
   m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
 
   m_pParticleEngine->clear();
-  m_pTileManager->LoadMap("Media\\Maps\\map.txt");
+  
+  //Chug away and calculate the first floor
+  m_pRoomManager->GenerateFloor();
 
 } //BeginGame
 
@@ -116,9 +118,6 @@ void CGame::KeyboardHandler(){
 
   m_mousePos->x = bottomLeft.x + pt.x;
   m_mousePos->y = bottomLeft.y + (m_nWinHeight - pt.y);
-
-  if (m_pKeyboard->TriggerDown('E'))
-      m_pWaveController->spawnEnemies();
 
   if (m_pKeyboard->TriggerDown('L'))
       m_pObjectManager->create(eGameObjects::MachineGunner, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));

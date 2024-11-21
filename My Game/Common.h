@@ -57,6 +57,7 @@ public:
     static float MeasureTextWidth(const wchar_t* text);
     static Vector3 SmoothDamp(Vector3 currPos, Vector3 targetPos, Vector3& velocity, float smoothTime, float deltaTime, float maxSpeed = FLT_MAX);
     static float EaseInOut(float t);
+    template <typename T> T GetRandomElement(const std::vector<T>& vec);    ///< Gets a random element from a vector
     static float lerp(float a, float b, float t);
     static void SetGameState(GameState state) { if (m_pGameState) *m_pGameState = state; }
     static GameState GetGameState() { return m_pGameState ? *m_pGameState : GameState::Playing; }

@@ -7,6 +7,8 @@
 #include "WaveController.h"
 #include "TileManager.h"
 #include "box2d/box2d.h"
+#include "RoomManager.h"
+#include "Room.h"
 #include "BigBattery.h"
 CObjectManager::CObjectManager() {
 
@@ -142,11 +144,16 @@ void CObjectManager::clear() {
 } //clear
 
 void CObjectManager::draw() {
-    m_pTileManager->Draw(eSprite::Tile);
+    for (Room* room : m_pRoomManager->GetAllRooms()) {
+        room->Draw(eSprite::Tile);
+    }
+    
 
     for (auto const& p : m_stdObjectList) //for each object
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
+
+    m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
 } //Draw
 
 void CObjectManager::move() {
@@ -155,6 +162,15 @@ void CObjectManager::move() {
     //Call move on all objects first to get changes in velocity and the like
     for (auto const& p : m_stdObjectList)
         p->move();
+
+    //Check to see if the room changed
+    for (Room* room : m_pRoomManager->GetAllRooms()) {
+        //Check room collision bounds
+        if (room->GetDirectXBounds().Intersects(m_pPlayer->getBounds()) && room != m_pRoomManager->GetCurrentRoom()) {
+            m_pRoomManager->SetCurrentRoom(room);
+        }
+    }
+    
 
     //loop through all collision events from box2d
     b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
@@ -206,3 +222,5 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
+//Do collisions for dynamic shapes with everything else

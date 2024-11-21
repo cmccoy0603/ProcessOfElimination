@@ -7,6 +7,8 @@
 #include "Renderer.h"
 #include "Random.h"
 #include "WallShape.h"
+#include "RoomManager.h"
+#include "Room.h"
 
 #define TAB_WIDTH 4
 
@@ -27,131 +29,9 @@ CTileManager::~CTileManager(){
   delete [] m_chMap;
 } //destructor
 
-/// Make the AABBs for the walls. Care is taken to use the longest horizontal
-/// and vertical AABBs possible so that there aren't so many of them.
-
-void CTileManager::MakeBoundingBoxes(){
-  m_vecWalls.clear(); //no walls yet
-
-  BoundingBox aabb; //current bounding box
-  const float t = m_fTileSize; //shorthand for tile width and height
-  const Vector3 vTileExtents = 0.5f*t*Vector3::One; //tile extents extended to 3D
-  BoundingBox b; //single-tile bounding box
-  b.Extents = vTileExtents; //bounding box extents cover a single tile
-
-  //horizontal walls with more than one tile
-
-  const Vector2 vstart(t/2, t*(m_nHeight - 0.5f)); //start position
-  Vector2 pos = vstart; //set current position to start position
-  
-  for(size_t i=0; i<m_nHeight; i++){ //for each row
-    size_t j = 0; //column index
-    pos.x = vstart.x; //set start position x coordinate
-
-    while(j < m_nWidth){ //for each column
-      while(j < m_nWidth && m_chMap[i][j] != 'W'){ //skip over non-wall entries
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //while
-
-      if(j < m_nWidth){ //found leftmost tile in a wall
-        aabb.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        aabb.Extents = vTileExtents; //bounding box extents
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //if
-
-      bool bSingleTile = true; //as far as we know, this is a single-tile wall
-
-      while(j < m_nWidth && m_chMap[i][j] == 'W'){ //for each adjacent wall tile
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        BoundingBox::CreateMerged(aabb, aabb, b); //merge b into aabb
-        bSingleTile = false; //the wall now has at least 2 tiles in it
-        j++; //next column
-        pos.x += t; //move right by tile width
-      } //while
-
-      if (!bSingleTile) { //skip this wall if it is a single tile
-          m_vecWalls.push_back(aabb); //add horizontal wall to the list
-      }
-    } //while
-
-    pos.y -= t; //next row
-  } //for
-
-  //vertical walls, the single tiles get caught here
-
-  pos = vstart; //reset current position to start position
-  
-  for(size_t j=0; j<m_nWidth; j++){ //for each column
-    size_t i = 0; //row index
-    pos.y = vstart.y; //set start position y coordinate
-
-    while(i < m_nHeight){ //for each row
-      while(i < m_nHeight && m_chMap[i][j] != 'W'){ //skip over non-wall entries
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //while
-
-      if(i < m_nHeight){ //found topmost tile in a wall
-        aabb.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        aabb.Extents = vTileExtents; //bounding box extents
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //if
-      
-      bool bSingleTile = true; //as far as we know, this is a single-tile wall
-
-      while(i < m_nHeight && m_chMap[i][j] == 'W'){ //for each adjacent wall tile
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        BoundingBox::CreateMerged(aabb, aabb, b); //merge b into aabb
-        bSingleTile = false; //the wall now has at least 2 tiles in it
-        i++; //next row
-        pos.y -= t; //move down by tile height
-      } //while
-      
-      if (!bSingleTile) { //skip this wall if it is a single tile
-          m_vecWalls.push_back(aabb); //add horizontal wall to the list
-      }
-    } //while
-
-    pos.x += t; //next column
-  } //for
-
-  //orphaned single tiles
-
-  pos = vstart; //reset current position to start position
-  
-  for(size_t i=0; i<m_nHeight; i++){ //for each row
-    for(size_t j=0; j<m_nWidth; j++){ //for each column
-      if(m_chMap[i][j] == 'W' && //is a wall tile and
-        ((i == 0 || m_chMap[i - 1][j] != 'W') && //has non-wall tile below or is on edge
-         (i == m_nHeight - 1 || m_chMap[i + 1][j] != 'W') && //has non-wall tile above or is on edge
-         (j == 0 || m_chMap[i][j - 1] != 'W') && //has non-wall tile at left or is on edge
-         (j == m_nWidth - 1 || m_chMap[i][j + 1] != 'W') //has non-wall tile at right or is on edge
-        )
-      ){    
-        b.Center = Vector3(pos.x, pos.y, 0); //bounding box center
-        m_vecWalls.push_back(aabb); //add single-tile wall to the list
-      } //if
-
-      pos.x += t; //next column
-    } //for
-    
-    pos.x = vstart.x; //first column
-    pos.y -= t; //next row
-  } //for
-
-  //Make line segments (just for now)
-  MakeWalls();
-
-} //MakeBoundingBoxes
-
 /// Delete the old map (if any), allocate the right sized chunk of memory for
-/// the new map, and read it from a text file.
-/// \param filename Name of the map file.
-
-void CTileManager::LoadMap(char* filename){
+/// the new map, and read it from the maps?
+void CTileManager::LoadFloor(){
   if(m_chMap != nullptr){ //unload any previous maps
     for(size_t i=0; i<m_nHeight; i++)
       delete [] m_chMap[i];
@@ -159,56 +39,23 @@ void CTileManager::LoadMap(char* filename){
     delete [] m_chMap;
   } //if
 
-  FILE *input; //input file handle
-
-  fopen_s(&input, filename, "rb"); //open the map file
-  if(input == nullptr) //abort if it's missing
-    ABORT("Map &s not found.", filename); //panic
-
-  //read map file into a character buffer 
-
-  fseek(input, 0, SEEK_END); //seek to end of map file
-  const size_t n = ftell(input); //get file size in bytes
-  rewind(input); //seek to start of file
-
-  char *buffer = new char[n + 1]; //temporary character buffer
-  fread(buffer, n, 1, input); //read the whole thing in a chunk
-  fclose(input); //close the map file, we're done with it
-
-  //get map width and height into m_nWidth and m_nHeight
-
-  m_nWidth = 0; 
+  //Find the size of the map. This should be easy pz... maybe
+  m_nWidth = 0;
   m_nHeight = 0;
-  size_t w = 0; //width of current row
   size_t maxWidth = 0;
-  bool bFirstLine = true;
 
-  //Find the line of the longest length to set that to the width
-  for (size_t i = 0; i < n; i++) {
-      //Account for using tabs instead of spaces (messes everything up)
-      if (buffer[i] == '\t') {
-          w += TAB_WIDTH;
-      }
-      else if (buffer[i] == '\n') {
-          maxWidth = std::max(maxWidth, w);
-          m_nHeight++;
-          w = 0;
-      }
-      else {
-          w++;
-          printf("Value %i Character value %c\n", w, buffer[i]);
-      }
-  }
+  m_fTileSize = m_pRoomManager->getTileSize();
 
-  m_nWidth = maxWidth;
+  //Get the width and height of the map char array by using the room managers smallest and biggest coords
+  float worldWidth = m_pRoomManager->m_greatestX - m_pRoomManager->m_smallestX;
+  float worldHeight = m_pRoomManager->m_greatestY - m_pRoomManager->m_smallestY;
 
-  //If the final line doesn't have a new line (But it should)
-  if (w > 0) {
-      m_nHeight++;
-  }
+  printf("World Width: %f World Height %f\n", worldWidth, worldHeight);
 
-  printf("Width: %d  Height: %d\n", m_nWidth, m_nHeight);
+  m_nWidth = ceil((worldWidth) / m_fTileSize);
+  m_nHeight = ceil((worldHeight) / m_fTileSize);
 
+  printf("Map size width %i height %i\n", m_nWidth, m_nHeight);
 
   //allocate space for the map 
   
@@ -217,50 +64,70 @@ void CTileManager::LoadMap(char* filename){
   for(size_t i=0; i<m_nHeight; i++)
     m_chMap[i] = new char[m_nWidth];
 
+  //Now populate all the empty spaces with 'E'
+  for (int i = 0; i < m_nHeight; ++i) {
+      for (int j = 0; j < m_nWidth; ++j) {
+          //Check for all cells that aren't already populated and give them E
+          m_chMap[i][j] = 'E';
+      }
+  }
+
+
   //load the map information from the buffer to the map
 
-  size_t index = 0; //index into character buffer
-  
-  for(size_t i=0; i<m_nHeight; i++){
-    for(size_t j=0; j<m_nWidth; j++){
-      const char c = buffer[index];
+  Vector2 mapStartPos = m_pRoomManager->getMapCenter();
+  //Map center in index
+  mapCenterX = m_nWidth / 2;
+  mapCenterY = m_nHeight / 2;
 
-      //If we reach the new line character (and still have more room for the line)
-      if (c == '\n') {
-          //Finish the loop and set m_chMap to 'e' for empty
-          while (j < m_nWidth) {
-              m_chMap[i][j] = 'E';
-              j++;
-          }
-          //Go to outer loop
-          break;
+
+  //Loop through every room in the floor map
+  for (Room* room : m_pRoomManager->GetAllRooms()) {
+      if (room == nullptr) {
+          continue;
       }
 
-      if (c == '\t') {
-          //Fill out the map for the tabs
-          for (int t = 0; t < TAB_WIDTH && j < m_nWidth; t++) {
-              m_chMap[i][j] = 'E';
-              if (t + 1 != TAB_WIDTH) {
-                  j++;
+      printf("In room with center %f %f\n", room->centerPos.x, room->centerPos.y);
+
+      //Get the center of the room in map coords
+      //int roomCenterX = (mapCenterX * room->centerPos.x) / (mapStartPos.x);
+      //int roomCenterY = ((mapCenterY * room->centerPos.y) / (mapStartPos.y));
+
+      int roomCenterX = (room->centerPos.x - m_pRoomManager->m_smallestX) / m_fTileSize;
+      int roomCenterY = (room->centerPos.y - m_pRoomManager->m_smallestY) / m_fTileSize;
+
+
+      //top left
+      int topLeftX = roomCenterX - (room->m_rWidth / 2);
+      int topLeftY = (roomCenterY - (room->m_rHeight / 2));
+
+      printf("map center %i %i room center %i %i\n", mapCenterX, mapCenterY, roomCenterX, roomCenterY);
+      printf("MapCenterY: %i room cnter y: %f map start pos %f\n", mapCenterY, room->centerPos.y, mapStartPos.y);
+
+      //Now populate the map with the rooms character map
+      for (int i = 0; i < room->m_rHeight; ++i) {
+          for (int j = 0; j < room->m_rWidth; ++j) {
+              //Get the character we're rocking with
+              char tileChar = room->m_chMap[i][j];
+              //get the according index for the total floor map
+              int globalX = topLeftX + j;
+              //int globalY = topLeftY + i;
+              int globalY = m_nHeight - 1 - (topLeftY + i); ///<Try to convert it flipped y because larc hates me :(
+
+              //Make sure they're in bounds
+              if (globalX >= 0 && globalX < m_nWidth && globalY >= 0 && globalY < m_nHeight) {
+                  m_chMap[globalY][globalX] = tileChar;
               }
           }
       }
-      else {
-          //Where you would process other data.
-          m_chMap[i][j] = c; //load character into map
-      }
-      index++; //next index
-    } //for
+  }
 
-    index += 1; //skip end of line character (assume single linefeed now)
-  } //for
+  printMap();
 
   m_vWorldSize = Vector2((float)m_nWidth, (float)m_nHeight)*m_fTileSize;
-  MakeBoundingBoxes();
-
-  delete [] buffer; //clean up
 } //LoadMap
 
+/*
 /// This is for debug purposes so that you can verify that
 /// the collision shapes are in the right places.
 /// \param t Line sprite to be stretched to draw the line.
@@ -272,20 +139,8 @@ void CTileManager::DrawBoundingBoxes(eSprite t){
 } //DrawBoundingBoxes
 */
 
-//Make the wall compound shapes and add them to the static collision list (suffer)
-void CTileManager::MakeWalls() {
-    //Loop through the list of wall bounding boxes
-    for (auto i = m_vecWalls.begin(); i != m_vecWalls.end(); i++) {        
-        b2BodyDef wallDef = b2DefaultBodyDef();
-        wallDef.position = { (*i).Center.x, (*i).Center.y };
-        b2BodyId wallId = b2CreateBody(worldId, &wallDef);
-        b2Polygon wallBox = b2MakeBox( (*i).Extents.x, (*i).Extents.y );
-        b2ShapeDef wallShape = b2DefaultShapeDef();
-        wallShape.filter.categoryBits = collisionTypes::Enviornment;
-        b2CreatePolygonShape(wallId, &wallShape, &wallBox);
-    }
-}
-
+//int roomCenterX = (room->centerPos.x - m_pRoomManager->m_smallestX) / m_fTileSize;
+//int roomCenterY = (room->centerPos.y - m_pRoomManager->m_smallestY) / m_fTileSize;
 
 /// Draw order is top-down, left-to-right so that the image
 /// agrees with the map text file viewed in NotePad.
@@ -297,19 +152,50 @@ void CTileManager::Draw(eSprite t){
   const int w = (int)ceil(m_nWinWidth/m_fTileSize) + 2; //width of window in tiles, with 2 extra
   const int h = (int)ceil(m_nWinHeight/m_fTileSize) + 2; //height of window in tiles, with 2 extra
 
+  //printf("Window width %i Window Height %i\n", w, h);
+
   const Vector2 campos = m_pRenderer->GetCameraPos(); //camera position
-  const Vector2 origin = campos + 0.5f*m_nWinWidth*Vector2(-1.0f, 1.0f); //position of top left corner of window
+  //Get camera position but in tiles
+  int cameraCenterX = (campos.x - m_pRoomManager->m_smallestX) / m_fTileSize;
+  int cameraCenterY = m_nHeight - (campos.y - m_pRoomManager->m_smallestY) / m_fTileSize;
 
-  const int top = std::max(0, (int)m_nHeight - (int)round(origin.y/m_fTileSize) + 1); //index of top tile
-  const int bottom = std::min(top + h + 1, (int)m_nHeight - 1); //index of bottom tile
+  //printf("Camera pos X:%f Y:%f tile position %i %i\n", campos.x, campos.y, cameraCenterX, cameraCenterY);
 
-  const int left = std::max(0, (int)round(origin.x/m_fTileSize) - 1); //index of left tile
-  const int right = std::min(left + w, (int)m_nWidth - 1); //index of right tile
+  //The corners in tiles
+  const int left = std::max(0, cameraCenterX - (w / 2));
+  const int right = std::min(cameraCenterX + (w / 2), (int)m_nWidth - 1);
+  const int top = std::max(0, cameraCenterY - (w / 2));
+  const int bottom = std::min(cameraCenterY + (w / 2), (int)m_nHeight - 1);
 
+  //printf("Left %i Right %i top %i bottom %i\n", left, right, top, bottom);
+
+
+
+  const Vector2 topLeftCorner = campos + 0.5f * m_nWinWidth * Vector2(-1.0f, 1.0f); // top-left corner of the view
+
+  //Get the center index of the map based off of the center position in world space
+  const Vector2 mapCenter = m_pRoomManager->getMapCenter();
+
+  //Get the bounds for the camera (the indices)
+  //const int left = std::max(0, mapCenterX + (int)(round((topLeftCorner.x - mapCenter.x) / m_fTileSize)) - 1); // left bound
+  //const int right = std::min(left + w, (int)m_nWidth - 1); // right bound
+  //const int top = std::max(0, mapCenterY - (int)(round((topLeftCorner.y - mapCenter.y) / m_fTileSize)) + 1); // top bound
+  //const int bottom = std::min(top + h, (int)m_nHeight - 1); // bottom bound
+  /*
   for(int i=top; i<=bottom; i++) //for each column
     for(int j=left; j<=right; j++){ //for each row
-      desc.m_vPos.x = (j + 0.5f)*m_fTileSize; //horizontal component of tile position
-      desc.m_vPos.y = (m_nHeight - 1 - i + 0.5f)*m_fTileSize; //vertical component of tile position
+        //Get the positions for the tiles
+        //float xCoord = (j * m_fTileSize) + m_pRoomManager->m_smallestX;
+        //float yCoord = (i * m_fTileSize) + m_pRoomManager->m_smallestY;
+
+        //float xCoord = (j * mapCenter.x) / (mapCenterX);
+        //float yCoord = (i * mapCenter.y) / (mapCenterY);
+
+        //desc.m_vPos = Vector2(xCoord, yCoord);
+
+        //
+        desc.m_vPos.x = (j - mapCenterX) * m_fTileSize + mapCenter.x;
+        desc.m_vPos.y = (mapCenterY - i) * m_fTileSize + mapCenter.y;
 
       switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
         case 'F': desc.m_nCurrentFrame = 0; break; //floor
@@ -319,6 +205,31 @@ void CTileManager::Draw(eSprite t){
 
       m_pRenderer->Draw(&desc); //finally we can draw a tile
     } //for
+    */
+
+  Vector2 roomOffset = m_pRoomManager->getMapCenter() - Vector2((m_nWidth * m_fTileSize) / 2, (m_nHeight * m_fTileSize) / 2);
+  const Vector2 vstart(roomOffset.x + m_fTileSize / 2, roomOffset.y + m_fTileSize * (m_nHeight - 0.5f)); //start position (based off of room center)
+  Vector2 pos = vstart; //set current position to start position
+
+  for (int i = 0; i < m_nHeight; ++i) {
+      pos.x = vstart.x;
+      for (int j = 0; j < m_nWidth; ++j) {
+          desc.m_vPos = pos;
+          //desc.m_vPos.x = (j - mapCenterX - 9) * m_fTileSize + mapCenter.x;
+          //desc.m_vPos.y = (mapCenterY - i - 13) * m_fTileSize + mapCenter.y;
+
+          switch (m_chMap[i][j]) { //select which frame of the tile sprite is to be drawn
+          case 'F': desc.m_nCurrentFrame = 0; break; //floor
+          case 'W': desc.m_nCurrentFrame = 1; break; //wall
+          default:  desc.m_nCurrentFrame = 2; break; //empty tile
+          } //switch
+
+          m_pRenderer->Draw(&desc); //finally we can draw a tile
+          pos.x += m_fTileSize;
+      }
+      pos.y -= m_fTileSize;
+  }
+
 } //Draw
 
 
@@ -388,6 +299,16 @@ Vector2* CTileManager::getWorldCoord(int row, int column) {
     y += (m_fTileSize) / 2;
 
     return new Vector2(x, y);
+}
+
+void CTileManager::printMap() {
+    //print out the map
+    for (int i = 0; i < m_nHeight; i++) {
+        for (int j = 0; j < m_nWidth; j++) {
+            printf("%c ", m_chMap[i][j]);
+        }
+        printf("\n");
+    }
 }
 /*
 /// Check whether a circle is visible from a point, that is, either the left
