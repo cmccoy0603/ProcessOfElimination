@@ -38,6 +38,8 @@ void CRenderer::LoadImages() {
     Load(eSprite::Smoke, "smoke");
     Load(eSprite::Spark, "spark");
     Load(eSprite::GreenLine, "greenline");
+    Load(eSprite::BlueLine, "blueline");
+    Load(eSprite::RedLine, "redline");
     Load(eSprite::Enemy_Roach, "enemy_roach");
     Load(eSprite::Enemy_Snake, "enemy_snake");
     Load(eSprite::Chest, "chest");
@@ -117,6 +119,80 @@ void CRenderer::DrawScreenRectangle(const Vector2& position, float width, float 
     DrawLine(eSprite::Line, bottomLeft, bottomRight); // Bottom line
     DrawLine(eSprite::Line, topLeft, bottomLeft);    // Left line
     DrawLine(eSprite::Line, topRight, bottomRight);  // Right line
+
+    // Restore camera position
+    SetCameraPos(oldCameraPos);
+}
+
+void CRenderer::DrawHealth(const Vector2& position, float width, float height, const Vector4& color) {
+    // Store current camera position
+    Vector3 oldCameraPos = GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    SetCameraPos(Vector3::Zero);
+
+    // Calculate the corners of the rectangle
+    float scaledWidth = width;
+    float scaledHeight = height;
+
+    Vector2 topLeft = Vector2(position.x - scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 topRight = Vector2(position.x + scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 bottomLeft = Vector2(position.x - scaledWidth / 2, position.y - scaledHeight / 2);
+    Vector2 bottomRight = Vector2(position.x + scaledWidth / 2, position.y - scaledHeight / 2);
+
+    // Draw the rectangle outline using lines
+    DrawLine(eSprite::RedLine, topLeft, topRight);     // Top line
+    DrawLine(eSprite::RedLine, bottomLeft, bottomRight); // Bottom line
+    DrawLine(eSprite::RedLine, topLeft, bottomLeft);    // Left line
+    DrawLine(eSprite::RedLine, topRight, bottomRight);  // Right line
+
+    // Restore camera position
+    SetCameraPos(oldCameraPos);
+}
+
+void CRenderer::DrawHealth(const Vector2& startPos, float width, float length) {
+    LSpriteDesc2D d; //sprite descriptor for line sprite
+    d.m_nSpriteIndex = (UINT)eSprite::RedLine; //line sprite index
+
+    Vector2 rightSpot = startPos;
+    rightSpot.x += length;
+
+    const Vector2 dv = startPos - rightSpot; //vector from p1 to p0
+    d.m_fRoll = (3.141592653589793f )/2; //orientation angle
+
+    const float w = GetWidth(eSprite::Line); //width of line sprite
+
+    if (m_eRenderMode == eSpriteMode::Batched2D ||
+        m_eRenderMode == eSpriteMode::Unbatched2D)
+    {
+        d.m_fXScale = dv.Length() / w;
+        d.m_fYScale = width / w;
+        d.m_vPos = 0.5f * (startPos + rightSpot);
+        Draw(&d); //draw stretched line
+    } //if
+}
+
+void CRenderer::DrawEnergy(const Vector2& position, float width, float height, const Vector4& color) {
+    // Store current camera position
+    Vector3 oldCameraPos = GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    SetCameraPos(Vector3::Zero);
+
+    // Calculate the corners of the rectangle
+    float scaledWidth = width;
+    float scaledHeight = height;
+
+    Vector2 topLeft = Vector2(position.x - scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 topRight = Vector2(position.x + scaledWidth / 2, position.y + scaledHeight / 2);
+    Vector2 bottomLeft = Vector2(position.x - scaledWidth / 2, position.y - scaledHeight / 2);
+    Vector2 bottomRight = Vector2(position.x + scaledWidth / 2, position.y - scaledHeight / 2);
+
+    // Draw the rectangle outline using lines
+    DrawLine(eSprite::BlueLine, topLeft, topRight);     // Top line
+    DrawLine(eSprite::BlueLine, bottomLeft, bottomRight); // Bottom line
+    DrawLine(eSprite::BlueLine, topLeft, bottomLeft);    // Left line
+    DrawLine(eSprite::BlueLine, topRight, bottomRight);  // Right line
 
     // Restore camera position
     SetCameraPos(oldCameraPos);

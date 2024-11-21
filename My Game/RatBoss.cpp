@@ -49,7 +49,7 @@ RatBoss::RatBoss(const Vector2& pos)
     startCooldown->AddCondition([&]() { return !isFiring && !isCooldown; });
     behaviors.push_back(startCooldown);
 
-    OperationBehavior* stopCooldown = new OperationBehavior(1.1, 0, this, ([&]() {
+    OperationBehavior* stopCooldown = new OperationBehavior(1.15, 0, this, ([&]() {
         isCooldown = false;
         }));
     stopCooldown->AddCondition([&]() { return isCooldown; });

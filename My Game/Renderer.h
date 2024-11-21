@@ -22,6 +22,9 @@ public:
     
     void DrawBox(const Vector2& center, float length);
     void DrawRectangle(const Vector2& position, float width, float height, float scale);
+    void DrawHealth(const Vector2& position, float width, float height, const Vector4& color);
+    void DrawHealth(const Vector2& startPos, float width, float length);
+    void DrawEnergy(const Vector2& position, float width, float height, const Vector4& color);
     void DrawScreenRectangle(const Vector2& position, float width, float height, const Vector4& color);
     void DrawSphere(const Vector2& center, float radius, const Color& color);
 

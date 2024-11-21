@@ -127,7 +127,7 @@ void CGame::KeyboardHandler(){
        m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 
   if (m_pKeyboard->TriggerDown('B'))
-      m_pObjectManager->create(eGameObjects::Rat_Boss, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+      m_pObjectManager->create(eGameObjects::Rat_Boss, *(m_pTileManager->getFloorPos()));
 
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;
@@ -304,6 +304,7 @@ void CGame::ProcessFrame() {
     }
     else if (m_eGameState == GameState::Playing) {
         // Check for pause input
+        //m_pAudio->play(eSound::Background_music, true);
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Paused;
 
@@ -329,7 +330,7 @@ void CGame::ProcessFrame() {
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Playing;
 
-           // m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+          // m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
         }
     }
     else if (m_eGameState == GameState::GameOver) {

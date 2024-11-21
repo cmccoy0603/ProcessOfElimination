@@ -32,6 +32,8 @@
   <sprite name="smoke" file="graysmoke.png"/>
   <sprite name="spark" file="spark.png"/>
   <sprite name="greenline" file="greenline.png"/>
+  <sprite name="blueline" file="blueline.png"/>
+  <sprite name="redline" file="redline.png"/>
   <sprite name="chest" file="chest.png"/>
   </sprites>
 

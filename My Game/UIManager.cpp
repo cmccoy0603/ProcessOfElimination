@@ -59,7 +59,7 @@ void UIManager::drawHealth() {
 
     // Fill the bar with red
     if (healthPercentage > 0) {
-        m_pRenderer->DrawScreenRectangle(
+        m_pRenderer->DrawHealth(
             Vector2(healthBarX + (filledHealthWidth / 2), healthBarY + (healthBarHeight / 2)),
             filledHealthWidth,
             healthBarHeight,
@@ -100,7 +100,7 @@ void UIManager::drawEnergy() {
 
     // Fill the bar with blue
     if (energyPercentage > 0) {
-        m_pRenderer->DrawScreenRectangle(
+        m_pRenderer->DrawEnergy(
             Vector2(energyBarX + (filledEnergyWidth / 2), energyBarY + (energyBarHeight / 2)),
             filledEnergyWidth,
             energyBarHeight,
