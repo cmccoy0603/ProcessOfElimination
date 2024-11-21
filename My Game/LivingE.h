@@ -18,7 +18,7 @@ public:
     virtual void onDeath();
     void heal(float healAmt);
     void setHealth(float healthAmt);
-
+    void increaseHealthCap(float amount);
 protected:
     float m_maxHealth;
     float m_health;

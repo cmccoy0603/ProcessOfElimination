@@ -25,7 +25,7 @@ enum class eSound {
 }; //eSound
 
 enum class eGameObjects : UINT {
-	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,  Size
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp,  Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor

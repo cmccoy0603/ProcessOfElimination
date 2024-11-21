@@ -173,6 +173,9 @@ void Player::ChangeHeldWeapon(int slot) {
 float Player::gethealth() const {
 	return m_health;
 }
+void Player::Healthup() {
+	m_health += 10;
+}
 int Player::getrecharge() const {
 	return energyrecharge;
 }
@@ -185,3 +188,19 @@ void Player::IncEnergycap() {
     energycap += 10;
     
 }
+void Player::upgradeHealthCap(float amount) {
+    increaseHealthCap(amount);
+}
+float Player::getMaxHealth() const {
+    return m_maxHealth;
+}
+float Player::getMaxEnergy() const {
+    return energycap; 
+}
+void Player::setDamageModifier(float modifier) {
+   damageModifier = modifier;
+}
+float Player::getDamageModifier() const {
+    return damageModifier;
+}
+
