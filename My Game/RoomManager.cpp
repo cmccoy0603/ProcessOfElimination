@@ -174,9 +174,9 @@ void RoomManager::CreateRooms() {
 	//Remove the door from the door list
 	biggestRoom->RemoveDoorPosition(door);
 
-	//Now make the boss room
-	//Just make the start room (change in the future)
-	Room* bossRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
+
+	//Make another room inbetween the normal room and the boss room
+	Room* secondRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
 
 	//Now try to get the center position of the next room
 	//Pick a random door from the biggestRoom
@@ -184,6 +184,85 @@ void RoomManager::CreateRooms() {
 
 	//Find which direction it is?
 	direction = biggestRoom->edgeMap[door];
+
+	room2Width = (secondRoom->m_rWidth / 2) * m_fTileSize;
+	startCenter = door;
+	offset = m_fTileSize * 6;
+
+	switch (direction) {
+	case roomEdges::TOP:
+		startCenter.y += room2Width + offset;
+		break;
+	case roomEdges::RIGHT:
+		startCenter.x += room2Width + offset;
+		break;
+	case roomEdges::LEFT:
+		startCenter.x -= (room2Width + offset);
+		break;
+	case roomEdges::BOTTOM:
+		startCenter.y -= (room2Width + offset);
+		break;
+	default:
+		break;
+	}
+
+	secondRoom->centerPos = startCenter;
+	secondRoom->MakeBoundingBoxes();
+	numTries = 10;
+
+	while ((secondRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (secondRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) && numTries >= 0) {
+		printf("Intersected\n");
+		//Now try to get the center position of the next room
+		//Pick a random door from the biggestRoom
+		door = GetRandomDoor(biggestRoom);
+
+		//Find which direction it is?
+		direction = biggestRoom->edgeMap[door];
+
+
+		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
+		startCenter = door;
+		offset = m_fTileSize * 6;
+
+		switch (direction) {
+		case roomEdges::TOP:
+			startCenter.y += room2Width + offset;
+			break;
+		case roomEdges::RIGHT:
+			startCenter.x += room2Width + offset;
+			break;
+		case roomEdges::LEFT:
+			startCenter.x -= room2Width + offset;
+			break;
+		case roomEdges::BOTTOM:
+			startCenter.y -= room2Width + offset;
+			break;
+		default:
+			break;
+		}
+
+		secondRoom->centerPos = startCenter;
+		secondRoom->MakeBoundingBoxes();
+		numTries--;
+	}
+
+	floorRooms.push_back(secondRoom);
+	secondRoom->type = roomTypes::NORMAL;
+	roomsToNodes.emplace(secondRoom, new RoomNode(roomTypes::NORMAL));
+
+	//Remove the door from the door list
+	biggestRoom->RemoveDoorPosition(door);
+
+	//Now make the boss room
+	//Just make the start room (change in the future)
+	Room* bossRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
+
+	//Now try to get the center position of the next room
+	//Pick a random door from the biggestRoom
+	door = GetRandomDoor(secondRoom);
+
+	//Find which direction it is?
+	direction = secondRoom->edgeMap[door];
 
 	room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
 	Vector2 bossCenter = door;
@@ -210,14 +289,14 @@ void RoomManager::CreateRooms() {
 	bossRoom->MakeBoundingBoxes();
 	numTries = 10;
 
-	while ((bossRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) && (bossRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) && numTries >= 0) {
+	while ((bossRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(secondRoom->GetDirectXBounds())) && numTries >= 0) {
 		printf("Intersected\n");
 		//Now try to get the center position of the next room
 		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(biggestRoom);
+		door = GetRandomDoor(secondRoom);
 
 		//Find which direction it is?
-		direction = biggestRoom->edgeMap[door];
+		direction = secondRoom->edgeMap[door];
 
 		room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
 		bossCenter = door;
@@ -246,7 +325,7 @@ void RoomManager::CreateRooms() {
 	}
 
 	//Remove the door from the door list
-	biggestRoom->RemoveDoorPosition(door);
+	secondRoom->RemoveDoorPosition(door);
 
 	//Now get another door to spawn the boss room
 
