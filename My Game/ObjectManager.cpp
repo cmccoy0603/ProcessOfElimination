@@ -168,7 +168,10 @@ void CObjectManager::draw() {
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
 
-    m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
+    if (m_pRoomManager->GetCurrentRoom() != nullptr) {
+        m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
+    }
+    
 } //Draw
 
 void CObjectManager::move() {

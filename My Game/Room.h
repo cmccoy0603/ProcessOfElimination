@@ -19,9 +19,14 @@ private:
 	float tileSize;
 	char* fileName;
 
+	void MakeBoundingBoxes(); ///< Make bounding boxes for walls
 	void MakeRoom();
 	void MakeWalls();
+	void UpdateDoorPositions();
 	void MakeDoors();
+	void DecorateRoom();	///<This function does the fun task of decorating the room with obstacles and the like (like walls)
+	void Lockdown();		///<This function locks all of the doors so the player can't leave the room
+	
 
 	Chest* roomChest;
 
@@ -43,6 +48,7 @@ public:
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
 	Vector2 centerPos;	///<Center of the room in world space
+	unique_ptr<Vector2> getClosestDoor(Vector2 pos);
 
 	char** m_chMap = nullptr; ///< The character tile map of the room
 	std::vector<Vector2> GetDoorPositions() { return possibleDoorPositions; }
@@ -51,7 +57,10 @@ public:
 
 	void EnterRoom();	///<What happens when a playwer enters the room
 	void ExitRoom();	///<What happens when a player exits the room
-	void MakeBoundingBoxes(); ///< Make bounding boxes for walls
+	void UpdateBoundingBox();	///<Updates the rooms m_aAbb
+	void FinalizeRoom();		///<Finalizes the room
+	void OpenUpFBI();		///<This function opens the doors so the player can leave the room
+	
 	void DrawBoundingBoxes();
 
 	void Draw(eSprite); ///< Draw the map with a given tile.

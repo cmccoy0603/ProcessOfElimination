@@ -14,7 +14,9 @@ using namespace std;
 
 Room::Room(char* mapFile) {
 	fileName = mapFile;
+    m_aAbb = BoundingBox();
 	MakeRoom();
+    roomChest = nullptr;
 }
 
 Room::~Room() {
@@ -92,7 +94,6 @@ void Room::MakeRoom() {
     for (size_t i = 0; i < m_rHeight; i++)
         m_chMap[i] = new char[m_rWidth];
 
-    printf("Room width: %i Room Height %i\n", m_rWidth, m_rHeight);
 
     //load the map information from the buffer to the map
     //Loop while the file hasn't reached the end
@@ -118,12 +119,39 @@ void Room::MakeRoom() {
         i++;
     }
 
-    PrintMap();
+    //PrintMap();
 
     roomCenterX = m_rWidth / 2;
     roomCenterY = m_rHeight / 2;
 
     file.close();
+}
+
+//Update the rooms bounding box based off of a new position
+void Room::UpdateBoundingBox() {
+    //Make the bounding box for the whole room.
+    m_aAbb.Center = Vector3(centerPos);
+    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
+
+    UpdateDoorPositions();  ///< Make all doors for the room
+}
+
+void Room::FinalizeRoom() {
+    m_aAbb.Center = Vector3(centerPos);
+    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
+
+    UpdateDoorPositions();  ///< Make all doors for the room
+
+
+    MakeBoundingBoxes();
+    //Make the walls for the room
+    MakeWalls();  ///< Make wall compound shapes
+    
+    //Also close doors and make the physics doors
+    MakeDoors();
+
+    //Add the final touches
+    DecorateRoom();
 }
 
 //Creates the wall bounding boxes for the specific room
@@ -240,20 +268,10 @@ void Room::MakeBoundingBoxes() {
 
         pos.x = vstart.x; //first column
         pos.y -= t; //next row
-    } //for
-
-    //Make the bounding box for the whole room.
-    m_aAbb = BoundingBox();
-    m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
-
-
-    //Make the walls for the room
-    MakeWalls();  ///< Make wall compound shapes
-    MakeDoors();  ///< Make all doors for the room
+    } //for    
 }
 
-void Room::MakeDoors() {
+void Room::UpdateDoorPositions() {
     edgeMap.clear();
     possibleDoorPositions.clear();
 
@@ -329,6 +347,15 @@ void Room::MakeDoors() {
     } //for
 }
 
+void Room::MakeDoors() {
+    //Make physics doors for the used doors and close the unused doors
+}
+
+//Add obstacles to the room such as walls or destructable barrels
+void Room::DecorateRoom() {
+
+}
+
 //Draw bounding boxes for the walls
 void Room::DrawBoundingBoxes() {
     for (BoundingBox aabb : m_vecWalls) {
@@ -363,11 +390,13 @@ void Room::EnterRoom() {
 
             //Also spawn in a chest to be opened during the fight
             roomChest = (Chest*) m_pObjectManager->createPickup(eGameObjects::Chest, *(getFloorPos()));
+            Lockdown();
         }
 
         //If its a boss room spawn the boss in the center and yeah
         if (type == roomTypes::BOSS) {
             m_pWaveController->startBoss(eGameObjects::Rat_Boss, centerPos);
+            Lockdown();
         }
     }
 }
@@ -412,13 +441,6 @@ Vector2* Room::getFloorPos() {
 
     Vector2* pos = isValid ? getWorldCoord(randomRow, randomCol) : nullptr;
 
-    printf("Found valid floor at Row: %d Column: %d\n", randomRow, randomCol);
-    if (isValid) {
-        printf("Valid location at X:%f Y:%f\n", pos->x, pos->y);
-    }
-    else {
-        printf("Not valid\n");
-    }
     return pos;
 }
 
@@ -443,8 +465,8 @@ void Room::Draw(eSprite t) {
     LSpriteDesc2D desc; //sprite descriptor for tile
     desc.m_nSpriteIndex = (UINT)t; //sprite index for tile
 
-    const int w = (int)ceil(m_nWinWidth / tileSize) + 2; //width of window in tiles, with 2 extra
-    const int h = (int)ceil(m_nWinHeight / tileSize) + 2; //height of window in tiles, with 2 extra
+    const int w = (int)ceil(m_nWinWidth / tileSize) + 4; //width of window in tiles, with 2 extra
+    const int h = (int)ceil(m_nWinHeight / tileSize) + 4; //height of window in tiles, with 2 extra
 
     //printf("Window width %i Window Height %i\n", w, h);
 
@@ -485,4 +507,37 @@ void Room::RemoveDoorPosition(Vector2 pos) {
             return;
         }
     }
+}
+
+void Room::Lockdown() {
+    //Lock all the doors in the room
+}
+
+void Room::OpenUpFBI() {
+    //Open up the doors
+}
+
+unique_ptr<Vector2> Room::getClosestDoor(Vector2 pos) {
+    //Use smart pointers?
+    unique_ptr<Vector2> closestDoor = make_unique<Vector2>();
+    Vector2 tempdoor;
+    float distance = numeric_limits<float>::max();
+
+    for (const Vector2& temp : possibleDoorPositions) {
+        float tempDistance = temp.Distance(pos, temp);
+        if (tempDistance < distance) {
+            distance = tempDistance;
+            tempdoor = temp;
+        }
+    }
+
+    //Make sure it was actually updated
+    if (distance == numeric_limits<float>::max()) {
+        return nullptr;
+    }
+
+    closestDoor->x = tempdoor.x;
+    closestDoor->y = tempdoor.y;
+    return closestDoor;
+
 }

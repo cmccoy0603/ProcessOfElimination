@@ -204,3 +204,11 @@ float Player::getDamageModifier() const {
     return damageModifier;
 }
 
+//Teleports the player to a certain position
+//Should be used rarely (if at all (DONT DO IT))
+void Player::Teleport(Vector2 pos) {
+    m_pPlayer->m_vPos = pos;
+    b2Vec2 b2Pos = { pos.x, pos.y };
+    b2Rot rot = b2Body_GetRotation(bodyId);
+    b2Body_SetTransform(bodyId, b2Pos, rot);
+}

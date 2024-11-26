@@ -29,7 +29,7 @@ private:
     float dashDuration = 0.25;   //time that a dash is active for
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
-    int energyrecharge = 3;
+    int energyrecharge = 0;
     float energycap = 100;
     float maxhealth;
     float damageModifier = 1.0f;
@@ -65,4 +65,6 @@ public:
     float getDamageModifier() const;
     void setDamageModifier(float modifier);
     void onDeath();
+
+    void Teleport(Vector2 pos);
 }; //Player

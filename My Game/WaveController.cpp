@@ -49,20 +49,27 @@ void WaveController::startWave(int numWaves) {
 }
 
 void WaveController::startBoss(eGameObjects type, Vector2& pos) {
+	//If a wave starts, the players energy needs to go to max. Surely
+	m_pPlayer->rechargeEnergy();
+
+
 	m_pObjectManager->create(eGameObjects::Rat_Boss, pos);
 	bossCount++;
 	bossActive = true;
 }
 
 void WaveController::waveSpawn() {
+	if (currWave == 0) {
+		printf("The room is over\n");
+		//Tell the room manager that its all over
+		m_pRoomManager->OnRoomClear();
+	}
 	currWave--;
 	if (!waveActive) {
 		return;
 	}
 	if (currWave == 0) {
-		printf("The room is over\n");
 		waveActive = false;
-		//Tell the room manager that its all over
 	}
 	for (int i = 0; i < m_pRandom->randn(5, 9); i++) {
 		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
