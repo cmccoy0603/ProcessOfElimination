@@ -530,7 +530,33 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 				midpoint += roomsToNodes[node]->centerPos;
 			}
 			midpoint *= (1.0 / attachedRooms.size());
+
 			//Now get the door closest to the midpoint and triangulate that also
+			placed->centerPos = midpoint;
+			placed->UpdateBoundingBox();
+			if (fitRoom(placed)) {
+				wasPlaced = true;
+
+				//Calculate the doors I guess?
+				for (RoomNode* node : attachedRooms) {
+					//Get the corresponding room
+					Room* source = roomsToNodes[node];
+					//Get the door positions for both rooms
+					unique_ptr<Vector2> sourceDoor = source->getClosestDoor(placed->centerPos);
+					unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(*sourceDoor.get());
+					//Add the doors placed to the tuple list. This is a monster
+					doorsPlaced.push_back(
+						std::make_tuple(
+							std::make_tuple(source, *sourceDoor.get()),
+							std::make_tuple(placed, *destinationDoor)
+						)
+					);
+
+					//And now delete the door from the room list... I'm LOSING IT
+					source->RemoveDoorPosition(*sourceDoor.get());
+					placed->RemoveDoorPosition(*destinationDoor.get());
+				}
+			}
 
 		}
 	}
@@ -545,7 +571,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			placed->UpdateBoundingBox();
 			
 			//We were able to fit the room
-			if(fitRoom) {
+			if(fitRoom(placed)) {
 				wasPlaced = true;
 				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(doorPos);
 				//Add the doors placed to the tuple list. This is a monster
@@ -555,9 +581,14 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 						std::make_tuple(placed, *destinationDoor)
 					)
 				);
+
+				//And now delete the door from the room list... I'm LOSING IT
+				source->RemoveDoorPosition(doorPos);
+				placed->RemoveDoorPosition(*destinationDoor.get());
 			}
 			else {
 				//AHHHHHHHHHHHHHHH. There are more rooms placed. So... uh... yeah
+
 			}
 		}
 	}
@@ -580,10 +611,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 
 			//Update the door connections vector. Dude why am I using tuples, what are these
 			doorConnections.push_back(std::make_tuple(std::get<1>(tupleOne), std::get<1>(tupleTwo)));
-
-			//And now delete the door from the room list... I'm LOSING IT
-			std::get<0>(tupleOne)->RemoveDoorPosition(std::get<1>(tupleOne));
-			std::get<0>(tupleTwo)->RemoveDoorPosition(std::get<1>(tupleTwo));
 		}
 	}
 
@@ -596,13 +623,23 @@ bool RoomManager::fitRoom(Room* room) {
 	//Check collision with other placed room and shift it around a little bit. Update its center pos
 	//Get a reference to the rooms bounding box
 	BoundingBox& aabb = room->GetDirectXBounds();
-	Vector3 aabbMin = aabb.Center - aabb.Extents;
-	Vector3 aabbMax = aabb.Center + aabb.Extents;
+
+	Vector3 aabbMin;
+	Vector3 aabbMax;
+
+	Vector2 norm;
+	float distance = 0;
+
 	int i = 20;
 	bool updated = false;
 
-	while (updated && i > 0) {
-		updated = false;
+	//So clearly I need a way for there to be a perpindicular aabb for both directions it could be, and a normal aabb
+	//Then find a way to basically send them off in their directions and wait for them to no longer collide. Basically.
+	//but how exactly to do that is a mystery... Could just continue moving them until the don't overlap anymore.
+	//and then basically suffer.
+
+	while (!updated && i > 0) {
+		updated = true;
 		//Loop through each already placed room
 		for (Room* room : floorRooms) {
 			BoundingBox roomBound = room->GetDirectXBounds();
@@ -610,56 +647,75 @@ bool RoomManager::fitRoom(Room* room) {
 			if (!aabb.Intersects(roomBound)) {
 				continue;
 			}
-			updated = true;
-			//Can colide with two edges simultaneously
-			for (int i = 0; i < 2; i++) {
+			updated = false;
 
-				//One thing I don't really consider right now is that if a room is stuck inbetween two rooms horizontally, it never considers just going up vertically to escape the bounds
-				//So I think I need to do a more specific checking for multiple collisions and then adjust accordingly. 
-				//Its like giving it a physics shape and just kind of giving it an impulse in directions and seeing where it ends up
-				//So maybe I should just do that? Give it an impulse in both x and y and stop it when it no longer collides
-				//But specifically stop the x and y component of velocity when there is no more x or y overlap. I guess?
+			//One thing I don't really consider right now is that if a room is stuck inbetween two rooms horizontally, it never considers just going up vertically to escape the bounds
+			//So I think I need to do a more specific checking for multiple collisions and then adjust accordingly. 
+			//Its like giving it a physics shape and just kind of giving it an impulse in directions and seeing where it ends up
+			//So maybe I should just do that? Give it an impulse in both x and y and stop it when it no longer collides
+			//But specifically stop the x and y component of velocity when there is no more x or y overlap. I guess?
 
+			aabbMin = aabb.Center - aabb.Extents;
+			aabbMax = aabb.Center + aabb.Extents;
 
+				
+			distance = 0;
 
-				Vector2 norm;
-				float distance = 0;
+			//Find the overlap
+			Vector3 roomMin = roomBound.Center - roomBound.Extents;
+			Vector3 roomMax = roomBound.Center + roomBound.Extents;
 
-				//Find the overlap
-				Vector3 roomMin = roomBound.Center - roomBound.Extents;
-				Vector3 roomMax = roomBound.Center + roomBound.Extents;
+			//Check for overlap in each axis
+			float overlapX = std::fmin(aabbMax.x, roomMax.x) - std::max(aabbMin.x, roomMin.x);
+			float overlapY = std::fmin(aabbMax.y, roomMax.y) - std::max(aabbMin.y, roomMin.y);
 
-				//Check for overlap in each axis
-				float overlapX = std::fmin(aabbMax.x, roomMax.x) - std::max(aabbMin.x, roomMin.x);
-				float overlapY = std::fmin(aabbMax.y, roomMax.y) - std::max(aabbMin.y, roomMin.y);
+			//Determine the axis with the minimum overlap to resolve the collision
+			if (overlapX < overlapY) {
+				//Resolve along X-axis
+				float moveX = (aabb.Center.x < roomBound.Center.x) ? -overlapX : overlapX;
+				aabb.Center.x += moveX + m_fTileSize; // Add buffer space
 
-				//Determine the axis with the minimum overlap to resolve the collision
-				if (overlapX < overlapY) {
-					//Collision along the X-axis
-					norm = (aabb.Center.x < roomBound.Center.x) ? -Vector2::UnitX : Vector2::UnitX;
-					distance = overlapX;
+				//After moving, check for collisions with all rooms again (to avoid ping ponging)
+				for (Room* roomCheck : floorRooms) {
+					//Skip checking self
+					if (roomCheck == room) {
+						continue;
+					}
+
+					BoundingBox checkAabb = roomCheck->GetDirectXBounds();
+					//See if it overlaps with any other room
+					if (aabb.Intersects(checkAabb)) {
+						//If any overlap occurs, move along the perpendicular
+						float moveY = (aabb.Center.y < checkAabb.Center.y) ? -overlapY : overlapY;
+						aabb.Center.y += moveY + m_fTileSize;
+					}
 				}
-				else {
-					//Collision along the Y-axis
-					norm = (aabb.Center.y < roomBound.Center.y) ? -Vector2::UnitY : Vector2::UnitY;
-					distance = overlapY;
+			}
+			else {
+				//Resolve along Y-axis
+				float moveY = (aabb.Center.y < roomBound.Center.y) ? -overlapY : overlapY;
+				aabb.Center.y += moveY + m_fTileSize;
+
+				//After moving, check for collisions with all rooms again
+				for (Room* roomCheck : floorRooms) {
+					if (roomCheck == room) {
+						continue;
+					}
+
+					BoundingBox checkAabb = roomCheck->GetDirectXBounds();
+					if (aabb.Intersects(checkAabb)) {
+						//If any overlap occurs, move along the perpendicular
+						float moveX = (aabb.Center.x < checkAabb.Center.x) ? -overlapX : overlapX;
+						aabb.Center.x += moveX + m_fTileSize;
+					}
 				}
-
-				//Also give them like an extra tile of space
-				distance += (m_fTileSize * 1);
-
-
-				//Shift the room to move it out of the overlap and update its bounds
-				Vector2 overlap = norm * distance;
-				room->centerPos += overlap;
-				room->UpdateBoundingBox();
 			}
 		}
 		i--;
 	}
 
 	//If i is still greater than 0 it was updated properly. Otherwise no such luck
-	return i > 0;
+	return updated;
 	
 }
 
