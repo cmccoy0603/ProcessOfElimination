@@ -225,274 +225,6 @@ void RoomManager::CreateRooms() {
 	}
 
 	//Profit?
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	/*
-	//Get the room with the highest degree
-	RoomNode* roomToStart = getHighestDegree(graphStart);
-	printf("Room with the highest degree: ");
-	roomToStart->print();
-	printf("\n");
-
-	//Now make it?
-	
-
-	//Just make the start room (change in the future)
-	Room* startRoom = new Room("Media\\Maps\\rooms\\start_room.txt");
-
-	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	Vector2 door = GetRandomDoor(biggestRoom);
-
-	//Find which direction it is?
-	roomEdges direction = biggestRoom->edgeMap[door];
-
-	printf("Door with position X:%f Y:%f\n", door.x, door.y);
-
-	float room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-	Vector2 startCenter = door;
-	int offset = m_fTileSize * 6;
-
-	switch (direction) {
-		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			startCenter.x -= (room2Width + offset);
-			break;
-		case roomEdges::BOTTOM:
-			startCenter.y -= (room2Width + offset);
-			break;
-		default:
-			break;
-	}
-
-	startRoom->centerPos = startCenter;
-	startRoom->FinalizeRoom();
-	int numTries = 10;
-
-	while((startRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(biggestRoom);
-
-		//Find which direction it is?
-		direction = biggestRoom->edgeMap[door];
-
-
-		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-		startCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
-		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			startCenter.x -= room2Width + offset;
-			break;
-		case roomEdges::BOTTOM:
-			startCenter.y -= room2Width + offset;
-			break;
-		default:
-			break;
-		}
-
-		startRoom->centerPos = startCenter;
-		startRoom->FinalizeRoom();
-		numTries--;
-	}
-
-	floorRooms.push_back(startRoom);
-	startRoom->type = graphStart->type;
-	roomsToNodes.emplace(graphStart, startRoom);
-
-	//Remove the door from the door list
-	biggestRoom->RemoveDoorPosition(door);
-
-
-	//Make another room inbetween the normal room and the boss room
-	Room* secondRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
-
-	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	door = GetRandomDoor(biggestRoom);
-
-	//Find which direction it is?
-	direction = biggestRoom->edgeMap[door];
-
-	room2Width = (secondRoom->m_rWidth / 2) * m_fTileSize;
-	startCenter = door;
-	offset = m_fTileSize * 6;
-
-	switch (direction) {
-	case roomEdges::TOP:
-		startCenter.y += room2Width + offset;
-		break;
-	case roomEdges::RIGHT:
-		startCenter.x += room2Width + offset;
-		break;
-	case roomEdges::LEFT:
-		startCenter.x -= (room2Width + offset);
-		break;
-	case roomEdges::BOTTOM:
-		startCenter.y -= (room2Width + offset);
-		break;
-	default:
-		break;
-	}
-
-	secondRoom->centerPos = startCenter;
-	secondRoom->FinalizeRoom();
-	numTries = 10;
-
-	while ((secondRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (secondRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(biggestRoom);
-
-		//Find which direction it is?
-		direction = biggestRoom->edgeMap[door];
-
-
-		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-		startCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
-		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			startCenter.x -= room2Width + offset;
-			break;
-		case roomEdges::BOTTOM:
-			startCenter.y -= room2Width + offset;
-			break;
-		default:
-			break;
-		}
-
-		secondRoom->centerPos = startCenter;
-		secondRoom->FinalizeRoom();
-		numTries--;
-	}
-
-	floorRooms.push_back(secondRoom);
-	secondRoom->type = roomTypes::NORMAL;
-	roomsToNodes.emplace(new RoomNode(roomTypes::NORMAL), secondRoom);
-
-	//Remove the door from the door list
-	biggestRoom->RemoveDoorPosition(door);
-
-	//Now make the boss room
-	//Just make the start room (change in the future)
-	Room* bossRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
-
-	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	door = GetRandomDoor(secondRoom);
-
-	//Find which direction it is?
-	direction = secondRoom->edgeMap[door];
-
-	room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
-	Vector2 bossCenter = door;
-	offset = m_fTileSize * 6;
-
-	switch (direction) {
-	case roomEdges::TOP:
-		bossCenter.y += room2Width + offset;
-		break;
-	case roomEdges::RIGHT:
-		bossCenter.x += room2Width + offset;
-		break;
-	case roomEdges::LEFT:
-		bossCenter.x -= (room2Width + offset);
-		break;
-	case roomEdges::BOTTOM:
-		bossCenter.y -= (room2Width + offset);
-		break;
-	default:
-		break;
-	}
-
-	bossRoom->centerPos = bossCenter;
-	bossRoom->FinalizeRoom();
-	numTries = 10;
-
-	while ((bossRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(secondRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(secondRoom);
-
-		//Find which direction it is?
-		direction = secondRoom->edgeMap[door];
-
-		room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
-		bossCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
-		case roomEdges::TOP:
-			bossCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			bossCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			bossCenter.x -= (room2Width + offset);
-			break;
-		case roomEdges::BOTTOM:
-			bossCenter.y -= (room2Width + offset);
-			break;
-		default:
-			break;
-		}
-
-		bossRoom->centerPos = bossCenter;
-		bossRoom->FinalizeRoom();
-		numTries--;
-	}
-
-	//Remove the door from the door list
-	secondRoom->RemoveDoorPosition(door);
-
-	//Now get another door to spawn the boss room
-
-	//Put it into the list
-	floorRooms.push_back(bossRoom);
-	RoomNode* bossNode = new RoomNode(roomTypes::BOSS);
-	bossRoom->type = bossNode->type;
-	roomsToNodes.emplace(bossNode, bossRoom);
-	*/
 }
 
 //A function thats used to place rooms and make sure they don't overlap. Stores the used door connection in the "Door connection" tuple
@@ -534,26 +266,27 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			//Now get the door closest to the midpoint and triangulate that also
 			placed->centerPos = midpoint;
 			placed->UpdateBoundingBox();
+
 			if (fitRoom(placed)) {
 				wasPlaced = true;
 
 				//Calculate the doors I guess?
 				for (RoomNode* node : attachedRooms) {
 					//Get the corresponding room
-					Room* source = roomsToNodes[node];
+					Room* room = roomsToNodes[node];
 					//Get the door positions for both rooms
-					unique_ptr<Vector2> sourceDoor = source->getClosestDoor(placed->centerPos);
+					unique_ptr<Vector2> sourceDoor = room->getClosestDoor(placed->centerPos);
 					unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(*sourceDoor.get());
 					//Add the doors placed to the tuple list. This is a monster
 					doorsPlaced.push_back(
 						std::make_tuple(
-							std::make_tuple(source, *sourceDoor.get()),
+							std::make_tuple(room, *sourceDoor.get()),
 							std::make_tuple(placed, *destinationDoor)
 						)
 					);
 
 					//And now delete the door from the room list... I'm LOSING IT
-					source->RemoveDoorPosition(*sourceDoor.get());
+					room->RemoveDoorPosition(*sourceDoor.get());
 					placed->RemoveDoorPosition(*destinationDoor.get());
 				}
 			}
@@ -588,6 +321,44 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			}
 			else {
 				//AHHHHHHHHHHHHHHH. There are more rooms placed. So... uh... yeah
+				//Triangulate the position
+				Vector2 midpoint = Vector2::Zero;
+				for (RoomNode* node : attachedRooms) {
+					midpoint += roomsToNodes[node]->centerPos;
+				}
+				midpoint *= (1.0 / attachedRooms.size());
+
+				//Now get the door closest to the midpoint for the source room
+				unique_ptr<Vector2> sourceDoor = source->getClosestDoor(midpoint);
+				//Get the assumed center position
+				centerPos = determineRoomPos(source, *sourceDoor.get(), placed);
+				placed->centerPos = centerPos;
+				placed->UpdateBoundingBox();
+
+				
+				if (fitRoom(placed)) {
+					wasPlaced = true;
+
+					//Calculate the doors I guess?
+					for (RoomNode* node : attachedRooms) {
+						//Get the corresponding room
+						Room* source = roomsToNodes[node];
+						//Get the door positions for both rooms
+						unique_ptr<Vector2> sourceDoor = source->getClosestDoor(placed->centerPos);
+						unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(*sourceDoor.get());
+						//Add the doors placed to the tuple list. This is a monster
+						doorsPlaced.push_back(
+							std::make_tuple(
+								std::make_tuple(source, *sourceDoor.get()),
+								std::make_tuple(placed, *destinationDoor)
+							)
+						);
+
+						//And now delete the door from the room list... I'm LOSING IT
+						source->RemoveDoorPosition(*sourceDoor.get());
+						placed->RemoveDoorPosition(*destinationDoor.get());
+					}
+				}
 
 			}
 		}
@@ -713,6 +484,11 @@ bool RoomManager::fitRoom(Room* room) {
 		}
 		i--;
 	}
+
+	//Update the rooms center position
+	room->centerPos.x = aabb.Center.x;
+	room->centerPos.y = aabb.Center.y;
+	room->UpdateBoundingBox();
 
 	//If i is still greater than 0 it was updated properly. Otherwise no such luck
 	return updated;

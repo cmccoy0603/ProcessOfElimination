@@ -35,6 +35,9 @@
     <ClCompile Include="RatBoss.cpp" />
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="AbstractBoss.cpp" />
+    <ClCompile Include="DamageUp.cpp" />
+    <ClCompile Include="HealingPot.cpp" />
+    <ClCompile Include="HealthUp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -72,6 +75,9 @@
     <ClInclude Include="AudioManager.h" />
     <ClInclude Include="RatBoss.h" />
     <ClInclude Include="AbstractBoss.h" />
+    <ClInclude Include="DamageUp.h" />
+    <ClInclude Include="HealingPot.h" />
+    <ClInclude Include="HealthUp.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
