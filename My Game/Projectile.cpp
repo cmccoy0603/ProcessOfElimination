@@ -18,8 +18,13 @@ Projectile::~Projectile() {
 }
 
 void Projectile::createShape() {
+    float w, h;
+    m_pRenderer->GetSize(m_nSpriteIndex, w, h);
+    w *= m_fXScale;
+    h *= m_fYScale;
+    float radius = std::fmax(w, h);
     bodyId = b2CreateBody(worldId, &bodyDef);
-    b2Circle circle = { {0, 0}, 10.0 };
+    b2Circle circle = { {0, 0}, radius };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.isSensor = true;
     if (team == teams::SNAKE) {
@@ -32,7 +37,6 @@ void Projectile::createShape() {
     }
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
-    CObject::createShape();
 }
 
 void Projectile::move() {
@@ -42,6 +46,13 @@ void Projectile::move() {
     }
 
     CObject::move();
+}
+
+void Projectile::SetVelocity(Vector2 vel) {
+    m_pVelocity = vel;
+    //Now face this direction
+    m_fRoll = atan2(vel.y, vel.x);  //set the sprites rotation to match
+
 }
 
 void Projectile::CollisionResponse(CObject* pObj) {

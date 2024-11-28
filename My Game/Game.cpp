@@ -8,6 +8,7 @@
 #include "ParticleEngine.h"
 #include "TileManager.h"
 #include "RoomManager.h"
+#include "ParticleManager.h"
 
 #include "shellapi.h"
 #include "WaveController.h"
@@ -25,6 +26,7 @@ CGame::~CGame(){
   delete m_pParticleEngine;
   delete m_pTileManager;
   delete m_pRoomManager;
+  delete m_pParticleManager;
   b2DestroyWorld(worldId);
 } //destructor
 
@@ -57,6 +59,7 @@ void CGame::Initialize(){
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
   m_pWaveController = new WaveController;
+  m_pParticleManager = new ParticleManager;
 
   m_eGameState = GameState::Menu;
   CCommon::InitGameState(&m_eGameState); // Initialize the static pointer

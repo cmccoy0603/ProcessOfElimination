@@ -13,16 +13,19 @@ CObject(eSprite::Chest, pos) {
 void Chest::setContents(int count) {
 	for (int i = 0; i < count; i++) {
 		
-		if (rand()%5 == 0) {
+		if (rand()%10 <= 2) {
 			contents.push_back(eGameObjects::Battery);
 		}
-		else if (rand() % 5 == 1) {
+		else if (rand() % 10 <= 3) {
+			contents.push_back(eGameObjects::RenewableBattery);
+		}
+		else if (rand() % 10 <= 5) {
 			contents.push_back(eGameObjects::Bigbattery);
 		}
-		else if (rand() % 5 == 2) {
+		else if (rand() % 10 <= 7) {
 			contents.push_back(eGameObjects::HealthUp);
 		}
-		else if (rand() % 5 == 3) {
+		else if (rand() % 10 <= 9) {
 			contents.push_back(eGameObjects::HealingPot);
 		}
 		else {

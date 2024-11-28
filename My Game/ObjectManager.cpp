@@ -13,6 +13,9 @@
 #include "HealthUp.h"
 #include "HealingPot.h"
 #include "DamageUp.h"
+#include "ExplosiveBarrel.h"
+#include "RenewableBattery.h"
+
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -55,6 +58,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
             break;
+        case eGameObjects::ExplosiveBarrel:
+            obj = new ExplosiveBarrel(v);
+            obj->createShape();
+            break;
        /* case eGameObjects::Chest:
             obj = new Chest(v);
             break;*/
@@ -79,6 +86,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         break;
     case eGameObjects::Bigbattery:
         obj = new BigBattery(v);
+        break;
+    case eGameObjects::RenewableBattery:
+        obj = new RenewableBattery(v);
         break;
     case eGameObjects::HealthUp:
         obj = new HealthUp(v);
@@ -106,6 +116,24 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
         case projectileTypes::Piercing:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->isPiercing = true;
+            break;
+        case projectileTypes::BigPiercing:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->isPiercing = true;
+            proj->m_fXScale = 2;
+            proj->m_fYScale = 2;
+            break;
+        case projectileTypes::Small:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_fXScale = .75f;
+            proj->m_fYScale = .75f;
+            break;
+        case projectileTypes::Blue:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_nSpriteIndex = (UINT)eSprite::BlueShot;
+            break;
+        default:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
     }
     proj->team = source->team;
     proj->m_damage = damage;
@@ -237,5 +265,36 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
+
+//Gets all living entities within a certain range
+vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(Vector2 pos, float range) {
+    vector<LivingEntity*> temp;
+    for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        LivingEntity* le = dynamic_cast<LivingEntity*>((*i));
+        if (le == nullptr) {
+            continue;
+        }
+        if (le->m_vPos.Distance(le->m_vPos, pos) < range) {
+            temp.push_back(le);
+        } //if the distance is good
+    }
+    return temp;
+}
+
+//Gets all living entities within a certain range
+vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(CObject* obj, float range) {
+    vector<LivingEntity*> temp;
+    for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        LivingEntity* le = dynamic_cast<LivingEntity*>((*i));
+        if (le == nullptr) {
+            continue;
+        }
+        if (le->m_vPos.Distance(le->m_vPos, obj->m_vPos) < range) {
+            temp.push_back(le);
+        } //if the distance is good
+    }
+    return temp;
+}
 
 //Do collisions for dynamic shapes with everything else

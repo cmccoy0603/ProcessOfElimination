@@ -19,6 +19,7 @@ class WaveController;
 class LParticleEngine2D;
 class CTileManager;
 class RoomManager;
+class ParticleManager;
 
 /// \brief The common variables class.
 ///
@@ -45,6 +46,7 @@ protected:
     static LParticleEngine2D* m_pParticleEngine; ///< Pointer to particle engine.
     static CTileManager* m_pTileManager; ///< Pointer to tile manager. 
     static RoomManager* m_pRoomManager;
+    static ParticleManager* m_pParticleManager;
 
     static b2WorldId worldId;
     static GameState* m_pGameState; 

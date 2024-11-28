@@ -37,6 +37,8 @@
   <sprite name="redline" file="redline.png"/>
   <sprite name="chest" file="chest.png"/>
   <sprite name="Fragment" file="Fragment.png"/>
+  <sprite name="barrel" file="barrel_temp.png"/>
+  <sprite name="blue_shot" file="blue_shot.png"/>
   </sprites>
 
   <!-- sound -->
