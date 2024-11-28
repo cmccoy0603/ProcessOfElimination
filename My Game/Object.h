@@ -41,7 +41,7 @@ public:
     bool isDead() { return m_bDead; }
     virtual void onDeath();
 
-    void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
+    virtual void SetVelocity(Vector2 vel) { m_pVelocity = vel; }
     Vector2 GetVelocity() { return m_pVelocity; }
 
     virtual void createShape();

@@ -33,6 +33,7 @@ private:
     float energycap = 100;
     float maxhealth;
     float damageModifier = 1.0f;
+    float energyModifier = 1.0f;
 protected:
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
     Vector2 moveDirection = Vector2::Zero;    //the direction the player will move by this frame
@@ -66,5 +67,6 @@ public:
     void rechargeEnergy() { energy = energycap; }
     float getDamageModifier() const;
     void setDamageModifier(float modifier);
+    void changeEnergyModifier(float amt) { std::fmax(0, energyModifier += amt); }
     void onDeath();
 }; //Player

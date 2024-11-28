@@ -9,7 +9,10 @@
 #include "TileManager.h"
 #include <iostream>
 #include "Sniper.h"
+#include "PelletGun.h"
+#include "BurstRifle.h"
 #include "Common.h"
+
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.9;
@@ -26,6 +29,12 @@ Player::Player(const Vector2& pos) :
 
 	Sniper* Rgun = new Sniper(m_vPos);
 	EquipWeapon(Rgun);
+
+    PelletGun* Pgun = new PelletGun(m_vPos);
+    EquipWeapon(Pgun);
+
+    BurstRifle* Bgun = new BurstRifle(m_vPos);
+    EquipWeapon(Bgun);
 } //constructor
 
 void Player::createShape() {
@@ -36,7 +45,6 @@ void Player::createShape() {
     shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
-    CObject::createShape();
 
     for (auto const& i : equippedWeapons) {
         i->bodyId = bodyId;
@@ -81,13 +89,21 @@ void Player::move() {
         ChangeHeldWeapon(2);
     }
 
+    if (m_pKeyboard->TriggerDown('3')) {
+        ChangeHeldWeapon(3);
+    }
+
+    if (m_pKeyboard->TriggerDown('4')) {
+        ChangeHeldWeapon(4);
+    }
+
+    if (m_pKeyboard->TriggerDown('5')) {
+        ChangeHeldWeapon(5);
+    }
+
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
-    }
-
-    if (m_pKeyboard->TriggerDown('3')) {
-        ChangeHeldWeapon(3);
     }
     
     if (dashing && dashTimer >= dashDuration) {
@@ -205,6 +221,6 @@ float Player::getDamageModifier() const {
 }
 
 void Player::DecreaseEnergy(float amt) {
-    energy = std::fmax(0, energy - amt);
+    energy = std::fmax(0, energy - (amt * energyModifier));
 }
 

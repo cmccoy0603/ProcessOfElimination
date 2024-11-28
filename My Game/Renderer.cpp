@@ -47,6 +47,8 @@ void CRenderer::LoadImages() {
     Load(eSprite::Player, "player");
     Load(eSprite::Battery_Icon, "battery_icon");
     Load(eSprite::Fragment, "Fragment");
+    Load(eSprite::ExplosiveBarrel, "barrel");
+    Load(eSprite::BlueShot, "blue_shot");
 
 	EndResourceUpload();
 } //LoadImages

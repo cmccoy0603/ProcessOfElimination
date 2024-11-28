@@ -59,4 +59,6 @@ public:
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
+    vector<LivingEntity*> getLivingEntitiesInRange(Vector2, float); ///<Gets all living entities in a certain range to a point :3
+    vector<LivingEntity*> getLivingEntitiesInRange(CObject*, float); ///<Gets all living entities in a certain range to a point :3
 }; //CObjectManager

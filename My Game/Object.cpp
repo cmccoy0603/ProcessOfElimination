@@ -20,6 +20,20 @@ CObject::CObject(eSprite t, const Vector2& pos) :
 } //constructor
 
 void CObject::createShape() {
+    float w, h;
+    m_pRenderer->GetSize(m_nSpriteIndex, w, h);
+    w *= m_fXScale;
+    h *= m_fYScale;
+    float radius = std::fmax(w, h);
+    bodyId = b2CreateBody(worldId, &bodyDef);
+    b2Circle circle = { {0, 0}, radius };
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.filter.categoryBits = collisionTypes::Enviornment;
+    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles | collisionTypes::EnemyProjectiles;
+
+    b2CreateCircleShape(bodyId, &shapeDef, &circle);
+    shapeCreated = true;
+
 }
 
 void CObject::move() {
