@@ -53,6 +53,7 @@ void Player::createShape() {
 
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
+    iFrameTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
     facing.Normalize();
@@ -69,17 +70,10 @@ void Player::move() {
 
     if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown && energy >= 5) {
         dashing = true;
-        b2ShapeId shapeId;
-        b2Body_GetShapes(bodyId, &shapeId, 1);
-        b2Filter newFilter = b2Shape_GetFilter(shapeId);
-        newFilter.maskBits = collisionTypes::Enviornment;
-        newFilter.categoryBits = collisionTypes::Immune;
-        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
-        m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
-        m_fAlpha = 0.2;
         m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
         DecreaseEnergy(5);
+        startInvuln();
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
@@ -108,15 +102,13 @@ void Player::move() {
     
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
-        b2ShapeId shapeId;
-        b2Body_GetShapes(bodyId, &shapeId, 1);
-        b2Filter newFilter = b2Shape_GetFilter(shapeId);
-        newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
-        newFilter.categoryBits = collisionTypes::PlayerLayer;
-        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
-        m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
-        m_fAlpha = 1.0;
+        endInvuln();
+    }
+
+    if (iFrame && iFrameTimer >= iFrameDuration) {
+        iFrame = false;
+        endInvuln();
     }
 
     Vector2 norm;
@@ -151,8 +143,11 @@ void Player::CollisionResponse(CObject* obj) {
     if (isDead()) {
         return;
     }
-    if (!dashing) {
+    if (!dashing && !iFrame) {
         if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
+            iFrame = true;
+            iFrameTimer = 0;
+            startInvuln();
             if (energy > 0) {
                 takeDamage(proj->m_damage / 2);
                 DecreaseEnergy(10);
@@ -224,3 +219,24 @@ void Player::DecreaseEnergy(float amt) {
     energy = std::fmax(0, energy - (amt * energyModifier));
 }
 
+void Player::startInvuln() {
+    b2ShapeId shapeId;
+    b2Body_GetShapes(bodyId, &shapeId, 1);
+    b2Filter newFilter = b2Shape_GetFilter(shapeId);
+    newFilter.maskBits = collisionTypes::Enviornment;
+    newFilter.categoryBits = collisionTypes::Immune;
+    b2Shape_SetFilter(shapeId, newFilter);
+    m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
+    m_fAlpha = 0.2;
+}
+
+void Player::endInvuln() {
+    b2ShapeId shapeId;
+    b2Body_GetShapes(bodyId, &shapeId, 1);
+    b2Filter newFilter = b2Shape_GetFilter(shapeId);
+    newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+    newFilter.categoryBits = collisionTypes::PlayerLayer;
+    b2Shape_SetFilter(shapeId, newFilter);
+    m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+    m_fAlpha = 1.0;
+}

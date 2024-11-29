@@ -29,6 +29,11 @@ private:
     float dashDuration = 0.25;   //time that a dash is active for
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
+
+    bool iFrame = false;
+    float iFrameDuration = 0.3;
+    float iFrameTimer = iFrameDuration;
+
     int energyrecharge = 3;
     float energycap = 100;
     float maxhealth;
@@ -63,6 +68,9 @@ public:
 
     void move(); 
     void CollisionResponse(CObject*);
+
+    void startInvuln();
+    void endInvuln();
 
     void rechargeEnergy() { energy = energycap; }
     float getDamageModifier() const;
