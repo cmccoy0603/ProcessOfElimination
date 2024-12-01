@@ -137,19 +137,15 @@ void Room::UpdateBoundingBox() {
 }
 
 void Room::FinalizeRoom() {
-    m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
-
-    UpdateDoorPositions();  ///< Make all doors for the room
-
-
-    MakeBoundingBoxes();
-    //Make the walls for the room
-    MakeWalls();  ///< Make wall compound shapes
-    
     //Also close doors and make the physics doors
     MakeDoors();
 
+    //Make the wall bounding boxes
+    MakeBoundingBoxes();
+
+    //Make the walls for the room
+    MakeWalls();
+    
     //Add the final touches
     DecorateRoom();
 }
@@ -272,8 +268,22 @@ void Room::MakeBoundingBoxes() {
 }
 
 void Room::UpdateDoorPositions() {
+    //So we want to know what doors are still available to us, and which ones have already been used. Which is kind of hard tbh
+    //An important note is that the door positions are set when the room is "placed". So therefore hallway room connections might be
+    //a little messed up. But... yeah
+    vector<tuple<int, int>> availableCoords;
+    for (const Vector2& door : possibleDoorPositions) {
+        int i = std::get<0>(doorToCoord[door]);
+        int j = std::get<1>(doorToCoord[door]);
+
+        availableCoords.push_back(make_tuple(i, j));
+    }
+
+
     edgeMap.clear();
     possibleDoorPositions.clear();
+    doorPositions.clear();
+    doorToCoord.clear();
 
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
     //Get the offset to find the in space positions (we can convert tile position to world position for this)
@@ -308,7 +318,19 @@ void Room::UpdateDoorPositions() {
                         float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
                         float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
                         center = Vector2(m_vPosX, m_vPosY);
-                        possibleDoorPositions.push_back(center);
+                        if (!firstPass) {
+                            for (tuple<int, int> doorCoord : availableCoords) {
+                                if (std::get<0>(doorCoord) == vert && std::get<1>(doorCoord) == horz) {
+                                    possibleDoorPositions.push_back(center);
+                                }
+                            }
+                        }
+                        else {
+                            possibleDoorPositions.push_back(center);
+                        }
+                        doorToCoord.emplace(center, std::make_tuple(vert, horz));
+                        
+                        doorPositions.push_back(center);
 
                         //Can only be either top or bottom edge (since its uh a horizontal door)
                         //Basically check to see if its at the bounds?
@@ -329,9 +351,18 @@ void Room::UpdateDoorPositions() {
                         float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
                         float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
                         center = Vector2(m_vPosX, m_vPosY);
-                        possibleDoorPositions.push_back(center);
-                        //center = Vector2((centerPos.x * j) / mapCenterX, (centerPos.y * i) / mapCenterY);
-                        //possibleDoorPositions.push_back(center);
+                        doorToCoord.emplace(center, std::make_tuple(vert, horz));
+                        if (!firstPass) {
+                            for (tuple<int, int> doorCoord : availableCoords) {
+                                if (std::get<0>(doorCoord) == vert && std::get<1>(doorCoord) == horz) {
+                                    possibleDoorPositions.push_back(center);
+                                }
+                            }
+                        }
+                        else {
+                            possibleDoorPositions.push_back(center);
+                        }
+                        doorPositions.push_back(center);
 
                         if (horz - 1 < 0 || m_chMap[i][j - 1] == 'E') {
                             edgeMap.emplace(center, roomEdges::LEFT);
@@ -345,10 +376,34 @@ void Room::UpdateDoorPositions() {
             }
         } //for
     } //for
+    firstPass = false;
 }
 
 void Room::MakeDoors() {
     //Make physics doors for the used doors and close the unused doors
+    //First close the unused doors
+    //Basically loop through the leftover door positions
+    for (Vector2 doorLeft : possibleDoorPositions) {
+        //And see if its a top or right door
+        roomEdges edge = edgeMap[doorLeft];
+        //Also get the map coord for the door
+        tuple<int, int> mapCoords = doorToCoord[doorLeft];
+        int i = std::get<0>(mapCoords);
+        int j = std::get<1>(mapCoords);
+
+        if (edge == roomEdges::TOP || edge == roomEdges::BOTTOM) {
+            //Go to the left and right of the center tile and fill with wall
+            m_chMap[i][j] = 'W';
+            m_chMap[i][j - 1] = 'W';
+            m_chMap[i][j + 1] = 'W';
+        }
+        else {
+            //Go to the top and the bottom of the center tile
+            m_chMap[i][j] = 'W';
+            m_chMap[i + 1][j] = 'W';
+            m_chMap[i - 1][j] = 'W';
+        }
+    }
 }
 
 //Add obstacles to the room such as walls or destructable barrels
@@ -503,7 +558,8 @@ void Room::RemoveDoorPosition(Vector2 pos) {
     for (auto i = possibleDoorPositions.begin(); i != possibleDoorPositions.end(); i++) {
         if ((*i) == pos) {
             possibleDoorPositions.erase(i);
-            edgeMap.erase(pos);
+            printf("Removed door position for room node\n");
+            //edgeMap.erase(pos);
             return;
         }
     }
@@ -519,20 +575,22 @@ void Room::OpenUpFBI() {
 
 unique_ptr<Vector2> Room::getClosestDoor(Vector2 pos) {
     //Use smart pointers?
+    bool updated = false;
     unique_ptr<Vector2> closestDoor = make_unique<Vector2>();
     Vector2 tempdoor;
     float distance = numeric_limits<float>::max();
 
     for (const Vector2& temp : possibleDoorPositions) {
-        float tempDistance = temp.Distance(pos, temp);
+        float tempDistance = std::fabs(temp.Distance(pos, temp));
         if (tempDistance < distance) {
             distance = tempDistance;
             tempdoor = temp;
+            updated = true;
         }
     }
 
     //Make sure it was actually updated
-    if (distance == numeric_limits<float>::max()) {
+    if (!updated) {
         return nullptr;
     }
 

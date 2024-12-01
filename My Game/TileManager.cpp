@@ -50,12 +50,10 @@ void CTileManager::LoadFloor(){
   float worldWidth = m_pRoomManager->m_greatestX - m_pRoomManager->m_smallestX;
   float worldHeight = m_pRoomManager->m_greatestY - m_pRoomManager->m_smallestY;
 
-  printf("World Width: %f World Height %f\n", worldWidth, worldHeight);
 
   m_nWidth = ceil((worldWidth) / m_fTileSize);
   m_nHeight = ceil((worldHeight) / m_fTileSize);
 
-  printf("Map size width %i height %i\n", m_nWidth, m_nHeight);
 
   //allocate space for the map 
   
@@ -87,7 +85,6 @@ void CTileManager::LoadFloor(){
           continue;
       }
 
-      printf("In room with center %f %f\n", room->centerPos.x, room->centerPos.y);
 
       //Get the center of the room in map coords
       //int roomCenterX = (mapCenterX * room->centerPos.x) / (mapStartPos.x);
@@ -101,8 +98,6 @@ void CTileManager::LoadFloor(){
       int topLeftX = roomCenterX - (room->m_rWidth / 2);
       int topLeftY = (roomCenterY - (room->m_rHeight / 2));
 
-      printf("map center %i %i room center %i %i\n", mapCenterX, mapCenterY, roomCenterX, roomCenterY);
-      printf("MapCenterY: %i room cnter y: %f map start pos %f\n", mapCenterY, room->centerPos.y, mapStartPos.y);
 
       //Now populate the map with the rooms character map
       for (int i = 0; i < room->m_rHeight; ++i) {
@@ -122,7 +117,7 @@ void CTileManager::LoadFloor(){
       }
   }
 
-  printMap();
+  //printMap();
 
   m_vWorldSize = Vector2((float)m_nWidth, (float)m_nHeight)*m_fTileSize;
 } //LoadMap

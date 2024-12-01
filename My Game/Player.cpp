@@ -33,10 +33,9 @@ void Player::createShape() {
     b2Circle circle = { {0, 0}, 20.0 };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
-    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    shapeDef.filter.maskBits =  collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
-    CObject::createShape();
 
     for (auto const& i : equippedWeapons) {
         i->bodyId = bodyId;

@@ -56,6 +56,7 @@ private:
 	void onRoomEnter();		///<What should happen when a room is entered
 	bool placeRoom(Room* source, RoomNode* destination);	///<Tries to place a destination room connected to the source room. Returns if it was successful
 	bool fitRoom(Room* room);		///<Attempts to fit a room into the map
+	bool doesCollide(Room* room);	///<Sees if the given room collides with any other room placed
 	Vector2 determineRoomPos(Room* source, Vector2 door, Room* destination);	///<Attempts to get the original center position of a room
 	void createHallways();	///<Creates the hallways between rooms based off of the door connections
 	Room* currentRoom;		///<Whatever room the player is currently on
@@ -64,6 +65,7 @@ private:
 	Vector2 mapCenter;					///Center of the map in world space
 	void printGraphFR(RoomNode* start);
 	vector<RoomNode*>::iterator getRandomdDoor(vector<RoomNode*>& doorList, RoomNode* source);	///<Get a random index from the doorList thats not the source
+	Vector2& getRandomDoor(vector<Vector2>& doors);
 
 	vector<tuple<Vector2, Vector2>> doorConnections;	///<A list containing all door connections. As in what two positions a hallway should link up
 

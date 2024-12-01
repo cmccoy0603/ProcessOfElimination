@@ -268,6 +268,7 @@ void CGame::FollowCamera() {
     //Camera should focus on the mouse
     Vector3 vCameraPos(*m_mousePos);
 
+    /*
     if (m_vWorldSize.x > m_nWinWidth) { //world wider than screen
         vCameraPos.x = std::fmax(vCameraPos.x, m_nWinWidth / 2.0f); //stay away from the left edge
         vCameraPos.x = std::fmin(vCameraPos.x, m_vWorldSize.x - m_nWinWidth / 2.0f);  //stay away from the right edge
@@ -279,6 +280,7 @@ void CGame::FollowCamera() {
         vCameraPos.y = std::fmin(vCameraPos.y, m_vWorldSize.y - m_nWinHeight / 2.0f); //stay away from the top edge
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
+    */
 
     //Consider the player position when moving the camera
     Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125f);

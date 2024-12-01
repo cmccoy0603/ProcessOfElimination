@@ -4,6 +4,7 @@
 #include <Component.h>
 #include <Settings.h>
 #include <map>
+#include <tuple>
 #include "Chest.h"
 
 class Room :
@@ -29,9 +30,11 @@ private:
 	
 
 	Chest* roomChest;
+	bool firstPass = true;
 
 	std::vector<BoundingBox> m_vecWalls; ///< Bounding boxes for the walls
-	std::vector<Vector2> possibleDoorPositions;	///<The world positions of the center of each door
+	std::vector<Vector2> doorPositions;			///<The world position of the center of each door
+	std::vector<Vector2> possibleDoorPositions;	///<The remaining doords that can be assigned to rooms
 	BoundingBox m_aAbb;	///<The rooms bounding box but directX
 
 public:
@@ -51,9 +54,10 @@ public:
 	unique_ptr<Vector2> getClosestDoor(Vector2 pos);
 
 	char** m_chMap = nullptr; ///< The character tile map of the room
-	std::vector<Vector2> GetDoorPositions() { return possibleDoorPositions; }
+	std::vector<Vector2>& GetDoorPositions() { return possibleDoorPositions; }
 	void RemoveDoorPosition(Vector2 pos);
-	std::map<Vector2, roomEdges> edgeMap;
+	std::map<Vector2, roomEdges> edgeMap;	///<Maps each door to what type of edge of the room its on
+	std::map<Vector2, tuple<int, int>> doorToCoord;	///<Maps the doors center position to what map tile it is
 
 	void EnterRoom();	///<What happens when a playwer enters the room
 	void ExitRoom();	///<What happens when a player exits the room

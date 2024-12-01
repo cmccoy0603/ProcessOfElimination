@@ -38,6 +38,7 @@
     <ClCompile Include="DamageUp.cpp" />
     <ClCompile Include="HealingPot.cpp" />
     <ClCompile Include="HealthUp.cpp" />
+    <ClCompile Include="Hallway.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -78,6 +79,7 @@
     <ClInclude Include="DamageUp.h" />
     <ClInclude Include="HealingPot.h" />
     <ClInclude Include="HealthUp.h" />
+    <ClInclude Include="Hallway.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
