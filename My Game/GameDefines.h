@@ -29,7 +29,7 @@ enum class eGameObjects : UINT {
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
-	Basic, Piercing, BigPiercing, Small, Blue, Size
+	Basic, Piercing, BigPiercing, Small, Blue, KindaBig, Size
 };
 
 enum eNumTypes {

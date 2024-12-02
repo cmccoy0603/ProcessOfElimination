@@ -22,10 +22,10 @@ class Player :
     friend class CObjectManager;
 
 private:
-    float speed = 500.0;    // movement speed
+    float speed = 350.0f;    // movement speed
 
     bool dashing = false;   //currently performing a dash
-    float dashSpeed = 1200.0;   //speed while dashing
+    float dashSpeed = 900.0;   //speed while dashing
     float dashDuration = 0.25;   //time that a dash is active for
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
@@ -34,8 +34,8 @@ private:
     float iFrameDuration = 0.3;
     float iFrameTimer = iFrameDuration;
 
-    int energyrecharge = 3;
-    float energycap = 100;
+    int energyrecharge = 0;
+    float energycap = 50;
     float maxhealth;
     float damageModifier = 1.0f;
     float energyModifier = 1.0f;

@@ -123,6 +123,12 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
             proj->m_fXScale = 2;
             proj->m_fYScale = 2;
             break;
+        case projectileTypes::KindaBig:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->isPiercing = true;
+            proj->m_fXScale = 1.5f;
+            proj->m_fYScale = 1.5f;
+            break;
         case projectileTypes::Small:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->m_fXScale = .75f;
@@ -137,7 +143,17 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
     }
     proj->team = source->team;
     proj->m_damage = damage;
-    proj->SetVelocity(velocity);
+    float velocityAdditive = 0;
+    if (dynamic_cast<Player*>(source) != nullptr) {
+        Vector2 pos = (*m_mousePos) - source->m_vPos;
+        pos.Normalize();
+        Vector2 normalizedSource = source->GetVelocity();
+        normalizedSource.Normalize();
+        velocityAdditive = normalizedSource.Dot(pos);
+        velocityAdditive = std::fmax(.1, velocityAdditive);
+    }
+    
+    proj->SetVelocity(velocity + (source->GetVelocity() * velocityAdditive * .5f));
     proj->createShape();
     return proj;
 }
