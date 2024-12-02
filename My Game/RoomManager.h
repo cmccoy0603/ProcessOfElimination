@@ -22,7 +22,7 @@ public:
 	~RoomManager();
 	void clear();
 	bool GenerateFloor();	///<Generates a floor for the map. Takes an optional int (num rooms)
-	void CreateRooms();		///<Creates rooms based off of the directed graph
+	bool CreateRooms();		///<Creates rooms based off of the directed graph
 	std::vector<Room*> GetAllRooms() { return floorRooms; }
 	void SetCurrentRoom(Room*);
 	Room* GetCurrentRoom() { return currentRoom; }

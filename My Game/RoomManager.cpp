@@ -42,12 +42,17 @@ void RoomManager::clear() {
 //Generates the floor for the current floor. Should create a lot of rooms, put them in the room map, and then
 //create the tile map based off of the room map (which is terrible). Yeah. Suffer
 bool RoomManager::GenerateFloor() {
-	//Generate the directed graph for the floor
-	MakeGraph();
-	printf("Num Rooms %i\n", numRooms);
+	bool validLayout = false;
+	do {
+		clear();
+		//Generate the directed graph for the floor
+		MakeGraph();
+		printf("Num Rooms %i\n", numRooms);
 
-	//Create the map based off of the RoomNode Graph. Yeah
-	CreateRooms();
+		//Create the map based off of the RoomNode Graph. Yeah
+		validLayout = CreateRooms();
+	} while (!validLayout);
+	
 
 	//Update the dimensions of the floor
 	getFloorSize();
@@ -78,7 +83,7 @@ bool RoomManager::GenerateFloor() {
 
 //This function does a lot of the heavy lifting of map generation. It is responsible to creating each room in the map and then calling place room to place them properly.
 //It then has to call "make hallways" which is another pain in the ass.
-void RoomManager::CreateRooms() {
+bool RoomManager::CreateRooms() {
 	//A placed room unordered_set to keep track of the rooms. Clear the private member 
 	placedRooms.clear();
 	//Also some variables to be used later
@@ -151,7 +156,7 @@ void RoomManager::CreateRooms() {
 						placedRooms.insert(node);
 					}
 					else {
-						printf("Oh boy, we're screwed. Like this is all over. Like yikes man\n");
+						return false;
 					}
 				}
 			}
@@ -171,7 +176,7 @@ void RoomManager::CreateRooms() {
 			//Find the iterator for the focuesed node
 			auto erase = std::find(biggestCycle.begin(), biggestCycle.end(), focusedNode);
 			if (erase == biggestCycle.end()) {
-				printf("Something went terribly wrong here\n");
+				return false;
 			}
 
 			//Probably update the focused node (Delete the focused node from the cycle)
@@ -219,6 +224,9 @@ void RoomManager::CreateRooms() {
 		if (placeRoom(nullptr, node)) {
 			placedRooms.insert(node);
 		}
+		else {
+			return false;
+		}
 	}
 	//Now all rooms that need to be placed have been placed
 
@@ -232,6 +240,7 @@ void RoomManager::CreateRooms() {
 	}
 
 	//Profit?
+	return true;
 }
 
 //A function thats used to place rooms and make sure they don't overlap. Stores the used door connection in the "Door connection" tuple
@@ -450,6 +459,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 	}
 	else {
 		printf("really failed to fit the room into the map. Need to do a lof of stuff allllll over again\n");
+		delete placed;
 	}
 
 	return wasPlaced;

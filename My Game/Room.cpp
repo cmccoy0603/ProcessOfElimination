@@ -415,12 +415,12 @@ void Room::DecorateRoom() {
     //Get a random value for the number of walls and goop to be placed based off room size. Just some artifical values basically
     switch (type) {
         case roomTypes::NORMAL:
-            numberWalls = m_pRandom->randn(5,10);
-            numberGoop = m_pRandom->randn(0, 15);
+            numberWalls = m_pRandom->randn(8,15);
+            numberGoop = m_pRandom->randn(0, 25);
             break;
         case roomTypes::LARGE:
-            numberWalls = m_pRandom->randn(8, 15);
-            numberGoop = m_pRandom->randn(0, 20);
+            numberWalls = m_pRandom->randn(25, 50);
+            numberGoop = m_pRandom->randn(20, 64);
             break;
         default:
             numberWalls = 0;
@@ -438,67 +438,217 @@ void Room::DecorateRoom() {
 //Attempts to place walls in the room (based off of the number of walls in the parameter)
 void Room::MakeObstacles(int numWalls) {
     int placedWalls = 0;
-    while (placedWalls != numWalls) {
-        //Get a start position
+    int count = 0;
+    //Placing walls randomly like goop doesn't have the desired effect (also the make walls code is bad). So instead we use presets (type of walls) and make some of those
+    //Presets: long horizontal, long vertial, diamond, long x.
+    //Just pick which one of these we want to do randomly I guess, and there's different code for each one
+    while (placedWalls < numWalls && count < 50) {
         tuple<int, int> startIndex = getFloorIndex();
         int i = std::get<0>(startIndex);
         int j = std::get<1>(startIndex);
 
-        //Do a bfs and place walls
-        //The different additions for adjacent cells
-        int dx[] = { -1,1,0,0 };
-        int dy[] = { 0,0,-1,1 };
+        int posLength = 0;
+        int negLength = 0;
+        int posHeight = 0;
+        int negHeight = 0;
 
-        //Keep track of visited cells
-        vector<vector<bool>> visited(m_rHeight, vector<bool>(m_rWidth, false));
+        //pos height
+        for (int x = i - 1; x >= 0; x--) {
+            if (m_chMap[x][j] == 'W') {
+                break;
+            }
+            posHeight++;
+        }
 
-        //The explore queue. Keeps track of index and depth
-        queue<pair<pair<int, int>, int>> q;
+        //neg height
+        for (int x = i + 1; x < m_rHeight; x++) {
+            if (m_chMap[x][j] == 'W') {
+                break;
+            }
+            negHeight;
+        }
 
-        //Push the start index
-        q.push({ {i,j},0 });
-        visited[i][j] = true;
+        //neg length
+        for (int y = j - 1; y >= 0; y--) {
+            if (m_chMap[i][y] == 'W') {
+                break;
+            }
+            negLength++;
+        }
 
-        //Loop through the queue
-        while (!q.empty()) {
-            //Get the first element
-            pair<pair<int, int>, int> current = q.front();
-            q.pop();
+        //pos length
+        for (int y = j + 1; y < m_rWidth; y++) {
+            if (m_chMap[i][y] == 'W') {
+                break;
+            }
+            posLength++;
+        }
 
-            //Get the info from the pair
-            int x = current.first.first;
-            int y = current.first.second;
-            int depth = current.second;
+        //Now do something with this information
+        //Do one of the four presets
 
-            //Do something (add a wall)
-            //Get the chance if a wall should be placed (more likely the higher the depth)
-            int placeWall = 25 + (15 * depth);
-            if (m_pRandom->randn(0, 100) <= placeWall && placedWalls != numWalls) {
-                //Place the wall
-                m_chMap[x][y] = 'W';
-                placedWalls++;
-                //Add adjacent tiles
-                //Add the adjacent tiles for the queue
-                for (int i = 0; i < 4; i++) {
-                    int newX = x + dx[i];
-                    int newY = y + dx[i];
-
-                    //Only add to queue if the tile is a floor and not already visited
-                    if (m_chMap[newX][newY] == 'F' && !visited[newX][newY]) {
-                        //Updated the visited map and add to queue
-                        visited[newX][newY] = true;
-                        q.push({ {newX, newY}, depth + 1 });
+        //Also need to make sure they don't block and doors. Yeah
+        bool started = false;
+        int count = 0;
+        while (!started && count < 20) {
+            count++;
+            int iCop = i;
+            int jCop = j;
+            int x;
+            int y;
+            bool shouldGrow;
+            int walkChance;
+            int dx = 0;
+            int dy = 0;
+            int depth = 0;
+            int rand = m_pRandom->randn(0, 3);
+            switch (rand) {
+                //Long horizontal
+                case 0:
+                    //Get the tile above (or below)
+                    if (posHeight >= 1) {
+                        started = true;
+                        x = i - 1;
+                        y = j;
                     }
-                }
+                    else if (negHeight >= 1) {
+                        started = true;
+                        x = i + 1;
+                        y = j;
+                    }
+                    else {
+                        continue;
+                    }
+                    //Should you grow left or right?
+                    dy = posLength > negLength ? 1 : -1;
+                    //Grow ig
+                    shouldGrow = true;
+                    while (shouldGrow) {
+                        m_chMap[iCop][jCop] = 'W';
+                        m_chMap[x][y] = 'W';
+
+                        placedWalls += 2;
+
+                        //Walk
+                        jCop += dy;
+                        y += dy;
+
+                        //should also be a random chance to build another
+                        walkChance = 85 - (15 * depth);
+
+                        depth++;
+
+                        if (m_chMap[iCop][jCop] != 'F' || m_chMap[x][y] != 'F' || m_pRandom->randn(0,100) > walkChance || placedWalls > numWalls) {
+                            shouldGrow = false;
+                        }
+                    }
+                    break;
+                //Long vertical
+                case 1:
+                    //Get the tile above (or below)
+                    if (posLength >= 1) {
+                        started = true;
+                        x = i;
+                        y = j - 1;
+                    }
+                    else if (negLength >= 1) {
+                        started = true;
+                        x = i;
+                        y = j + 1;
+                    }
+                    else {
+                        continue;
+                    }
+                    //Should you grow left or right?
+                    dx = posHeight > negHeight ? 1 : -1;
+                    //Grow ig
+                    shouldGrow = true;
+                    while (shouldGrow) {
+                        m_chMap[iCop][jCop] = 'W';
+                        m_chMap[x][y] = 'W';
+
+                        placedWalls += 2;
+
+                        //Walk
+                        iCop += dx;
+                        x += dx;
+
+                        //should also be a random chance to build another
+                        walkChance = 85 - (15 * depth);
+
+                        depth++;
+
+                        if (m_chMap[iCop][jCop] != 'F' || m_chMap[x][y] != 'F' || m_pRandom->randn(0, 100) > walkChance || placedWalls > numWalls) {
+                            shouldGrow = false;
+                        }
+                    }
+                    break;
+                //Diamond
+                case 2:
+                    //Can make a 5x5 diamond
+                    if (posLength >= 2 && negLength >= 2 && posHeight >= 2 && negHeight >= 2 && (numWalls - placedWalls >= 10)) {
+                        started = true;
+                        //Manually just plug in a diamond to the map
+                        m_chMap[iCop][jCop] = 'W';
+                        m_chMap[iCop - 2][jCop] = 'W';
+                        m_chMap[iCop - 1][jCop] = 'W';
+                        m_chMap[iCop + 1][jCop] = 'W';
+                        m_chMap[iCop + 2][jCop] = 'W';
+                        m_chMap[iCop][jCop - 2] = 'W';
+                        m_chMap[iCop][jCop - 1] = 'W';
+                        m_chMap[iCop][jCop + 1] = 'W';
+                        m_chMap[iCop][jCop + 2] = 'W';
+                        m_chMap[iCop - 1][jCop - 1] = 'W';
+                        m_chMap[iCop - 1][jCop + 1] = 'W';
+                        m_chMap[iCop + 1][jCop - 1] = 'W';
+                        m_chMap[iCop + 1][jCop + 1] = 'W';
+
+                        placedWalls += 13;
+                    }
+                    break;
+                //Long X
+                case 3:
+                    if (posLength >= 1 && negLength >= 1 && posHeight >= 1 && negHeight >= 1) {
+                        started = true;
+                        //Grow out in all directions
+                        //We need a lot of things to keep track of?
+
+
+                        bool shouldGrow = true;
+                        while (shouldGrow) {
+                            m_chMap[iCop][jCop - (1 * depth)] = 'W';
+                            m_chMap[iCop][jCop + (1 * depth)] = 'W';
+                            m_chMap[iCop - (1 * depth)][jCop] = 'W';
+                            m_chMap[iCop + (1 * depth)][jCop] = 'W';
+
+                            placedWalls += 4;
+
+                            //should also be a random chance to build another
+                            walkChance = 100 - (15 * depth);
+
+                            depth++;
+
+                            if (m_chMap[iCop][jCop - (1 * depth)] != 'F' || m_chMap[iCop][jCop + (1 * depth)] != 'F' || m_chMap[iCop - (1 * depth)][jCop] != 'F' || m_chMap[iCop + (1 * depth)][jCop] != 'F' || m_pRandom->randn(0, 100) > walkChance || placedWalls > numWalls) {
+                                shouldGrow = false;
+                            }
+                        }
+                    }
+                    break;
+                default:
+                    break;
             }
         }
+        
     }
 }
 
 //Attempts to place goop based off of the number in the parameter
 void Room::Goop(int numGoop) {
     int placedGoop = 0;
-    while (placedGoop != numGoop) {
+    int count = 0;
+    int goopCycle;
+    while (placedGoop != numGoop && count < 50) {
+        goopCycle = 0;
         //Get a start position
         tuple<int, int> startIndex = getFloorIndex();
         int i = std::get<0>(startIndex);
@@ -506,8 +656,8 @@ void Room::Goop(int numGoop) {
 
         //Do a bfs and place goop
         //The different additions for adjacent cells
-        int dx[] = { -1,1,0,0 };
-        int dy[] = { 0,0,-1,1 };
+        int dx[] = { -1, -1, -1, 0, 0, 1, 1, 1 };
+        int dy[] = { -1, 0, 1, -1, 1, -1, 0, 1 };
 
         //Keep track of visited cells
         vector<vector<bool>> visited(m_rHeight, vector<bool>(m_rWidth, false));
@@ -531,17 +681,18 @@ void Room::Goop(int numGoop) {
             int depth = current.second;
 
             //Do something (add goop)
-            //Get the chance if a goop should be placed (more likely the higher the depth)
-            int placeWall = 30 + (20 * depth);
-            if (m_pRandom->randn(0, 100) <= placeWall && placedGoop != numGoop) {
+            //Get the chance if a goop should be placed (more likely the higher the depth, and then decreasing chances again)
+            int placeGoop = 75 + ((2.5 * -(std::pow(depth - 3, 2))));
+            if (m_pRandom->randn(0, 100) <= placeGoop && placedGoop != numGoop && goopCycle < 15) {
                 //Place the wall
                 m_chMap[x][y] = 'G';
                 placedGoop++;
+                goopCycle++;
                 //Add adjacent tiles
                 //Add the adjacent tiles for the queue
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 8; i++) {
                     int newX = x + dx[i];
-                    int newY = y + dx[i];
+                    int newY = y + dy[i];
 
                     //Only add to queue if the tile is a floor and not already visited
                     if (m_chMap[newX][newY] == 'F' && !visited[newX][newY]) {
