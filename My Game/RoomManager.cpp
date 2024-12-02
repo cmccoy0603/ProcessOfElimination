@@ -12,6 +12,7 @@
 
 RoomManager::RoomManager(size_t tileSize) {
 	m_fTileSize = (float)tileSize;
+	currentRoom = nullptr;
 }
 
 RoomManager::~RoomManager() {
@@ -35,43 +36,44 @@ void RoomManager::clear() {
 	deleteGraph(graphStart);
 	graphCycles.clear();
 	graphStart = nullptr;
+	currentRoom = nullptr;
 }
 
 //Generates the floor for the current floor. Should create a lot of rooms, put them in the room map, and then
 //create the tile map based off of the room map (which is terrible). Yeah. Suffer
 bool RoomManager::GenerateFloor() {
-	//Generate the directed graph for the floor
-	MakeGraph();
-	printf("Num Rooms %i\n", numRooms);
+	bool validLayout = false;
+	do {
+		clear();
+		//Generate the directed graph for the floor
+		MakeGraph();
+		printf("Num Rooms %i\n", numRooms);
 
-	//Create the map based off of the RoomNode Graph. Yeah
-	CreateRooms();
+		//Create the map based off of the RoomNode Graph. Yeah
+		validLayout = CreateRooms();
+	} while (!validLayout);
+	
 
 	//Update the dimensions of the floor
 	getFloorSize();
 
 	//Get the start room
-	Room* start = getStartRoom();
+	Room* start = roomsToNodes[graphStart];
 	//Bail out if there is no start room. Shouldn't happen. Probably
 	if (start == nullptr) {
 		return false;
 	}
 
-	printf("MAP BOUNDS FOUND TO BE BOTTOM LEFT %f %f TOP RIGHT %f %f\n", m_smallestX, m_smallestY, m_greatestX, m_greatestY);
-
 	//Update the map center via the room bounds
 	mapCenter.x = (m_greatestX - m_smallestX) / 2.0f;
 	mapCenter.y = (m_greatestY - m_smallestY) / 2.0f;
 
-	printf("MAP CENTER FOUND TO BE X:%f Y:%f\n", mapCenter.x, mapCenter.y);
 
 	//Set the current room the player is in to the start room
 	SetCurrentRoom(start);
+
 	//Set the players position
-	m_pPlayer->m_vPos = start->centerPos;
-	b2Vec2 b2Pos = { start->centerPos.x, start->centerPos.y };
-	b2Rot rot = b2Body_GetRotation(m_pPlayer->bodyId);
-	b2Body_SetTransform(m_pPlayer->bodyId, b2Pos, rot);
+	m_pPlayer->Teleport(start->centerPos);
 
 	//Load the tile map
 	m_pTileManager->LoadFloor();
@@ -79,261 +81,544 @@ bool RoomManager::GenerateFloor() {
 	return true;
 }
 
-void RoomManager::CreateRooms() {
-	//Get the room with the highest degree
-	RoomNode* roomToStart = getHighestDegree(graphStart);
-	printf("Room with the highest degree: ");
-	roomToStart->print();
-	printf("\n");
+//This function does a lot of the heavy lifting of map generation. It is responsible to creating each room in the map and then calling place room to place them properly.
+//It then has to call "make hallways" which is another pain in the ass.
+bool RoomManager::CreateRooms() {
+	//A placed room unordered_set to keep track of the rooms. Clear the private member 
+	placedRooms.clear();
+	//Also some variables to be used later
+	vector<RoomNode*> biggestCycle;
+	RoomNode* highestDegreeNode;
+	Room* biggestRoom;
 
-	//Now make it?
-	//I guess just attempt to plug in everything else
-	Room* biggestRoom = generateRoom(roomTypes::NORMAL, m_vWinCenter);
-	biggestRoom->type = roomToStart->type;
-	//Put it in the map and the list
-	roomsToNodes.emplace(biggestRoom, roomToStart);
-	floorRooms.push_back(biggestRoom);
+	//Probably put this whole bit in a loop, keep getting cycles until all of the big ones are used up
+	while (graphCycles.at(0).size() > 2) {
+		//Get the biggest cycle
+		biggestCycle = graphCycles.at(0);
+		//print it out for now
 
-	//Just make the start room (change in the future)
-	Room* startRoom = new Room("Media\\Maps\\rooms\\start_room.txt");
+		sortCycle(biggestCycle);
 
-	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	Vector2 door = GetRandomDoor(biggestRoom);
+		printf("Cycle of size %i: ", biggestCycle.size());
+		for (RoomNode* node : biggestCycle) {
+			printf("%c%i ", node->name, node->id);
+		}
+		printf("\n");
 
-	//Find which direction it is?
-	roomEdges direction = biggestRoom->edgeMap[door];
+		//Get the biggest node that hasn't been placed already?
+		highestDegreeNode = biggestCycle.at(0);
 
-	printf("Door with position X:%f Y:%f\n", door.x, door.y);
+		auto nodeIt = roomsToNodes.find(highestDegreeNode);
 
-	float room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-	Vector2 startCenter = door;
-	int offset = m_fTileSize * 6;
+		
+		//The node is already in the placed list...
+		while(nodeIt != roomsToNodes.end()) {
+			biggestCycle.erase(biggestCycle.begin());
+			//All have been placed, so we can just get out
+			if (biggestCycle.size() == 0) {
+				highestDegreeNode = nullptr;
+				break;
+			}
+			highestDegreeNode = biggestCycle.at(0);
+			nodeIt = roomsToNodes.find(highestDegreeNode);
+		}
 
-	switch (direction) {
-		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			startCenter.x -= (room2Width + offset);
-			break;
-		case roomEdges::BOTTOM:
-			startCenter.y -= (room2Width + offset);
-			break;
-		default:
-			break;
-	}
-
-	startRoom->centerPos = startCenter;
-	startRoom->MakeBoundingBoxes();
-	int numTries = 10;
-
-	while((startRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(biggestRoom);
-
-		//Find which direction it is?
-		direction = biggestRoom->edgeMap[door];
-
-
-		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-		startCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
-		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			startCenter.x -= room2Width + offset;
-			break;
-		case roomEdges::BOTTOM:
-			startCenter.y -= room2Width + offset;
-			break;
-		default:
+		//If no node was found, break out of this while loop
+		if (highestDegreeNode == nullptr) {
 			break;
 		}
 
-		startRoom->centerPos = startCenter;
-		startRoom->MakeBoundingBoxes();
-		numTries--;
+		//Print it
+		highestDegreeNode->print();
+
+		//Place it using place room
+		if (!placeRoom(nullptr, highestDegreeNode)) {
+			return false;;
+		}
+		biggestRoom = roomsToNodes[highestDegreeNode];
+
+
+		//Now we want to place the rest of the rooms in the cycle
+		RoomNode* focusedNode = highestDegreeNode;
+		Room* focusedRoom = biggestRoom;
+		placedRooms.insert(highestDegreeNode);
+		//Also get rid of the first element of the cycle?
+		biggestCycle.erase(biggestCycle.begin());
+
+		//Continue until the entire cycle is placed
+		while (biggestCycle.size() != 0) {
+			for (auto i = biggestCycle.begin(); i != biggestCycle.end(); i++) {
+				RoomNode* node = (*i);
+				//Checks to see if this node is connected to the focused node
+				bool connectedToPlaced = std::find(focusedNode->directedRooms.begin(), focusedNode->directedRooms.end(), node) != focusedNode->directedRooms.end();
+				//Check to see if the source node contains this node in its directed rooms, and if its not already placed
+				if (connectedToPlaced && placedRooms.find(node) == placedRooms.end()) {
+					//Try to place the room and if its placed, update stuff
+					if (placeRoom(focusedRoom, node)) {
+						placedRooms.insert(node);
+					}
+					else {
+						return false;
+					}
+				}
+			}
+
+			map<RoomNode*, Room*>::iterator iter;
+			vector<RoomNode*>::iterator it = biggestCycle.begin();
+
+			do {
+				focusedNode = *(it);
+				//see if its actually been placed
+				iter = roomsToNodes.find(focusedNode);
+				it++;
+			} while (iter == roomsToNodes.end());
+
+			focusedRoom = iter->second;
+
+			//Find the iterator for the focuesed node
+			auto erase = std::find(biggestCycle.begin(), biggestCycle.end(), focusedNode);
+			if (erase == biggestCycle.end()) {
+				return false;
+			}
+
+			//Probably update the focused node (Delete the focused node from the cycle)
+			biggestCycle.erase(erase);
+		}
+
+		//Erase the first element from the graph cycles
+		graphCycles.erase(graphCycles.begin());
 	}
 
-	floorRooms.push_back(startRoom);
-	startRoom->type = graphStart->type;
-	roomsToNodes.emplace(startRoom, graphStart);
+	//Then place the rest of the rooms accordingly (should be easier when the cycles are handled)
+	//For now just print out the nodes that haven't been placed yet
+	unordered_set<RoomNode*> visited;
+	queue<RoomNode*> toVisit;
+	vector<RoomNode*> roomsToPlace;
 
-	//Remove the door from the door list
-	biggestRoom->RemoveDoorPosition(door);
+	toVisit.push(graphStart);
+	visited.insert(graphStart);
+
+	while (!toVisit.empty()) {
+		RoomNode* current = toVisit.front();
+		toVisit.pop();
+
+		if (placedRooms.find(current) == placedRooms.end()) {
+			printf("Still need to place %i%c\n", current->id, current->name);
+			roomsToPlace.push_back(current);
+		}
+
+		// Add unvisited connected nodes to the queue
+		for (RoomNode* connectedNode : current->directedRooms) {
+			if (visited.find(connectedNode) == visited.end()) {
+				toVisit.push(connectedNode);
+				visited.insert(connectedNode);
+			}
+		}
+	}
+
+	//Sort the nodes by degree (the idea is that we palce end rooms last, so we have less of a chance of messing something up. Like if two unplaced rooms are both normal, we want
+	//to place the one that leads somewhere first, before we try to place the cap
+	sortCycle(roomsToPlace);
+
+	//Now go through them and call place
+	for (RoomNode* node : roomsToPlace) {
+		//Call place room with no direct source, we just kind of find it in the method itself
+		if (placeRoom(nullptr, node)) {
+			placedRooms.insert(node);
+		}
+		else {
+			return false;
+		}
+	}
+	//Now all rooms that need to be placed have been placed
 
 
-	//Make another room inbetween the normal room and the boss room
-	Room* secondRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
+	//Create the hallways
+	createHallways();
 
+	//Finalize all of the rooms
+	for (Room* room : floorRooms) {
+		room->FinalizeRoom();
+	}
+
+	//Profit?
+	return true;
+}
+
+//A function thats used to place rooms and make sure they don't overlap. Stores the used door connection in the "Door connection" tuple
+//This function will probably be... large (unecessarily so. There can be a lot of optimizations, but like....)
+//Returns if the placement 
+bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
+	printf("Placing room %c%i\n", destination->name, destination->id);
+	Room* placed = generateRoom(destination->type);
+	bool wasPlaced = false;
+	Vector2 topLeft;
+	//A list of all the doors placed. Gross.
+	std::vector<std::tuple<tuple<Room*, Vector2>, tuple<Room*, Vector2>>> doorsPlaced;
+
+	//Catalog all of the nodes that the node is adjacent to that are already placed
+	vector<RoomNode*> attachedRooms;
+	for (RoomNode* node : destination->directedRooms) {
+		//The node has already been placed. So add it to the list
+		if (placedRooms.find(node) != placedRooms.end()) {
+			attachedRooms.push_back(node);
+		}
+	}
+
+	//No matter what if the attached rooms size is one, we just have one other room to worry about (potentially)
+	if (attachedRooms.size() == 0 && placedRooms.size() == 0) {
+		placed->topLeft = Vector2(0,0);
+		wasPlaced = true;
+	}
+	//Oh no
+	else if ((attachedRooms.size() == 0 && placedRooms.size() != 0)) {
+		printf("oh no\n");
+	}
+	else if (attachedRooms.size() == 1) {
+		//Basically like having a source
+		Room* basicallySource = roomsToNodes[attachedRooms.at(0)];
+		if (basicallySource == nullptr) {
+			printf("Trying to get a null room, because of failed placement\n");
+		}
+		bool firstTry = false;
+
+		//Firstly we can see if we can fit in any door first try
+		//Try every door to fit it
+		//But also we can't just go through the door list (since its ordered in a very obvious way)
+		vector<Vector2> tempDoorPositions = basicallySource->GetDoorPositions();
+		//Go through them :)
+		while (tempDoorPositions.size() != 0) {
+			Vector2 doorPos = getRandomDoor(tempDoorPositions);
+			topLeft = determineRoomPos(basicallySource, doorPos, placed);
+			placed->topLeft = topLeft;
+			placed->UpdateBoundingBox();
+
+			//Now see if it collides with any placed room
+			if (!doesCollide(placed)) {
+				firstTry = true;
+				wasPlaced = true;
+
+				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(doorPos);
+				if (destinationDoor == nullptr) {
+					printf("Room didn't collide by the destination door is null\n");
+				}
+				//Add the doors placed to the tuple list. This is a monster
+				doorsPlaced.push_back(
+					std::make_tuple(
+						std::make_tuple(basicallySource, doorPos),
+						std::make_tuple(placed, *destinationDoor.get())
+					)
+				);
+
+				//And now delete the door from the room list... I'm LOSING IT
+				basicallySource->RemoveDoorPosition(doorPos);
+				placed->RemoveDoorPosition(*destinationDoor.get());
+
+				break;
+			}
+			//Delete the door door from the list
+			vector<Vector2>::iterator doorToDel = std::find(tempDoorPositions.begin(), tempDoorPositions.end(), doorPos);
+			tempDoorPositions.erase(doorToDel);
+		}
+
+		//If the room wasn't able to be placed first try easily
+		if (!firstTry) {
+			//Try every door to fit it if you couldn't fit first try
+			for (Vector2 doorPos : basicallySource->GetDoorPositions()) {
+				topLeft = determineRoomPos(basicallySource, doorPos, placed);
+				placed->topLeft = topLeft;
+				placed->UpdateBoundingBox();
+
+				//We were able to fit the room
+				if (fitRoom(placed)) {
+					wasPlaced = true;
+					//Now we do some funky stuff to see if the door has changed (thats the closest)
+					unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(basicallySource->centerPos);
+					unique_ptr<Vector2> sourceDoorPosFr = basicallySource->getClosestDoor(*destinationDoor.get());
+					//Add the doors placed to the tuple list. This is a monster
+					doorsPlaced.push_back(
+						std::make_tuple(
+							std::make_tuple(basicallySource, *sourceDoorPosFr.get()),
+							std::make_tuple(placed, *destinationDoor.get())
+						)
+					);
+
+					//And now delete the door from the room list... I'm LOSING IT
+					basicallySource->RemoveDoorPosition(*sourceDoorPosFr.get());
+					placed->RemoveDoorPosition(*destinationDoor.get());
+					//Break out of the foor loop
+					break;
+				}
+			}
+		}
+	}
+
+	//One condition is that we don't have a specific source
+	if (source == nullptr && !wasPlaced) {
+		//If no nodes have already been placed, put it anywhere I guess and don't really worry about it
+		//Mind the midpoint for each point and ig guess the mid point
+		Vector2 midpoint = Vector2::Zero;
+		Vector2 roomCenter;
+		for (RoomNode* node : attachedRooms) {
+			midpoint += roomsToNodes[node]->centerPos;
+		}
+		midpoint *= (1.0 / attachedRooms.size());
+
+		//Now get the door closest to the midpoint and triangulate that also
+		placed->topLeft = Vector2(midpoint.x - placed->m_rWidth / 2 * m_fTileSize, midpoint.y + placed->m_rHeight / 2 * m_fTileSize);
+		placed->UpdateBoundingBox();
+
+		if (fitRoom(placed)) {
+			wasPlaced = true;
+
+			//Calculate the doors I guess?
+			for (RoomNode* node : attachedRooms) {
+				//Get the corresponding room
+				Room* room = roomsToNodes[node];
+				//Get the door positions for both rooms
+				unique_ptr<Vector2> sourceDoor = room->getClosestDoor(placed->centerPos);
+				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(*sourceDoor.get());
+				//Add the doors placed to the tuple list. This is a monster
+				doorsPlaced.push_back(
+					std::make_tuple(
+						std::make_tuple(room, *sourceDoor.get()),
+						std::make_tuple(placed, *destinationDoor)
+					)
+				);
+
+				//And now delete the door from the room list... I'm LOSING IT
+				room->RemoveDoorPosition(*sourceDoor.get());
+				placed->RemoveDoorPosition(*destinationDoor.get());
+			}
+		}
+		else {
+			printf("Fiting room failed for roomNode %c %i\n", destination->name, destination->id);
+		}
+
+	}
+	//We do have a source node we're trying to fit it into
+	else if (source != nullptr && !wasPlaced){
+		
+		//AHHHHHHHHHHHHHHH. There are more rooms placed. So... uh... yeah
+		//Triangulate the position
+		Vector2 midpoint = Vector2::Zero;
+		for (RoomNode* node : attachedRooms) {
+			midpoint += roomsToNodes[node]->centerPos;
+		}
+		midpoint *= (1.0 / attachedRooms.size());
+
+		//Now get the door closest to the midpoint for the source room
+		unique_ptr<Vector2> sourceDoor = source->getClosestDoor(midpoint);
+		//Get the assumed center position
+		topLeft = determineRoomPos(source, *sourceDoor.get(), placed);
+		placed->topLeft = topLeft;
+		placed->UpdateBoundingBox();
+
+				
+		if (fitRoom(placed)) {
+			wasPlaced = true;
+
+			//Calculate the doors I guess?
+			for (RoomNode* node : attachedRooms) {
+				//Get the corresponding room
+				Room* currRoom = roomsToNodes[node];
+				//Get the door positions for both rooms
+				unique_ptr<Vector2> sourceDoor = currRoom->getClosestDoor(placed->centerPos);
+				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(*sourceDoor.get());
+				//Add the doors placed to the tuple list. This is a monster
+				doorsPlaced.push_back(
+					std::make_tuple(
+						std::make_tuple(currRoom, *sourceDoor.get()),
+						std::make_tuple(placed, *destinationDoor)
+					)
+				);
+
+				//And now delete the door from the room list... I'm LOSING IT
+				currRoom->RemoveDoorPosition(*sourceDoor.get());
+				placed->RemoveDoorPosition(*destinationDoor.get());
+			}
+		}
+		else {
+			printf("Fiting room failed for roomNode %c %i\n", destination->name, destination->id);
+		}
+	}
+	
+	//The room was placed properly, so we're balling
+	if (wasPlaced) {
+		placed->UpdateBoundingBox();
+		floorRooms.push_back(placed);
+		roomsToNodes.emplace(destination, placed);
+
+		//Now handle all the doors...
+		for(std::tuple<tuple<Room*, Vector2>, tuple<Room*, Vector2>> doorTuple : doorsPlaced) {
+			//Get the tuples
+			tuple<Room*, Vector2> tupleOne = std::get<0>(doorTuple);
+			tuple<Room*, Vector2> tupleTwo = std::get<1>(doorTuple);
+
+			//Update the door connections vector. Dude why am I using tuples, what are these
+			doorConnections.push_back(std::make_tuple(std::get<1>(tupleOne), std::get<1>(tupleTwo)));
+		}
+	}
+	else {
+		printf("really failed to fit the room into the map. Need to do a lof of stuff allllll over again\n");
+		delete placed;
+	}
+
+	return wasPlaced;
+}
+
+//Attempts to fit in a room into the map
+//Returns true if it was successful after some number of iterations, false if it couldn't (a signal to pick a new position)
+bool RoomManager::fitRoom(Room* room) {
+	//Check collision with other placed room and shift it around a little bit. Update its center pos
+	//Get a reference to the rooms bounding box
+	BoundingBox aabb = room->GetDirectXBounds();
+
+	Vector3 aabbMin;
+	Vector3 aabbMax;
+
+	Vector2 norm;
+	float distance = 0;
+
+	int i = 20;
+	bool updated = false;
+
+	//So clearly I need a way for there to be a perpindicular aabb for both directions it could be, and a normal aabb
+	//Then find a way to basically send them off in their directions and wait for them to no longer collide. Basically.
+	//but how exactly to do that is a mystery... Could just continue moving them until the don't overlap anymore.
+	//and then basically suffer.
+
+	while (!updated && i > 0) {
+		updated = true;
+		//Loop through each already placed room
+		for (Room* room : floorRooms) {
+			BoundingBox roomBound = room->GetDirectXBounds();
+			//See if they actually overlap
+			if (!aabb.Intersects(roomBound)) {
+				continue;
+			}
+			updated = false;
+
+			//One thing I don't really consider right now is that if a room is stuck inbetween two rooms horizontally, it never considers just going up vertically to escape the bounds
+			//So I think I need to do a more specific checking for multiple collisions and then adjust accordingly. 
+			//Its like giving it a physics shape and just kind of giving it an impulse in directions and seeing where it ends up
+			//So maybe I should just do that? Give it an impulse in both x and y and stop it when it no longer collides
+			//But specifically stop the x and y component of velocity when there is no more x or y overlap. I guess?
+
+			aabbMin = aabb.Center - aabb.Extents;
+			aabbMax = aabb.Center + aabb.Extents;
+
+				
+			distance = 0;
+
+			//Find the overlap
+			Vector3 roomMin = roomBound.Center - roomBound.Extents;
+			Vector3 roomMax = roomBound.Center + roomBound.Extents;
+
+			//Check for overlap in each axis
+			float overlapX = std::fmin(aabbMax.x, roomMax.x) - std::max(aabbMin.x, roomMin.x);
+			float overlapY = std::fmin(aabbMax.y, roomMax.y) - std::max(aabbMin.y, roomMin.y);
+
+			//Determine the axis with the minimum overlap to resolve the collision
+			if (overlapX < overlapY) {
+				//Resolve along X-axis
+				float moveX = (aabb.Center.x < roomBound.Center.x) ? -overlapX : overlapX;
+				aabb.Center.x += moveX + minRoomDistance; // Add buffer space
+
+				//After moving, check for collisions with all rooms again (to avoid ping ponging)
+				for (Room* roomCheck : floorRooms) {
+					//Skip checking self
+					if (roomCheck == room) {
+						continue;
+					}
+
+					BoundingBox checkAabb = roomCheck->GetDirectXBounds();
+					//See if it overlaps with any other room
+					if (aabb.Intersects(checkAabb)) {
+						//If any overlap occurs, move along the perpendicular
+						float moveY = (aabb.Center.y < checkAabb.Center.y) ? -overlapY : overlapY;
+						aabb.Center.y += moveY + minRoomDistance;
+					}
+				}
+			}
+			else {
+				//Resolve along Y-axis
+				float moveY = (aabb.Center.y < roomBound.Center.y) ? -overlapY : overlapY;
+				aabb.Center.y += moveY + minRoomDistance;
+
+				//After moving, check for collisions with all rooms again
+				for (Room* roomCheck : floorRooms) {
+					if (roomCheck == room) {
+						continue;
+					}
+
+					BoundingBox checkAabb = roomCheck->GetDirectXBounds();
+					if (aabb.Intersects(checkAabb)) {
+						//If any overlap occurs, move along the perpendicular
+						float moveX = (aabb.Center.x < checkAabb.Center.x) ? -overlapX : overlapX;
+						aabb.Center.x += moveX + minRoomDistance;
+					}
+				}
+			}
+		}
+		i--;
+	}
+
+	//Update the rooms center position
+	room->topLeft.x = aabb.Center.x - aabb.Extents.x;
+	room->topLeft.y = aabb.Center.y + aabb.Extents.y;
+	room->UpdateBoundingBox();
+
+	//If i is still greater than 0 it was updated properly. Otherwise no such luck
+	return updated;
+	
+}
+
+//Attempts to find the center position of a to be placed room based off of a door and two rooms
+Vector2 RoomManager::determineRoomPos(Room* source, Vector2 door, Room* destination) {
 	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	door = GetRandomDoor(biggestRoom);
 
 	//Find which direction it is?
-	direction = biggestRoom->edgeMap[door];
+	roomEdges direction = source->edgeMap[door];
 
-	room2Width = (secondRoom->m_rWidth / 2) * m_fTileSize;
-	startCenter = door;
-	offset = m_fTileSize * 6;
+	//Get how wide the room is (pick the bigger number between its width and height
+	float room2Width = std::fmax((destination->m_rWidth / 2) * m_fTileSize, (destination->m_rHeight / 2) * m_fTileSize);
+	Vector2 roomCenter = door;
+	float offsetAmt = room2Width + minRoomDistance;
 
 	switch (direction) {
-	case roomEdges::TOP:
-		startCenter.y += room2Width + offset;
-		break;
-	case roomEdges::RIGHT:
-		startCenter.x += room2Width + offset;
-		break;
-	case roomEdges::LEFT:
-		startCenter.x -= (room2Width + offset);
-		break;
-	case roomEdges::BOTTOM:
-		startCenter.y -= (room2Width + offset);
-		break;
-	default:
-		break;
-	}
-
-	secondRoom->centerPos = startCenter;
-	secondRoom->MakeBoundingBoxes();
-	numTries = 10;
-
-	while ((secondRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (secondRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(biggestRoom);
-
-		//Find which direction it is?
-		direction = biggestRoom->edgeMap[door];
-
-
-		room2Width = (startRoom->m_rWidth / 2) * m_fTileSize;
-		startCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
 		case roomEdges::TOP:
-			startCenter.y += room2Width + offset;
+			roomCenter.y += offsetAmt;
 			break;
 		case roomEdges::RIGHT:
-			startCenter.x += room2Width + offset;
+			roomCenter.x += offsetAmt;
 			break;
 		case roomEdges::LEFT:
-			startCenter.x -= room2Width + offset;
+			roomCenter.x -= offsetAmt;
 			break;
 		case roomEdges::BOTTOM:
-			startCenter.y -= room2Width + offset;
+			roomCenter.y -= offsetAmt;
 			break;
 		default:
 			break;
+	}
+	Vector2 topLeft = Vector2(roomCenter.x - (destination->m_rWidth / 2) * m_fTileSize, roomCenter.y + (destination->m_rHeight / 2) * m_fTileSize);
+	return roomCenter;
+}
+
+bool RoomManager::doesCollide(Room* room) {
+	for (Room* rm : floorRooms) {
+		//If they collide return true
+		if (rm->GetDirectXBounds().Intersects(room->GetDirectXBounds())) {
+			return true;
 		}
-
-		secondRoom->centerPos = startCenter;
-		secondRoom->MakeBoundingBoxes();
-		numTries--;
 	}
+	return false;
+}
 
-	floorRooms.push_back(secondRoom);
-	secondRoom->type = roomTypes::NORMAL;
-	roomsToNodes.emplace(secondRoom, new RoomNode(roomTypes::NORMAL));
+//This function attempts to make all of the hallways that connect two rooms
+void RoomManager::createHallways() {
 
-	//Remove the door from the door list
-	biggestRoom->RemoveDoorPosition(door);
-
-	//Now make the boss room
-	//Just make the start room (change in the future)
-	Room* bossRoom = new Room("Media\\Maps\\rooms\\normal_room.txt");
-
-	//Now try to get the center position of the next room
-	//Pick a random door from the biggestRoom
-	door = GetRandomDoor(secondRoom);
-
-	//Find which direction it is?
-	direction = secondRoom->edgeMap[door];
-
-	room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
-	Vector2 bossCenter = door;
-	offset = m_fTileSize * 6;
-
-	switch (direction) {
-	case roomEdges::TOP:
-		bossCenter.y += room2Width + offset;
-		break;
-	case roomEdges::RIGHT:
-		bossCenter.x += room2Width + offset;
-		break;
-	case roomEdges::LEFT:
-		bossCenter.x -= (room2Width + offset);
-		break;
-	case roomEdges::BOTTOM:
-		bossCenter.y -= (room2Width + offset);
-		break;
-	default:
-		break;
-	}
-
-	bossRoom->centerPos = bossCenter;
-	bossRoom->MakeBoundingBoxes();
-	numTries = 10;
-
-	while ((bossRoom->GetDirectXBounds().Intersects(biggestRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(startRoom->GetDirectXBounds())) || (bossRoom->GetDirectXBounds().Intersects(secondRoom->GetDirectXBounds())) && numTries >= 0) {
-		printf("Intersected\n");
-		//Now try to get the center position of the next room
-		//Pick a random door from the biggestRoom
-		door = GetRandomDoor(secondRoom);
-
-		//Find which direction it is?
-		direction = secondRoom->edgeMap[door];
-
-		room2Width = (bossRoom->m_rWidth / 2) * m_fTileSize;
-		bossCenter = door;
-		offset = m_fTileSize * 6;
-
-		switch (direction) {
-		case roomEdges::TOP:
-			bossCenter.y += room2Width + offset;
-			break;
-		case roomEdges::RIGHT:
-			bossCenter.x += room2Width + offset;
-			break;
-		case roomEdges::LEFT:
-			bossCenter.x -= (room2Width + offset);
-			break;
-		case roomEdges::BOTTOM:
-			bossCenter.y -= (room2Width + offset);
-			break;
-		default:
-			break;
-		}
-
-		bossRoom->centerPos = bossCenter;
-		bossRoom->MakeBoundingBoxes();
-		numTries--;
-	}
-
-	//Remove the door from the door list
-	secondRoom->RemoveDoorPosition(door);
-
-	//Now get another door to spawn the boss room
-
-	//Put it into the list
-	floorRooms.push_back(bossRoom);
-	RoomNode* bossNode = new RoomNode(roomTypes::BOSS);
-	bossRoom->type = bossNode->type;
-	roomsToNodes.emplace(bossRoom, bossNode);
 }
 
 //This function returns the width and height of the floor (the size?)
@@ -367,11 +652,16 @@ void RoomManager::getFloorSize() {
 	m_smallestY = smallestYPos;
 }
 
+Vector2& RoomManager::getRandomDoor(vector<Vector2>& doors) {
+	int i = m_pRandom->randn(0, doors.size() - 1);
+	return doors[i];
+}
+
 Room* RoomManager::generateStartRoom() {
 	//Get the startroom
 	Room* startRoom = new Room("Media\\Maps\\rooms\\large_room.txt");
-	startRoom->centerPos = m_vWinCenter;
-	startRoom->MakeBoundingBoxes();
+	//startRoom->centerPos = m_vWinCenter;
+	startRoom->FinalizeRoom();
 
 	for (Vector2 doorPos : startRoom->GetDoorPositions()) {
 		m_pObjectManager->createPickup(eGameObjects::Battery, doorPos);
@@ -379,21 +669,11 @@ Room* RoomManager::generateStartRoom() {
 
 	//Update some values
 	currentRoom = startRoom;
-	m_pPlayer->m_vPos = startRoom->centerPos;
+	//m_pPlayer->m_vPos = startRoom->centerPos;
 	floorRooms.push_back(startRoom);
 
 	return startRoom;
 
-}
-
-Room* RoomManager::getStartRoom() {
-	for (auto i = roomsToNodes.begin(); i != roomsToNodes.end(); i++) {
-		RoomNode* temp = (*i).second;
-		if (temp->type == roomTypes::START) {
-			return (*i).first;
-		}
-	}
-	return nullptr;
 }
 
 Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
@@ -421,8 +701,43 @@ Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
 	std::strcpy(textCharArr, textFile.c_str());
 	//Make the room and call some functions that must be called
 	room = new Room(textCharArr);
-	room->centerPos = pos;
-	room->MakeBoundingBoxes();
+	room->topLeft = pos;
+	room->type = type;
+	room->UpdateBoundingBox();
+	//Clean up memory
+	delete[] textCharArr;
+	//Return the room
+	return room;
+}
+
+//Generates a room of the given type. Should pick a base text file from the folder
+Room* RoomManager::generateRoom(roomTypes type) {
+	Room* room;
+	string textFile;
+	switch (type) {
+	case roomTypes::START:
+		textFile = "Media\\Maps\\rooms\\start_room.txt";
+		printf("Generated the start room\n");
+		break;
+	case roomTypes::NORMAL:
+		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		break;
+	case roomTypes::LARGE:
+		textFile = "Media\\Maps\\rooms\\large_room.txt";
+		break;
+	case roomTypes::BOSS:
+		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		break;
+	default:
+		break;
+
+	}
+	//Copy to a normal char*
+	char* textCharArr = new char[textFile.size() + 1];
+	std::strcpy(textCharArr, textFile.c_str());
+	//Make the room
+	room = new Room(textCharArr);
+	room->type = type;
 	//Clean up memory
 	delete[] textCharArr;
 	//Return the room
@@ -431,21 +746,32 @@ Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
 
 //Sets the current room the player is in
 void RoomManager::SetCurrentRoom(Room* room) {
-	printf("Setting current room\n");
+	//Exit the current room (call the function in case the room wants to do anything with that
+	if (currentRoom != nullptr) {
+		currentRoom->ExitRoom();
+	}
+
+	//Set the new current room
 	currentRoom = room;
+	//Call its on enter function
 	onRoomEnter();
 }
 
 //Calls the enter room function (Should call to room to handle that stuff)
+//Also is available to do anything if we want
 void RoomManager::onRoomEnter() {
 	currentRoom->EnterRoom();
 }
 
 Vector2 RoomManager::GetRandomDoor(Room* room) {
+
 	int randomIndex = m_pRandom->randn(0, room->GetDoorPositions().size() - 1);
 	return room->GetDoorPositions().at(randomIndex);
 }
 
+void RoomManager::OnRoomClear() {
+	currentRoom->OpenUpFBI();
+}
 
 
 void RoomManager::MakeGraph() {
@@ -702,6 +1028,29 @@ RoomNode* RoomManager::getHighestDegree(RoomNode* start) {
 		}
 	}
 	return biggestDeg;
+}
+
+RoomNode* RoomManager::getHighestDegree(vector<RoomNode*> cycle) {
+	int highest = 0;
+	RoomNode* biggestDeg = nullptr;
+
+	//loop through the list
+	for(RoomNode* node : cycle) {
+		//Check to see if it has more directed nodes then any other one
+		if (highest < node->directedRooms.size()) {
+			biggestDeg = node;
+			highest = node->directedRooms.size();
+		}
+	}
+
+	return biggestDeg;
+}
+
+//Sorts the cycle from max degree to smallest degree
+void RoomManager::sortCycle(vector<RoomNode*>& cycle) {
+	std::sort(cycle.begin(), cycle.end(), [](RoomNode* a, RoomNode* b) {
+		return a->directedRooms.size() > b->directedRooms.size();
+		});
 }
 
 //Returns a random index for a door from the list thats not of type source (if thats not possible return -1

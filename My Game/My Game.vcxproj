@@ -176,6 +176,8 @@
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="DamageUp.cpp" />
+    <ClCompile Include="Goop.cpp" />
+    <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
     <ClCompile Include="HealingPot.cpp" />
     <ClCompile Include="HealthUp.cpp" />
@@ -220,6 +222,8 @@
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="DamageUp.h" />
+    <ClInclude Include="Goop.h" />
+    <ClInclude Include="Hallway.h" />
     <ClInclude Include="ExplosiveBarrel.h" />
     <ClInclude Include="HealingPot.h" />
     <ClInclude Include="HealthUp.h" />

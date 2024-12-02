@@ -77,4 +77,6 @@ public:
     void setDamageModifier(float modifier);
     void changeEnergyModifier(float amt) { std::fmax(0, energyModifier += amt); }
     void onDeath();
+
+    void Teleport(Vector2 pos);
 }; //Player

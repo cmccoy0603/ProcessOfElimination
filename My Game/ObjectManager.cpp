@@ -13,6 +13,7 @@
 #include "HealthUp.h"
 #include "HealingPot.h"
 #include "DamageUp.h"
+#include "Goop.h"
 #include "ExplosiveBarrel.h"
 #include "RenewableBattery.h"
 
@@ -58,6 +59,9 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
             break;
+        case eGameObjects::Goop:
+            obj = new Goop(v);
+            obj->createShape();
         case eGameObjects::ExplosiveBarrel:
             obj = new ExplosiveBarrel(v);
             obj->createShape();
@@ -212,7 +216,10 @@ void CObjectManager::draw() {
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
 
-    m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
+    if (m_pRoomManager->GetCurrentRoom() != nullptr) {
+        m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
+    }
+    
 } //Draw
 
 void CObjectManager::move() {

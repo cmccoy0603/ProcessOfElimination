@@ -44,7 +44,7 @@ void Player::createShape() {
     b2Circle circle = { {0, 0}, 20.0 };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
-    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    shapeDef.filter.maskBits =  collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
 
@@ -216,6 +216,14 @@ void Player::setDamageModifier(float modifier) {
 float Player::getDamageModifier() const {
     return damageModifier;
 }
+
+//Teleports the player to a certain position
+//Should be used rarely (if at all (DONT DO IT))
+void Player::Teleport(Vector2 pos) {
+    m_pPlayer->m_vPos = pos;
+    b2Vec2 b2Pos = { pos.x, pos.y };
+    b2Rot rot = b2Body_GetRotation(bodyId);
+    b2Body_SetTransform(bodyId, b2Pos, rot);
 
 void Player::DecreaseEnergy(float amt) {
     energy = std::fmax(0, energy - (amt * energyModifier));

@@ -37,7 +37,6 @@ eGameObjects WaveController::getRandomEnemy() {
 
 //Should get called by each room. Spawns a number of waves in the room for the player to fight
 void WaveController::startWave(int numWaves) {
-	printf("Starting %i waves!\n", numWaves);
 	//If a wave starts, the players energy needs to go to max. Surely
 	m_pPlayer->rechargeEnergy();
 
@@ -49,20 +48,26 @@ void WaveController::startWave(int numWaves) {
 }
 
 void WaveController::startBoss(eGameObjects type, Vector2& pos) {
+	//If a wave starts, the players energy needs to go to max. Surely
+	m_pPlayer->rechargeEnergy();
+
+
 	m_pObjectManager->create(eGameObjects::Rat_Boss, pos);
 	bossCount++;
 	bossActive = true;
 }
 
 void WaveController::waveSpawn() {
+	if (currWave == 0) {
+		//Tell the room manager that its all over
+		m_pRoomManager->OnRoomClear();
+	}
 	currWave--;
 	if (!waveActive) {
 		return;
 	}
 	if (currWave == 0) {
-		printf("The room is over\n");
 		waveActive = false;
-		//Tell the room manager that its all over
 	}
 
 	Vector2* barrelPos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
@@ -85,7 +90,6 @@ void WaveController::waveSpawn() {
 //Gets called when an enemy gets killed
 void WaveController::enemyDeath() {
 	enemyCount--;
-	printf("Enemy died! Now we have %i enemies remaining\n", enemyCount);
 	if (enemyCount <= 0) {
 		waveSpawn();
 	}
@@ -95,6 +99,5 @@ void WaveController::bossDeath() {
 	bossCount--;
 	if (bossCount <= 0) {
 		SetGameState(GameState::Victory);
-		printf("Floor over, lets wrap it up folks\n");
 	}
 }

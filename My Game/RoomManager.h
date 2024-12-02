@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <unordered_map>
 #include <map>
+#include <tuple>
 
 class Room;
 
@@ -21,7 +22,7 @@ public:
 	~RoomManager();
 	void clear();
 	bool GenerateFloor();	///<Generates a floor for the map. Takes an optional int (num rooms)
-	void CreateRooms();		///<Creates rooms based off of the directed graph
+	bool CreateRooms();		///<Creates rooms based off of the directed graph
 	std::vector<Room*> GetAllRooms() { return floorRooms; }
 	void SetCurrentRoom(Room*);
 	Room* GetCurrentRoom() { return currentRoom; }
@@ -30,6 +31,7 @@ public:
 	float getTileSize() { return m_fTileSize; }
 	float getMapSize() { return mapSize; }
 	Vector2 getMapCenter() { return mapCenter; }	///<Gets the center of the map in world space (Well not really, more like the position of the center of the start room)
+	void OnRoomClear();				///<Called when a room is cleared
 
 	void MakeGraph();
 	void printGraph(RoomNode* start);
@@ -41,24 +43,37 @@ public:
 	float m_smallestY;
 
 private:
+	const float minRoomDistance = 192.0f;
+	const float maxRoomDistance = 800.0f;
 	int numRooms = 0;		///<Number of rooms on the map
 	float mapSize;
 	float m_fTileSize = 0.0f; ///< Tile width and height.
+	unordered_set<RoomNode*> placedRooms;	///<Stores all of the nodes from the graph that have already been placed
 	Room* generateStartRoom();				///<Spawn the start room with its center pos being the middle of the screen.
 	Room* generateRoom(roomTypes type, Vector2& centerPos);
-	Room* getStartRoom();
+	Room* generateRoom(roomTypes type);
 	void getFloorSize();	///<Get the floors size
 	void onRoomEnter();		///<What should happen when a room is entered
+	bool placeRoom(Room* source, RoomNode* destination);	///<Tries to place a destination room connected to the source room. Returns if it was successful
+	bool fitRoom(Room* room);		///<Attempts to fit a room into the map
+	bool doesCollide(Room* room);	///<Sees if the given room collides with any other room placed
+	Vector2 determineRoomPos(Room* source, Vector2 door, Room* destination);	///<Attempts to get the original center position of a room
+	void createHallways();	///<Creates the hallways between rooms based off of the door connections
 	Room* currentRoom;		///<Whatever room the player is currently on
 	std::vector<Room*> floorRooms;		///<All of the rooms in the floor the player is on
-	map<Room*, RoomNode*> roomsToNodes;	///<A map that stores rooms as the key and their associated roomNode as the value
+	map<RoomNode*, Room*> roomsToNodes;	///<A map that stores rooms as the key and their associated roomNode as the value
 	Vector2 mapCenter;					///Center of the map in world space
 	void printGraphFR(RoomNode* start);
 	vector<RoomNode*>::iterator getRandomdDoor(vector<RoomNode*>& doorList, RoomNode* source);	///<Get a random index from the doorList thats not the source
+	Vector2& getRandomDoor(vector<Vector2>& doors);
+
+	vector<tuple<Vector2, Vector2>> doorConnections;	///<A list containing all door connections. As in what two positions a hallway should link up
 
 	void findCycles(RoomNode* start, vector<vector<RoomNode*>>& cycles);	///<Find all the cycles in the roomNode map
 	void dfsFindCycles(RoomNode* node, unordered_set<RoomNode*>& visited, stack<RoomNode*>& path, vector<vector<RoomNode*>>& cycles, unordered_set<string>& uniqueCycles);	///< The algorithm to find the cycles
 	RoomNode* getHighestDegree(RoomNode* start);
+	RoomNode* getHighestDegree(vector<RoomNode*> cycle);	///<Gets the node of the highest degree from a cycle
+	void sortCycle(vector<RoomNode*>& cycle);	///<Sorts a cycle from max degree to smallest degree
 	vector<vector<RoomNode*>> graphCycles;
 	RoomNode* graphStart = nullptr;
 	void deleteGraph(RoomNode* start, std::unordered_set<RoomNode*>& visited);
