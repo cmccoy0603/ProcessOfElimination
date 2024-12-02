@@ -15,7 +15,7 @@
 #include "DamageUp.h"
 #include "ExplosiveBarrel.h"
 #include "RenewableBattery.h"
-
+#include "SpeedUp.h"
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -98,6 +98,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         break;
     case eGameObjects::DamageUp:
         obj = new DamageUpgrade(v);
+        break;
+    case eGameObjects::SpeedUp:
+        obj = new SpeedUp(v);
         break;
     default:
         break;

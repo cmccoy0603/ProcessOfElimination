@@ -63,3 +63,6 @@ void LivingEntity::setHealth(float healthAmt) {
 void LivingEntity::increaseHealthCap(float amount) {
     m_maxHealth += amount;
 }
+void LivingEntity::increaseSpeedCap(float amount) {
+    m_speed += amount;
+}

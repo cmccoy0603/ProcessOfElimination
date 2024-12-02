@@ -14,9 +14,9 @@ void Chest::setContents(int count) {
 	for (int i = 0; i < count; i++) {
 		
 		if (rand()%10 <= 2) {
-			contents.push_back(eGameObjects::Battery);
+			contents.push_back(eGameObjects::SpeedUp);
 		}
-		else if (rand() % 10 <= 3) {
+		/*else if (rand() % 10 <= 3) {
 			contents.push_back(eGameObjects::RenewableBattery);
 		}
 		else if (rand() % 10 <= 5) {
@@ -30,7 +30,7 @@ void Chest::setContents(int count) {
 		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);
-		}
+		}*/
 		
 	}
 }

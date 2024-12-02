@@ -43,6 +43,7 @@
     <ClCompile Include="ParticleManager.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
+    <ClCompile Include="SpeedUp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -88,6 +89,7 @@
     <ClInclude Include="ParticleManager.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="RenewableBattery.h" />
+    <ClInclude Include="SpeedUp.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
