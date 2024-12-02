@@ -7,6 +7,8 @@
 #include <fstream>
 #include <Random.h>
 #include "WaveController.h"
+#include <queue>
+#include <utility>
 
 #define TAB_WIDTH 4
 
@@ -140,14 +142,18 @@ void Room::FinalizeRoom() {
     //Also close doors and make the physics doors
     MakeDoors();
 
+    //Add extra walls and hazards
+    DecorateRoom();
+
     //Make the wall bounding boxes
     MakeBoundingBoxes();
 
     //Make the walls for the room
     MakeWalls();
-    
-    //Add the final touches
-    DecorateRoom();
+
+    //Also update the bounding box (for player detection) to be one tile smaller (so the doors don't close until after the player leaves
+    m_aAbb.Extents.x -= 2 * m_pRoomManager->getTileSize();
+    m_aAbb.Extents.y -= 2 * m_pRoomManager->getTileSize();
 }
 
 //Creates the wall bounding boxes for the specific room
@@ -290,12 +296,6 @@ void Room::UpdateDoorPositions() {
     int mapCenterX = m_rWidth / 2;
     int mapCenterY = m_rHeight / 2;
 
-    //Get the max positions to compare it to to get the edge its on
-    float maxX = centerPos.x + ((m_rWidth / 2) * t);
-    float maxY = centerPos.y + ((m_rHeight / 2) * t);
-    float minX = centerPos.x - ((m_rWidth / 2) * t);
-    float minY = centerPos.y - ((m_rHeight / 2) * t);
-
     Vector2 center;
     roomEdges edge;
     //Go through the tile list
@@ -408,7 +408,151 @@ void Room::MakeDoors() {
 
 //Add obstacles to the room such as walls or destructable barrels
 void Room::DecorateRoom() {
+    //Get how many walls to place in the room (and goop) based off of the room type
+    int numberWalls;
+    int numberGoop;
 
+    //Get a random value for the number of walls and goop to be placed based off room size. Just some artifical values basically
+    switch (type) {
+        case roomTypes::NORMAL:
+            numberWalls = m_pRandom->randn(5,10);
+            numberGoop = m_pRandom->randn(0, 15);
+            break;
+        case roomTypes::LARGE:
+            numberWalls = m_pRandom->randn(8, 15);
+            numberGoop = m_pRandom->randn(0, 20);
+            break;
+        default:
+            numberWalls = 0;
+            numberGoop = 0;
+            break;
+    }
+
+    //Make additional walls (for fun?)
+    MakeObstacles(numberWalls);
+
+    //Also make hazzards (like goop)
+    Goop(numberGoop);
+}
+
+//Attempts to place walls in the room (based off of the number of walls in the parameter)
+void Room::MakeObstacles(int numWalls) {
+    int placedWalls = 0;
+    while (placedWalls != numWalls) {
+        //Get a start position
+        tuple<int, int> startIndex = getFloorIndex();
+        int i = std::get<0>(startIndex);
+        int j = std::get<1>(startIndex);
+
+        //Do a bfs and place walls
+        //The different additions for adjacent cells
+        int dx[] = { -1,1,0,0 };
+        int dy[] = { 0,0,-1,1 };
+
+        //Keep track of visited cells
+        vector<vector<bool>> visited(m_rHeight, vector<bool>(m_rWidth, false));
+
+        //The explore queue. Keeps track of index and depth
+        queue<pair<pair<int, int>, int>> q;
+
+        //Push the start index
+        q.push({ {i,j},0 });
+        visited[i][j] = true;
+
+        //Loop through the queue
+        while (!q.empty()) {
+            //Get the first element
+            pair<pair<int, int>, int> current = q.front();
+            q.pop();
+
+            //Get the info from the pair
+            int x = current.first.first;
+            int y = current.first.second;
+            int depth = current.second;
+
+            //Do something (add a wall)
+            //Get the chance if a wall should be placed (more likely the higher the depth)
+            int placeWall = 25 + (15 * depth);
+            if (m_pRandom->randn(0, 100) <= placeWall && placedWalls != numWalls) {
+                //Place the wall
+                m_chMap[x][y] = 'W';
+                placedWalls++;
+                //Add adjacent tiles
+                //Add the adjacent tiles for the queue
+                for (int i = 0; i < 4; i++) {
+                    int newX = x + dx[i];
+                    int newY = y + dx[i];
+
+                    //Only add to queue if the tile is a floor and not already visited
+                    if (m_chMap[newX][newY] == 'F' && !visited[newX][newY]) {
+                        //Updated the visited map and add to queue
+                        visited[newX][newY] = true;
+                        q.push({ {newX, newY}, depth + 1 });
+                    }
+                }
+            }
+        }
+    }
+}
+
+//Attempts to place goop based off of the number in the parameter
+void Room::Goop(int numGoop) {
+    int placedGoop = 0;
+    while (placedGoop != numGoop) {
+        //Get a start position
+        tuple<int, int> startIndex = getFloorIndex();
+        int i = std::get<0>(startIndex);
+        int j = std::get<1>(startIndex);
+
+        //Do a bfs and place goop
+        //The different additions for adjacent cells
+        int dx[] = { -1,1,0,0 };
+        int dy[] = { 0,0,-1,1 };
+
+        //Keep track of visited cells
+        vector<vector<bool>> visited(m_rHeight, vector<bool>(m_rWidth, false));
+
+        //The explore queue. Keeps track of index and depth
+        queue<pair<pair<int, int>, int>> q;
+
+        //Push the start index
+        q.push({ {i,j},0 });
+        visited[i][j] = true;
+
+        //Loop through the queue
+        while (!q.empty()) {
+            //Get the first element
+            pair<pair<int, int>, int> current = q.front();
+            q.pop();
+
+            //Get the info from the pair
+            int x = current.first.first;
+            int y = current.first.second;
+            int depth = current.second;
+
+            //Do something (add goop)
+            //Get the chance if a goop should be placed (more likely the higher the depth)
+            int placeWall = 30 + (20 * depth);
+            if (m_pRandom->randn(0, 100) <= placeWall && placedGoop != numGoop) {
+                //Place the wall
+                m_chMap[x][y] = 'G';
+                placedGoop++;
+                //Add adjacent tiles
+                //Add the adjacent tiles for the queue
+                for (int i = 0; i < 4; i++) {
+                    int newX = x + dx[i];
+                    int newY = y + dx[i];
+
+                    //Only add to queue if the tile is a floor and not already visited
+                    if (m_chMap[newX][newY] == 'F' && !visited[newX][newY]) {
+                        //Updated the visited map and add to queue
+                        visited[newX][newY] = true;
+                        q.push({ {newX, newY}, depth + 1 });
+                    }
+                }
+            }
+        }
+    }
 }
 
 //Draw bounding boxes for the walls
@@ -474,6 +618,29 @@ void Room::PrintMap() {
 }
 
 //Gets a random position in the tile map that is a floor position
+tuple<int,int> Room::getFloorIndex() {
+    bool isValid = false;
+    int randomRow = m_pRandom->randn(0, m_rHeight - 1);
+    int randomCol = m_pRandom->randn(0, m_rWidth - 1);
+    //Try to get a valid location
+    while (!isValid) {
+        if (m_chMap[randomRow][randomCol] == 'F') {
+            isValid = true;
+        }
+        else
+        {
+            //Get a new coord
+            randomRow = m_pRandom->randn(0, m_rHeight - 1);
+            randomCol = m_pRandom->randn(0, m_rWidth - 1);
+        }
+        //Decrement count
+    }
+
+    tuple<int, int> index = std::make_tuple(randomRow, randomCol);
+    return index;
+}
+
+//Gets a random position in the tile map that is a floor position
 Vector2* Room::getFloorPos() {
     bool isValid = false;
     int count = 100;
@@ -510,8 +677,10 @@ Vector2* Room::getWorldCoord(int row, int column) {
     float y = (roomCenterY - row) * tileSize + centerPos.y;
 
     //Also push them to the center of the tile
+    /*
     x += (t) / 2;
     y += (t) / 2;
+    */
 
     return new Vector2(x, y);
 }
@@ -546,6 +715,7 @@ void Room::Draw(eSprite t) {
         switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
           case 'W': desc.m_nCurrentFrame = 1; break; //wall
+          case 'G': desc.m_nCurrentFrame = 3; break;
           default:  desc.m_nCurrentFrame = 2; break; //empty tile
         } //switch
 
@@ -559,7 +729,8 @@ void Room::RemoveDoorPosition(Vector2 pos) {
         if ((*i) == pos) {
             possibleDoorPositions.erase(i);
             printf("Removed door position for room node\n");
-            //edgeMap.erase(pos);
+            //And now add it to the used door list
+            usedDoors.emplace(doorToCoord[pos], edgeMap[pos]);
             return;
         }
     }
@@ -567,10 +738,85 @@ void Room::RemoveDoorPosition(Vector2 pos) {
 
 void Room::Lockdown() {
     //Lock all the doors in the room
+    //Cover up all of the doors
+    for (auto it = usedDoors.begin(); it != usedDoors.end(); it++) {
+        //Make the bounding box for the door
+        //Also update the map
+        int i = std::get<0>(it->first);
+        int j = std::get<1>(it->first);
+
+        //How big a single tile is
+        const Vector3 vTileExtents = 0.5f * m_pRoomManager->getTileSize() * Vector3::One;
+        BoundingBox b; //single-tile bounding box
+        b.Extents = vTileExtents; //bounding box extents cover a single tile
+        Vector2 tileCenter = *(getWorldCoord(i, j));
+        b.Center.x = tileCenter.x;
+        b.Center.y = tileCenter.y;
+
+        roomEdges edge = it->second;
+
+        if (edge == roomEdges::TOP || edge == roomEdges::BOTTOM) {
+            //Go to the left and right of the center tile and fill with wall
+            m_chMap[i][j] = 'W';
+            m_chMap[i][j - 1] = 'W';
+            m_chMap[i][j + 1] = 'W';
+
+            //Update the extents
+            b.Extents.x *= 3;
+        }
+        else {
+            //Go to the top and the bottom of the center tile
+            m_chMap[i][j] = 'W';
+            m_chMap[i + 1][j] = 'W';
+            m_chMap[i - 1][j] = 'W';
+
+            //update the extents
+            b.Extents.y *=3;
+        }
+
+
+        //Make the door bounding box (and store the references)
+        b2BodyDef wallDef = b2DefaultBodyDef();
+        wallDef.position = { b.Center.x, b.Center.y };
+        b2BodyId wallId = b2CreateBody(worldId, &wallDef);
+        b2Polygon wallBox = b2MakeBox(b.Extents.x, b.Extents.y);
+        b2ShapeDef wallShape = b2DefaultShapeDef();
+        wallShape.filter.categoryBits = collisionTypes::Enviornment;
+        b2CreatePolygonShape(wallId, &wallShape, &wallBox);
+        placedDoors.push_back(wallId);
+    }
 }
 
 void Room::OpenUpFBI() {
+    printf("Opening up\n");
     //Open up the doors
+    //Delete the wallIds I guess
+    for (b2BodyId wallId : placedDoors) {
+        b2DestroyBody(wallId);
+    }
+    //And open up the walls
+    for (auto it = usedDoors.begin(); it != usedDoors.end(); it++) {
+        //Make the bounding box for the door
+        //Also update the map
+        int i = std::get<0>(it->first);
+        int j = std::get<1>(it->first);
+
+        roomEdges edge = it->second;
+
+        if (edge == roomEdges::TOP || edge == roomEdges::BOTTOM) {
+            //Go to the left and right of the center tile and fill with wall
+            m_chMap[i][j] = 'F';
+            m_chMap[i][j - 1] = 'F';
+            m_chMap[i][j + 1] = 'F';
+        }
+        else {
+            //Go to the top and the bottom of the center tile
+            m_chMap[i][j] = 'F';
+            m_chMap[i + 1][j] = 'F';
+            m_chMap[i - 1][j] = 'F';
+
+        }
+    }
 }
 
 unique_ptr<Vector2> Room::getClosestDoor(Vector2 pos) {

@@ -27,6 +27,10 @@ private:
 	void MakeDoors();
 	void DecorateRoom();	///<This function does the fun task of decorating the room with obstacles and the like (like walls)
 	void Lockdown();		///<This function locks all of the doors so the player can't leave the room
+	void MakeObstacles(int);	///<This function makes additional walls/obstacles in the room, by doing a BFS
+	void Goop(int);			///<This function makes goop (a hazard in the room). "Goop time" - Morbius
+
+	tuple<int, int> getFloorIndex();	///<This function returns the index of a valid floor location
 	
 
 	Chest* roomChest;
@@ -35,6 +39,8 @@ private:
 	std::vector<BoundingBox> m_vecWalls; ///< Bounding boxes for the walls
 	std::vector<Vector2> doorPositions;			///<The world position of the center of each door
 	std::vector<Vector2> possibleDoorPositions;	///<The remaining doords that can be assigned to rooms
+	std::map<tuple<int, int>, roomEdges> usedDoors;			///<The map that contains all of the used ddoor ways. So they can be "blocked" during the wave
+	std::vector<b2BodyId> placedDoors;			///<A vector containing all of the placed doors physics Id
 	BoundingBox m_aAbb;	///<The rooms bounding box but directX
 
 public:

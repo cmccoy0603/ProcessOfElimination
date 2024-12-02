@@ -21,7 +21,7 @@
 	<sprite name="main_menu_image" file="main_menu_image.png"/>
 	<sprite name="victory_menu_image" file="main_menu_image2.png"/>
 	<sprite name="death_image" file="death_image.png"/>
-	<sprite name="tile" file="tile" ext ="png" frames="3"/>
+	<sprite name="tile" file="tile" ext ="png" frames="4"/>
 	<sprite name="smoke" file="graysmoke.png"/>
 	<sprite name="spark" file="spark.png"/>
 	<sprite name="greenline" file="greenline.png"/>
@@ -29,7 +29,7 @@
 	<sprite name="enemy_roach" file="enemy_roach.png"/>
 	<sprite name="player" file="player.png"/>
 	<sprite name="battery_icon" file="battery_icon.png"/>
-  <sprite name="tile" file="tile" ext ="png" frames="3"/>
+  <sprite name="tile" file="tile" ext ="png" frames="4"/>
   <sprite name="smoke" file="graysmoke.png"/>
   <sprite name="spark" file="spark.png"/>
   <sprite name="greenline" file="greenline.png"/>
