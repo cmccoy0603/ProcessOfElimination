@@ -75,9 +75,6 @@ bool RoomManager::GenerateFloor() {
 	//Set the players position
 	m_pPlayer->Teleport(start->centerPos);
 
-	//Load the tile map
-	m_pTileManager->LoadFloor();
-
 	return true;
 }
 

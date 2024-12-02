@@ -409,20 +409,24 @@ void Room::DecorateRoom() {
     //Get how many walls to place in the room (and goop) based off of the room type
     int numberWalls;
     int numberGoop;
+    int numberBarrels;
 
     //Get a random value for the number of walls and goop to be placed based off room size. Just some artifical values basically
     switch (type) {
         case roomTypes::NORMAL:
             numberWalls = m_pRandom->randn(8,15);
             numberGoop = m_pRandom->randn(0, 25);
+            numberBarrels = m_pRandom->randn(0, 2);
             break;
         case roomTypes::LARGE:
             numberWalls = m_pRandom->randn(25, 50);
             numberGoop = m_pRandom->randn(40, 80);
+            numberBarrels = m_pRandom->randn(0, 5);
             break;
         default:
             numberWalls = 0;
             numberGoop = 0;
+            numberBarrels = 0;
             break;
     }
 
@@ -431,6 +435,8 @@ void Room::DecorateRoom() {
 
     //Also make hazzards (like goop)
     Goop(numberGoop);
+
+    BarrelTime(numberBarrels);
 }
 
 //Attempts to place walls in the room (based off of the number of walls in the parameter)
@@ -713,6 +719,22 @@ void Room::MakeGoop() {
 
 }
 
+void Room::BarrelTime(int numBarrels) {
+    int barrelsPlaced = 0;
+    Vector2 barrelCenter;
+    const Vector2 vstart(topLeft.x + tileSize / 2, topLeft.y - tileSize / 2);
+    while (barrelsPlaced != numBarrels) {
+        tuple<int, int> startIndex = getFloorIndex();
+        int i = std::get<0>(startIndex);
+        int j = std::get<1>(startIndex);
+
+        barrelCenter.x = vstart.x + (i * tileSize);
+        barrelCenter.y = vstart.y - (j * tileSize);
+        m_pObjectManager->create(eGameObjects::ExplosiveBarrel, barrelCenter);
+        barrelsPlaced++;
+    }
+}
+
 //Draw bounding boxes for the walls
 void Room::DrawBoundingBoxes() {
     for (BoundingBox aabb : m_vecWalls) {
@@ -882,24 +904,6 @@ void Room::Draw(eSprite t) {
 
         m_pRenderer->Draw(&desc); //finally we can draw a tile
       } //for
-
-    /*
-    for (int i = 0; i < m_rHeight; i++) {
-        for (int j = 0; j < m_rWidth; j++) {
-            desc.m_vPos.x = topLeft.x + ((j + 0.5) * tileSize);
-            desc.m_vPos.y = topLeft.y - ((i + 0.5) * tileSize);
-
-            switch (m_chMap[i][j]) { //select which frame of the tile sprite is to be drawn
-            case 'F': desc.m_nCurrentFrame = 0; break; //floor
-            case 'W': desc.m_nCurrentFrame = 1; break; //wall
-            case 'G': desc.m_nCurrentFrame = 3; break;
-            default:  desc.m_nCurrentFrame = 2; break; //empty tile
-            } //switch
-
-            m_pRenderer->Draw(&desc); //finally we can draw a tile
-        }
-    }
-    */
       
 }
 

@@ -62,6 +62,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Goop:
             obj = new Goop(v);
             obj->createShape();
+            break;
         case eGameObjects::ExplosiveBarrel:
             obj = new ExplosiveBarrel(v);
             obj->createShape();
@@ -116,22 +117,26 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
     switch (t) {
         case projectileTypes::Basic:
             proj = (Projectile*) create(eGameObjects::Projectile, v);
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::Orange);
             break;
         case projectileTypes::Piercing:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->isPiercing = true;
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::DarkOrange);
             break;
         case projectileTypes::BigPiercing:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->isPiercing = true;
             proj->m_fXScale = 2;
             proj->m_fYScale = 2;
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::DarkRed);
             break;
         case projectileTypes::KindaBig:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->isPiercing = true;
             proj->m_fXScale = 1.5f;
             proj->m_fYScale = 1.5f;
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::Red);
             break;
         case projectileTypes::Small:
             proj = (Projectile*)create(eGameObjects::Projectile, v);

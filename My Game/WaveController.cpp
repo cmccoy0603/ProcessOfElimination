@@ -70,12 +70,6 @@ void WaveController::waveSpawn() {
 		waveActive = false;
 	}
 
-	Vector2* barrelPos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
-	if (barrelPos != nullptr) {
-		m_pObjectManager->create(eGameObjects::ExplosiveBarrel, *(barrelPos));
-	}
-	
-
 	for (int i = 0; i < m_pRandom->randn(5, 9); i++) {
 		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
 		if (pos == nullptr) {

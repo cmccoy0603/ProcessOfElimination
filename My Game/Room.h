@@ -28,6 +28,7 @@ private:
 	void MakeObstacles(int);	///<This function makes additional walls/obstacles in the room, by doing a BFS
 	void Goop(int);			///<This function makes goop (a hazard in the room). "Goop time" - Morbius
 	void MakeGoop();
+	void BarrelTime(int numBarrels);
 
 	tuple<int, int> getFloorIndex();	///<This function returns the index of a valid floor location
 	

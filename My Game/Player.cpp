@@ -224,6 +224,7 @@ void Player::Teleport(Vector2 pos) {
     b2Vec2 b2Pos = { pos.x, pos.y };
     b2Rot rot = b2Body_GetRotation(bodyId);
     b2Body_SetTransform(bodyId, b2Pos, rot);
+}
 
 void Player::DecreaseEnergy(float amt) {
     energy = std::fmax(0, energy - (amt * energyModifier));
