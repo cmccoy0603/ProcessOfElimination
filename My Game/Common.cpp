@@ -21,6 +21,7 @@ Vector2 CCommon::m_vWorldSize = Vector2::Zero;
 LParticleEngine2D* CCommon::m_pParticleEngine = nullptr;
 CTileManager* CCommon::m_pTileManager = nullptr;
 RoomManager* CCommon::m_pRoomManager = nullptr;
+ParticleManager* CCommon::m_pParticleManager = nullptr;
 
 GameState* CCommon::m_pGameState = nullptr;
 

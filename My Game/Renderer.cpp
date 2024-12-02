@@ -48,6 +48,9 @@ void CRenderer::LoadImages() {
     Load(eSprite::Battery_Icon, "battery_icon");
     Load(eSprite::Goop, "goop");
     Load(eSprite::HallwayTile, "hallway_tile");
+    Load(eSprite::Fragment, "Fragment");
+    Load(eSprite::ExplosiveBarrel, "barrel");
+    Load(eSprite::BlueShot, "blue_shot");
 
 	EndResourceUpload();
 } //LoadImages

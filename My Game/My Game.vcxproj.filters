@@ -39,6 +39,11 @@
     <ClCompile Include="HealingPot.cpp" />
     <ClCompile Include="HealthUp.cpp" />
     <ClCompile Include="Hallway.cpp" />
+    <ClCompile Include="PelletGun.cpp" />
+    <ClCompile Include="ExplosiveBarrel.cpp" />
+    <ClCompile Include="ParticleManager.cpp" />
+    <ClCompile Include="BurstRifle.cpp" />
+    <ClCompile Include="RenewableBattery.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -80,6 +85,11 @@
     <ClInclude Include="HealingPot.h" />
     <ClInclude Include="HealthUp.h" />
     <ClInclude Include="Hallway.h" />
+    <ClInclude Include="PelletGun.h" />
+    <ClInclude Include="ExplosiveBarrel.h" />
+    <ClInclude Include="ParticleManager.h" />
+    <ClInclude Include="BurstRifle.h" />
+    <ClInclude Include="RenewableBattery.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

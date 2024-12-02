@@ -25,7 +25,6 @@ void AbstractEnemy::createShape() {
     shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles;
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
-    CObject::createShape();
 }
 
 void AbstractEnemy::onDeath() {

@@ -9,7 +9,10 @@
 #include "TileManager.h"
 #include <iostream>
 #include "Sniper.h"
+#include "PelletGun.h"
+#include "BurstRifle.h"
 #include "Common.h"
+
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.9;
@@ -21,11 +24,19 @@ Player::Player(const Vector2& pos) :
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
 
+    /*
     Shotgun* Sgun = new Shotgun(m_vPos);
     EquipWeapon(Sgun);
 
 	Sniper* Rgun = new Sniper(m_vPos);
 	EquipWeapon(Rgun);
+
+    PelletGun* Pgun = new PelletGun(m_vPos);
+    EquipWeapon(Pgun);
+
+    BurstRifle* Bgun = new BurstRifle(m_vPos);
+    EquipWeapon(Bgun);
+    */
 } //constructor
 
 void Player::createShape() {
@@ -44,6 +55,7 @@ void Player::createShape() {
 
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
+    iFrameTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
     facing.Normalize();
@@ -58,19 +70,12 @@ void Player::move() {
         moveDirection.Normalize();
     }
 
-    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown) {
+    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown && energy >= 5) {
         dashing = true;
-        b2ShapeId shapeId;
-        b2Body_GetShapes(bodyId, &shapeId, 1);
-        b2Filter newFilter = b2Shape_GetFilter(shapeId);
-        newFilter.maskBits = collisionTypes::Enviornment;
-        newFilter.categoryBits = collisionTypes::Immune;
-        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
-        m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
-        m_fAlpha = 0.2;
         m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
-        energy -= 5;
+        DecreaseEnergy(5);
+        startInvuln();
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
@@ -80,26 +85,32 @@ void Player::move() {
         ChangeHeldWeapon(2);
     }
 
+    if (m_pKeyboard->TriggerDown('3')) {
+        ChangeHeldWeapon(3);
+    }
+
+    if (m_pKeyboard->TriggerDown('4')) {
+        ChangeHeldWeapon(4);
+    }
+
+    if (m_pKeyboard->TriggerDown('5')) {
+        ChangeHeldWeapon(5);
+    }
+
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
     }
-
-    if (m_pKeyboard->TriggerDown('3')) {
-        ChangeHeldWeapon(3);
-    }
     
     if (dashing && dashTimer >= dashDuration) {
         dashing = false;
-        b2ShapeId shapeId;
-        b2Body_GetShapes(bodyId, &shapeId, 1);
-        b2Filter newFilter = b2Shape_GetFilter(shapeId);
-        newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
-        newFilter.categoryBits = collisionTypes::PlayerLayer;
-        b2Shape_SetFilter(shapeId, newFilter);
         dashTimer = 0.0;
-        m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
-        m_fAlpha = 1.0;
+        endInvuln();
+    }
+
+    if (iFrame && iFrameTimer >= iFrameDuration) {
+        iFrame = false;
+        endInvuln();
     }
 
     Vector2 norm;
@@ -134,11 +145,14 @@ void Player::CollisionResponse(CObject* obj) {
     if (isDead()) {
         return;
     }
-    if (!dashing) {
+    if (!dashing && !iFrame) {
         if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
+            iFrame = true;
+            iFrameTimer = 0;
+            startInvuln();
             if (energy > 0) {
                 takeDamage(proj->m_damage / 2);
-                energy -= 10;
+                DecreaseEnergy(10);
             }
             else {
                 takeDamage(proj->m_damage);
@@ -210,4 +224,29 @@ void Player::Teleport(Vector2 pos) {
     b2Vec2 b2Pos = { pos.x, pos.y };
     b2Rot rot = b2Body_GetRotation(bodyId);
     b2Body_SetTransform(bodyId, b2Pos, rot);
+
+void Player::DecreaseEnergy(float amt) {
+    energy = std::fmax(0, energy - (amt * energyModifier));
+}
+
+void Player::startInvuln() {
+    b2ShapeId shapeId;
+    b2Body_GetShapes(bodyId, &shapeId, 1);
+    b2Filter newFilter = b2Shape_GetFilter(shapeId);
+    newFilter.maskBits = collisionTypes::Enviornment;
+    newFilter.categoryBits = collisionTypes::Immune;
+    b2Shape_SetFilter(shapeId, newFilter);
+    m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
+    m_fAlpha = 0.2;
+}
+
+void Player::endInvuln() {
+    b2ShapeId shapeId;
+    b2Body_GetShapes(bodyId, &shapeId, 1);
+    b2Filter newFilter = b2Shape_GetFilter(shapeId);
+    newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+    newFilter.categoryBits = collisionTypes::PlayerLayer;
+    b2Shape_SetFilter(shapeId, newFilter);
+    m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+    m_fAlpha = 1.0;
 }

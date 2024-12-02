@@ -16,6 +16,8 @@ public:
     float lifeTime;
     bool isPiercing = false;
 
+    void SetVelocity(Vector2 vel);
+
     void createShape();
 protected:
    void CollisionResponse(CObject*);

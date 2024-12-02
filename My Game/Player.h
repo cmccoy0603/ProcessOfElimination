@@ -22,17 +22,23 @@ class Player :
     friend class CObjectManager;
 
 private:
-    float speed = 500.0;    // movement speed
+    float speed = 350.0f;    // movement speed
 
     bool dashing = false;   //currently performing a dash
-    float dashSpeed = 1200.0;   //speed while dashing
+    float dashSpeed = 900.0;   //speed while dashing
     float dashDuration = 0.25;   //time that a dash is active for
     float dashCooldown = 2.0;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
+
+    bool iFrame = false;
+    float iFrameDuration = 0.3;
+    float iFrameTimer = iFrameDuration;
+
     int energyrecharge = 0;
-    float energycap = 100;
+    float energycap = 50;
     float maxhealth;
     float damageModifier = 1.0f;
+    float energyModifier = 1.0f;
 protected:
     Vector2 facing = Vector2::Zero; //vector to the direction the player is facing
     Vector2 moveDirection = Vector2::Zero;    //the direction the player will move by this frame
@@ -58,12 +64,18 @@ public:
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }
     void ChangeHeldWeapon(int slot);
 
+    void DecreaseEnergy(float amt);
+
     void move(); 
     void CollisionResponse(CObject*);
+
+    void startInvuln();
+    void endInvuln();
 
     void rechargeEnergy() { energy = energycap; }
     float getDamageModifier() const;
     void setDamageModifier(float modifier);
+    void changeEnergyModifier(float amt) { std::fmax(0, energyModifier += amt); }
     void onDeath();
 
     void Teleport(Vector2 pos);

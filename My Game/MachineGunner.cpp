@@ -8,7 +8,7 @@ MachineGun::MachineGun(const Vector2& pos)
     m_fYScale = 0.3;
 
     //Add linear shoot
-    Behavior* newBehavior = new LinearShoot(.2,.1, 400, 3, this);
+    Behavior* newBehavior = new LinearShoot(.2,.1, 400, 6, this);
     newBehavior->AddCondition([&]() {return isFiring; });
     newBehavior->SetTarget([&]() {
         return firePos; });

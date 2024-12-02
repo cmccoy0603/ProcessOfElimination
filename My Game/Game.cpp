@@ -8,6 +8,7 @@
 #include "ParticleEngine.h"
 #include "TileManager.h"
 #include "RoomManager.h"
+#include "ParticleManager.h"
 
 #include "shellapi.h"
 #include "WaveController.h"
@@ -25,6 +26,7 @@ CGame::~CGame(){
   delete m_pParticleEngine;
   delete m_pTileManager;
   delete m_pRoomManager;
+  delete m_pParticleManager;
   b2DestroyWorld(worldId);
 } //destructor
 
@@ -38,7 +40,7 @@ void CGame::Initialize(){
 
 
   // Start playing background music when the game starts
-  m_pAudio->play(eSound::Background_music);
+  //
 
   m_pParticleEngine = new LParticleEngine2D(m_pRenderer);
   m_pTileManager = new CTileManager((size_t)m_pRenderer->GetWidth(eSprite::Tile));
@@ -57,6 +59,7 @@ void CGame::Initialize(){
   m_pObjectManager = new CObjectManager;
   m_pUIManager = new UIManager;
   m_pWaveController = new WaveController;
+  m_pParticleManager = new ParticleManager;
 
   m_eGameState = GameState::Menu;
   CCommon::InitGameState(&m_eGameState); // Initialize the static pointer
@@ -72,6 +75,7 @@ void CGame::LoadSounds() {
     m_pAudio->Load(eSound::Damage, "Damage");
     m_pAudio->Load(eSound::Shoot, "Shoot");
     m_pAudio->Load(eSound::Dash, "Dash");
+    m_pAudio->Load(eSound::Background_music, "Background_music");
 } //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -103,6 +107,8 @@ void CGame::BeginGame(){
   
   //Chug away and calculate the first floor
   m_pRoomManager->GenerateFloor();
+
+  m_pAudio->loop(eSound::Background_music);
 
 } //BeginGame
 
@@ -356,7 +362,7 @@ void CGame::ProcessFrame() {
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Playing;
 
-          // m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+           m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
         }
     }
     else if (m_eGameState == GameState::GameOver) {
