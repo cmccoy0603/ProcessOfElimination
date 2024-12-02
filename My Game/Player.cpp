@@ -187,7 +187,7 @@ void Player::ChangeHeldWeapon(int slot) {
 float Player::gethealth() const {
 	return m_health;
 }
-void Player::Healthup() {
+void Player::Healing() {
 	m_health += 10;
 }
 int Player::getrecharge() const {
