@@ -14,8 +14,9 @@ public:
     void onDeath();
     void dropScrap();
     void dropBattery();
-
+    void dropstuff(int count);
     void createShape();
+	void dropHealth();
 protected:
     float m_scrapAmt;
     list<Behavior*> behaviors;
@@ -23,4 +24,8 @@ protected:
     float rotationSpeed = 2.5;    // speed that the enemy rotates when moving
     float rotationOffset = 0.25;
     bool lockRotation = false;
+    int setcontents = 0;
+private:
+    vector<eGameObjects> contents;
+
 };
