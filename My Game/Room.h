@@ -15,8 +15,6 @@ class Room :
 private:
 	bool isActive = false;
 	bool visited = false;
-	int roomCenterX;
-	int roomCenterY;
 	float tileSize;
 	char* fileName;
 
@@ -29,6 +27,7 @@ private:
 	void Lockdown();		///<This function locks all of the doors so the player can't leave the room
 	void MakeObstacles(int);	///<This function makes additional walls/obstacles in the room, by doing a BFS
 	void Goop(int);			///<This function makes goop (a hazard in the room). "Goop time" - Morbius
+	void MakeGoop();
 
 	tuple<int, int> getFloorIndex();	///<This function returns the index of a valid floor location
 	
@@ -37,6 +36,7 @@ private:
 	bool firstPass = true;
 
 	std::vector<BoundingBox> m_vecWalls; ///< Bounding boxes for the walls
+	std::vector<BoundingBox> m_vecGoop;
 	std::vector<Vector2> doorPositions;			///<The world position of the center of each door
 	std::vector<Vector2> possibleDoorPositions;	///<The remaining doords that can be assigned to rooms
 	std::map<tuple<int, int>, roomEdges> usedDoors;			///<The map that contains all of the used ddoor ways. So they can be "blocked" during the wave
@@ -56,7 +56,10 @@ public:
 	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
+
+	Vector2 topLeft;	///<Top left of the room in world space
 	Vector2 centerPos;	///<Center of the room in world space
+
 	unique_ptr<Vector2> getClosestDoor(Vector2 pos);
 
 	char** m_chMap = nullptr; ///< The character tile map of the room

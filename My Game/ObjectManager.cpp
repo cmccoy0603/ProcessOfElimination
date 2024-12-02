@@ -13,6 +13,7 @@
 #include "HealthUp.h"
 #include "HealingPot.h"
 #include "DamageUp.h"
+#include "Goop.h"
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -54,6 +55,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
 		case eGameObjects::Battery:
 			obj = new BatteryDrop(v);
+            break;
+        case eGameObjects::Goop:
+            obj = new Goop(v);
+            obj->createShape();
             break;
        /* case eGameObjects::Chest:
             obj = new Chest(v);

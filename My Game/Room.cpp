@@ -123,17 +123,20 @@ void Room::MakeRoom() {
 
     //PrintMap();
 
-    roomCenterX = m_rWidth / 2;
-    roomCenterY = m_rHeight / 2;
-
     file.close();
 }
 
 //Update the rooms bounding box based off of a new position
 void Room::UpdateBoundingBox() {
     //Make the bounding box for the whole room.
+    float t = m_pRoomManager->getTileSize();
+    centerPos = Vector2(topLeft.x + ((m_rWidth / 2) * t), topLeft.y - ((m_rHeight / 2) * t));
+    //Also shift to the center of the tile
+    centerPos.x += t / 2;
+    centerPos.y -= t / 2;
+    //Update the bounding box
     m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * m_pRoomManager->getTileSize(), (m_rHeight / 2) * m_pRoomManager->getTileSize()));
+    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * t, (m_rHeight / 2) * t));
 
     UpdateDoorPositions();  ///< Make all doors for the room
 }
@@ -163,9 +166,6 @@ void Room::MakeBoundingBoxes() {
     BoundingBox aabb; //current bounding box
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
 
-    //Get the offset to find the in space positions
-    Vector2 roomOffset = centerPos - Vector2((m_rWidth * t) / 2, (m_rHeight * t) / 2);
-
     const Vector3 vTileExtents = 0.5f * t * Vector3::One; //tile extents extended to 3D
     BoundingBox b; //single-tile bounding box
     b.Extents = vTileExtents; //bounding box extents cover a single tile
@@ -173,7 +173,7 @@ void Room::MakeBoundingBoxes() {
 
     //TODO: Find some way to make VStart work with world space
     //horizontal walls with more than one tile
-    const Vector2 vstart(roomOffset.x + t / 2, roomOffset.y + t * (m_rHeight - 0.5f)); //start position (based off of room center)
+    const Vector2 vstart(topLeft.x + t / 2, topLeft.y - t / 2); //start position (based off of room center)
     Vector2 pos = vstart; //set current position to start position
 
     for (size_t i = 0; i < m_rHeight; i++) { //for each row
@@ -293,8 +293,6 @@ void Room::UpdateDoorPositions() {
 
     const float t = m_pRoomManager->getTileSize(); //shorthand for tile width and height
     //Get the offset to find the in space positions (we can convert tile position to world position for this)
-    int mapCenterX = m_rWidth / 2;
-    int mapCenterY = m_rHeight / 2;
 
     Vector2 center;
     roomEdges edge;
@@ -315,8 +313,8 @@ void Room::UpdateDoorPositions() {
                     //Found valid horizontal
                     if ((m_chMap[i][j - 1] == 'D' && m_chMap[i][j + 1] == 'D')) {
                         //We found the door center
-                        float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
-                        float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
+                        float m_vPosX = topLeft.x + ((horz + 0.5) * t);
+                        float m_vPosY = topLeft.y - ((vert + 0.5) * t);
                         center = Vector2(m_vPosX, m_vPosY);
                         if (!firstPass) {
                             for (tuple<int, int> doorCoord : availableCoords) {
@@ -348,8 +346,8 @@ void Room::UpdateDoorPositions() {
                 else if (first && second) {
                     if (m_chMap[i - 1][j] == 'D' && m_chMap[i + 1][j] == 'D') {
                         //We found the door center
-                        float m_vPosX = (horz - mapCenterX) * t + centerPos.x;
-                        float m_vPosY = (mapCenterY - vert) * t + centerPos.y;
+                        float m_vPosX = topLeft.x + ((horz + 0.5) * t);
+                        float m_vPosY = topLeft.y - ((vert + 0.5) * t);
                         center = Vector2(m_vPosX, m_vPosY);
                         doorToCoord.emplace(center, std::make_tuple(vert, horz));
                         if (!firstPass) {
@@ -420,7 +418,7 @@ void Room::DecorateRoom() {
             break;
         case roomTypes::LARGE:
             numberWalls = m_pRandom->randn(25, 50);
-            numberGoop = m_pRandom->randn(20, 64);
+            numberGoop = m_pRandom->randn(40, 80);
             break;
         default:
             numberWalls = 0;
@@ -647,6 +645,8 @@ void Room::Goop(int numGoop) {
     int placedGoop = 0;
     int count = 0;
     int goopCycle;
+    Vector2 goopCenter;
+    const Vector2 vstart(topLeft.x + tileSize / 2, topLeft.y - tileSize / 2);
     while (placedGoop != numGoop && count < 50) {
         goopCycle = 0;
         //Get a start position
@@ -684,8 +684,11 @@ void Room::Goop(int numGoop) {
             //Get the chance if a goop should be placed (more likely the higher the depth, and then decreasing chances again)
             int placeGoop = 75 + ((2.5 * -(std::pow(depth - 3, 2))));
             if (m_pRandom->randn(0, 100) <= placeGoop && placedGoop != numGoop && goopCycle < 15) {
-                //Place the wall
-                m_chMap[x][y] = 'G';
+                //Place the goop
+                //Spawn it in using the object manager
+                goopCenter.x = vstart.x + (x * tileSize);
+                goopCenter.y = vstart.y - (y * tileSize);
+                m_pObjectManager->create(eGameObjects::Goop, goopCenter);
                 placedGoop++;
                 goopCycle++;
                 //Add adjacent tiles
@@ -704,6 +707,10 @@ void Room::Goop(int numGoop) {
             }
         }
     }
+}
+
+void Room::MakeGoop() {
+
 }
 
 //Draw bounding boxes for the walls
@@ -824,14 +831,12 @@ Vector2* Room::getWorldCoord(int row, int column) {
     }
     float t = m_pRoomManager->getTileSize();
 
-    float x = (column - roomCenterX) * tileSize + centerPos.x;
-    float y = (roomCenterY - row) * tileSize + centerPos.y;
+    float x = topLeft.x + (t * column);
+    float y = topLeft.y - (t * row);
 
     //Also push them to the center of the tile
-    /*
     x += (t) / 2;
-    y += (t) / 2;
-    */
+    y -= (t) / 2;
 
     return new Vector2(x, y);
 }
@@ -840,28 +845,33 @@ void Room::Draw(eSprite t) {
     LSpriteDesc2D desc; //sprite descriptor for tile
     desc.m_nSpriteIndex = (UINT)t; //sprite index for tile
 
-    const int w = (int)ceil(m_nWinWidth / tileSize) + 4; //width of window in tiles, with 2 extra
-    const int h = (int)ceil(m_nWinHeight / tileSize) + 4; //height of window in tiles, with 2 extra
+    const int w = (int)ceil(m_nWinWidth / tileSize) + 4; //width of window in tiles, with 4 extra
+    const int h = (int)ceil(m_nWinHeight / tileSize) + 4; //height of window in tiles, with 4 extra
 
     //printf("Window width %i Window Height %i\n", w, h);
 
     const Vector2 campos = m_pRenderer->GetCameraPos(); //camera position
 
-    const Vector2 topLeftCorner = campos + 0.5f * m_nWinWidth * Vector2(-1.0f, 1.0f); // top-left corner of the view
+    Vector2 origin = campos + 0.5f * m_nWinWidth * Vector2(-1.0f, 1.0f);
 
-    //Get the center index of the map based off of the center position in world space
-    const Vector2 mapCenter = centerPos;
+    //make sure our topLeft isn't at 0,0 and messes everything up
+    //int topTemp = (int)floor((origin.y + topLeft.y) / tileSize);
+    //int leftTemp = (int)floor((origin.x - topLeft.x) / tileSize) ;
+
+    int topTemp = (m_rHeight / 2) - (int)(round((origin.y - centerPos.y) / tileSize)) + 1;
+    int leftTemp = (m_rWidth / 2) + (int)(round((origin.x - centerPos.x) / tileSize)) - 1;
 
     //Get the bounds for the camera (the indices)
-    const int left = std::max(0, roomCenterX + (int)(round((topLeftCorner.x - mapCenter.x) / tileSize)) - 1); // left bound
-    const int right = std::min(left + w, (int)m_rWidth - 1); // right bound
-    const int top = std::max(0, roomCenterY - (int)(round((topLeftCorner.y - mapCenter.y) / tileSize)) + 1); // top bound
-    const int bottom = std::min(top + h, (int)m_rHeight - 1); // bottom bound
+    const int top = std::max(0, topTemp); //index of top tile
+    const int bottom = std::min(top + h, (int)m_rHeight - 1); //index of bottom tile
+
+    const int left = std::max(0, leftTemp); //index of left tile
+    const int right = std::min(left + w, (int)m_rWidth - 1); //index of right tile
     
     for(int i=top; i<=bottom; i++) //for each column
       for(int j=left; j<=right; j++){ //for each row
-          desc.m_vPos.x = (j - roomCenterX) * tileSize + mapCenter.x;
-          desc.m_vPos.y = (roomCenterY - i) * tileSize + mapCenter.y;
+          desc.m_vPos.x = topLeft.x + ((j + 0.5) * tileSize);
+          desc.m_vPos.y = topLeft.y - ((i + 0.5) * tileSize);
 
         switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
@@ -872,6 +882,24 @@ void Room::Draw(eSprite t) {
 
         m_pRenderer->Draw(&desc); //finally we can draw a tile
       } //for
+
+    /*
+    for (int i = 0; i < m_rHeight; i++) {
+        for (int j = 0; j < m_rWidth; j++) {
+            desc.m_vPos.x = topLeft.x + ((j + 0.5) * tileSize);
+            desc.m_vPos.y = topLeft.y - ((i + 0.5) * tileSize);
+
+            switch (m_chMap[i][j]) { //select which frame of the tile sprite is to be drawn
+            case 'F': desc.m_nCurrentFrame = 0; break; //floor
+            case 'W': desc.m_nCurrentFrame = 1; break; //wall
+            case 'G': desc.m_nCurrentFrame = 3; break;
+            default:  desc.m_nCurrentFrame = 2; break; //empty tile
+            } //switch
+
+            m_pRenderer->Draw(&desc); //finally we can draw a tile
+        }
+    }
+    */
       
 }
 

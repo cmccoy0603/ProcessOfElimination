@@ -1,7 +1,9 @@
 #pragma once
+#include "Common.h"
+#include "GameDefines.h"
 #include "Room.h"
-class Hallway :
-    public Room
+
+class Hallway : public CCommon
 {
 public:
     Hallway();

@@ -1,19 +1,20 @@
 #include "Hallway.h"
 #include "RoomManager.h"
+#include "Renderer.h"
 
-Hallway::Hallway() : Room("") {
+
+Hallway::Hallway() {
 
 }
 
 //Creates a path between two rooms and populates the m_chmap and size based off of that.
-void Hallway::CreatePath(Vector2 pointOne, Room* roomOne, Vector2 pointTwo, Room* roomTwo) {
-	float t = m_pRoomManager->getTileSize();
+void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* roomTwo) {
+	float w, h;
+	m_pRenderer->GetSize((UINT)eSprite::HallwayTile, w, h);
+
+	float t = std::fmax(w, h);
 
 	//Get the start room
-	Vector2 startPos = pointOne.x < pointTwo.x ? pointOne : pointTwo;
-	Room* startRoom = pointOne.x < pointTwo.x ? roomOne : roomTwo;
-	Vector2 endPos = startPos == pointOne ? pointTwo : pointTwo;
-	Room* endRoom = startRoom == roomOne ? roomTwo : roomOne;
 
 	//And we need to adjust where the actual hallway starts, by shifting the position
 

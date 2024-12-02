@@ -132,7 +132,9 @@ bool RoomManager::CreateRooms() {
 		highestDegreeNode->print();
 
 		//Place it using place room
-		placeRoom(nullptr, highestDegreeNode);
+		if (!placeRoom(nullptr, highestDegreeNode)) {
+			return false;;
+		}
 		biggestRoom = roomsToNodes[highestDegreeNode];
 
 
@@ -250,7 +252,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 	printf("Placing room %c%i\n", destination->name, destination->id);
 	Room* placed = generateRoom(destination->type);
 	bool wasPlaced = false;
-	Vector2 centerPos;
+	Vector2 topLeft;
 	//A list of all the doors placed. Gross.
 	std::vector<std::tuple<tuple<Room*, Vector2>, tuple<Room*, Vector2>>> doorsPlaced;
 
@@ -265,7 +267,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 
 	//No matter what if the attached rooms size is one, we just have one other room to worry about (potentially)
 	if (attachedRooms.size() == 0 && placedRooms.size() == 0) {
-		placed->centerPos = m_vWinCenter;
+		placed->topLeft = Vector2(0,0);
 		wasPlaced = true;
 	}
 	//Oh no
@@ -287,8 +289,8 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		//Go through them :)
 		while (tempDoorPositions.size() != 0) {
 			Vector2 doorPos = getRandomDoor(tempDoorPositions);
-			centerPos = determineRoomPos(basicallySource, doorPos, placed);
-			placed->centerPos = centerPos;
+			topLeft = determineRoomPos(basicallySource, doorPos, placed);
+			placed->topLeft = topLeft;
 			placed->UpdateBoundingBox();
 
 			//Now see if it collides with any placed room
@@ -323,8 +325,8 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		if (!firstTry) {
 			//Try every door to fit it if you couldn't fit first try
 			for (Vector2 doorPos : basicallySource->GetDoorPositions()) {
-				centerPos = determineRoomPos(basicallySource, doorPos, placed);
-				placed->centerPos = centerPos;
+				topLeft = determineRoomPos(basicallySource, doorPos, placed);
+				placed->topLeft = topLeft;
 				placed->UpdateBoundingBox();
 
 				//We were able to fit the room
@@ -363,7 +365,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		midpoint *= (1.0 / attachedRooms.size());
 
 		//Now get the door closest to the midpoint and triangulate that also
-		placed->centerPos = midpoint;
+		placed->topLeft = Vector2(midpoint.x - placed->m_rWidth / 2 * m_fTileSize, midpoint.y + placed->m_rHeight / 2 * m_fTileSize);
 		placed->UpdateBoundingBox();
 
 		if (fitRoom(placed)) {
@@ -408,8 +410,8 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		//Now get the door closest to the midpoint for the source room
 		unique_ptr<Vector2> sourceDoor = source->getClosestDoor(midpoint);
 		//Get the assumed center position
-		centerPos = determineRoomPos(source, *sourceDoor.get(), placed);
-		placed->centerPos = centerPos;
+		topLeft = determineRoomPos(source, *sourceDoor.get(), placed);
+		placed->topLeft = topLeft;
 		placed->UpdateBoundingBox();
 
 				
@@ -563,8 +565,8 @@ bool RoomManager::fitRoom(Room* room) {
 	}
 
 	//Update the rooms center position
-	room->centerPos.x = aabb.Center.x;
-	room->centerPos.y = aabb.Center.y;
+	room->topLeft.x = aabb.Center.x - aabb.Extents.x;
+	room->topLeft.y = aabb.Center.y + aabb.Extents.y;
 	room->UpdateBoundingBox();
 
 	//If i is still greater than 0 it was updated properly. Otherwise no such luck
@@ -600,6 +602,7 @@ Vector2 RoomManager::determineRoomPos(Room* source, Vector2 door, Room* destinat
 		default:
 			break;
 	}
+	Vector2 topLeft = Vector2(roomCenter.x - (destination->m_rWidth / 2) * m_fTileSize, roomCenter.y + (destination->m_rHeight / 2) * m_fTileSize);
 	return roomCenter;
 }
 
@@ -657,7 +660,7 @@ Vector2& RoomManager::getRandomDoor(vector<Vector2>& doors) {
 Room* RoomManager::generateStartRoom() {
 	//Get the startroom
 	Room* startRoom = new Room("Media\\Maps\\rooms\\large_room.txt");
-	startRoom->centerPos = m_vWinCenter;
+	//startRoom->centerPos = m_vWinCenter;
 	startRoom->FinalizeRoom();
 
 	for (Vector2 doorPos : startRoom->GetDoorPositions()) {
@@ -666,7 +669,7 @@ Room* RoomManager::generateStartRoom() {
 
 	//Update some values
 	currentRoom = startRoom;
-	m_pPlayer->m_vPos = startRoom->centerPos;
+	//m_pPlayer->m_vPos = startRoom->centerPos;
 	floorRooms.push_back(startRoom);
 
 	return startRoom;
@@ -698,7 +701,7 @@ Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
 	std::strcpy(textCharArr, textFile.c_str());
 	//Make the room and call some functions that must be called
 	room = new Room(textCharArr);
-	room->centerPos = pos;
+	room->topLeft = pos;
 	room->type = type;
 	room->UpdateBoundingBox();
 	//Clean up memory

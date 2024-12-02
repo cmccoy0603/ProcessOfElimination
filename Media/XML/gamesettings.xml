@@ -36,6 +36,8 @@
   <sprite name="blueline" file="blueline.png"/>
   <sprite name="redline" file="redline.png"/>
   <sprite name="chest" file="chest.png"/>
+  <sprite name="goop" file="goop.png"/>
+  <sprite name="hallway_tile" file="hallway_tile.png"/>
   </sprites>
 
   <!-- sound -->
