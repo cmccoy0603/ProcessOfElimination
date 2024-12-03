@@ -57,6 +57,10 @@ public:
 	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
+	void DecrementBounds() {
+		m_aAbb.Extents.x -= 2 * tileSize;
+		m_aAbb.Extents.y -= 2 * tileSize;
+	}
 
 	Vector2 topLeft;	///<Top left of the room in world space
 	Vector2 centerPos;	///<Center of the room in world space

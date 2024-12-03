@@ -13,30 +13,44 @@
 RoomManager::RoomManager(size_t tileSize) {
 	m_fTileSize = (float)tileSize;
 	currentRoom = nullptr;
+	graphStart = nullptr;
 }
 
 RoomManager::~RoomManager() {
 	for (Room* room : floorRooms) {
 		delete room;
 	}
+	for (Hallway* hallway : floorHallways) {
+		delete hallway;
+	}
+
 	floorRooms.clear();
 	graphCycles.clear();
 	roomsToNodes.clear();
 	deleteGraph(graphStart);
 	graphCycles.clear();
+	doorConnections.clear();
+	floorHallways.clear();
 }
 
 void RoomManager::clear() {
 	for (Room* room : floorRooms) {
 		delete room;
 	}
+	for (Hallway* hallway : floorHallways) {
+		delete hallway;
+	}
+
 	floorRooms.clear();
 	graphCycles.clear();
 	roomsToNodes.clear();
 	deleteGraph(graphStart);
 	graphCycles.clear();
+	doorConnections.clear();
+	floorHallways.clear();
 	graphStart = nullptr;
 	currentRoom = nullptr;
+	numRooms = 0;
 }
 
 //Generates the floor for the current floor. Should create a lot of rooms, put them in the room map, and then
@@ -47,12 +61,10 @@ bool RoomManager::GenerateFloor() {
 		clear();
 		//Generate the directed graph for the floor
 		MakeGraph();
-		printf("Num Rooms %i\n", numRooms);
 
 		//Create the map based off of the RoomNode Graph. Yeah
 		validLayout = CreateRooms();
 	} while (!validLayout);
-	
 
 	//Update the dimensions of the floor
 	getFloorSize();
@@ -72,8 +84,9 @@ bool RoomManager::GenerateFloor() {
 	//Set the current room the player is in to the start room
 	SetCurrentRoom(start);
 
-	//Set the players position
-	m_pPlayer->Teleport(start->centerPos);
+	//Clear up the stuff we don't need anymore
+	deleteGraph(graphStart);
+	graphStart = nullptr;
 
 	return true;
 }
@@ -95,12 +108,6 @@ bool RoomManager::CreateRooms() {
 		//print it out for now
 
 		sortCycle(biggestCycle);
-
-		printf("Cycle of size %i: ", biggestCycle.size());
-		for (RoomNode* node : biggestCycle) {
-			printf("%c%i ", node->name, node->id);
-		}
-		printf("\n");
 
 		//Get the biggest node that hasn't been placed already?
 		highestDegreeNode = biggestCycle.at(0);
@@ -124,9 +131,6 @@ bool RoomManager::CreateRooms() {
 		if (highestDegreeNode == nullptr) {
 			break;
 		}
-
-		//Print it
-		highestDegreeNode->print();
 
 		//Place it using place room
 		if (!placeRoom(nullptr, highestDegreeNode)) {
@@ -200,7 +204,6 @@ bool RoomManager::CreateRooms() {
 		toVisit.pop();
 
 		if (placedRooms.find(current) == placedRooms.end()) {
-			printf("Still need to place %i%c\n", current->id, current->name);
 			roomsToPlace.push_back(current);
 		}
 
@@ -229,14 +232,20 @@ bool RoomManager::CreateRooms() {
 	}
 	//Now all rooms that need to be placed have been placed
 
+	//We also have to do something silly here, don't worry about it
+	for (Room* room : floorRooms) {
+		room->DecrementBounds();
+	}
 
-	//Create the hallways
+	//Place hallways
 	createHallways();
 
 	//Finalize all of the rooms
 	for (Room* room : floorRooms) {
 		room->FinalizeRoom();
 	}
+
+	
 
 	//Profit?
 	return true;
@@ -246,7 +255,6 @@ bool RoomManager::CreateRooms() {
 //This function will probably be... large (unecessarily so. There can be a lot of optimizations, but like....)
 //Returns if the placement 
 bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
-	printf("Placing room %c%i\n", destination->name, destination->id);
 	Room* placed = generateRoom(destination->type);
 	bool wasPlaced = false;
 	Vector2 topLeft;
@@ -267,15 +275,10 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		placed->topLeft = Vector2(0,0);
 		wasPlaced = true;
 	}
-	//Oh no
-	else if ((attachedRooms.size() == 0 && placedRooms.size() != 0)) {
-		printf("oh no\n");
-	}
 	else if (attachedRooms.size() == 1) {
 		//Basically like having a source
 		Room* basicallySource = roomsToNodes[attachedRooms.at(0)];
 		if (basicallySource == nullptr) {
-			printf("Trying to get a null room, because of failed placement\n");
 		}
 		bool firstTry = false;
 
@@ -297,7 +300,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 
 				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(doorPos);
 				if (destinationDoor == nullptr) {
-					printf("Room didn't collide by the destination door is null\n");
 				}
 				//Add the doors placed to the tuple list. This is a monster
 				doorsPlaced.push_back(
@@ -389,7 +391,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			}
 		}
 		else {
-			printf("Fiting room failed for roomNode %c %i\n", destination->name, destination->id);
 		}
 
 	}
@@ -436,7 +437,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			}
 		}
 		else {
-			printf("Fiting room failed for roomNode %c %i\n", destination->name, destination->id);
 		}
 	}
 	
@@ -453,11 +453,10 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			tuple<Room*, Vector2> tupleTwo = std::get<1>(doorTuple);
 
 			//Update the door connections vector. Dude why am I using tuples, what are these
-			doorConnections.push_back(std::make_tuple(std::get<1>(tupleOne), std::get<1>(tupleTwo)));
+			doorConnections.push_back(std::make_tuple(tupleOne, tupleTwo));
 		}
 	}
 	else {
-		printf("really failed to fit the room into the map. Need to do a lof of stuff allllll over again\n");
 		delete placed;
 	}
 
@@ -520,7 +519,7 @@ bool RoomManager::fitRoom(Room* room) {
 			if (overlapX < overlapY) {
 				//Resolve along X-axis
 				float moveX = (aabb.Center.x < roomBound.Center.x) ? -overlapX : overlapX;
-				aabb.Center.x += moveX + minRoomDistance; // Add buffer space
+				aabb.Center.x += moveX + fitRoomDistance; // Add buffer space
 
 				//After moving, check for collisions with all rooms again (to avoid ping ponging)
 				for (Room* roomCheck : floorRooms) {
@@ -534,14 +533,14 @@ bool RoomManager::fitRoom(Room* room) {
 					if (aabb.Intersects(checkAabb)) {
 						//If any overlap occurs, move along the perpendicular
 						float moveY = (aabb.Center.y < checkAabb.Center.y) ? -overlapY : overlapY;
-						aabb.Center.y += moveY + minRoomDistance;
+						aabb.Center.y += moveY + fitRoomDistance;
 					}
 				}
 			}
 			else {
 				//Resolve along Y-axis
 				float moveY = (aabb.Center.y < roomBound.Center.y) ? -overlapY : overlapY;
-				aabb.Center.y += moveY + minRoomDistance;
+				aabb.Center.y += moveY + fitRoomDistance;
 
 				//After moving, check for collisions with all rooms again
 				for (Room* roomCheck : floorRooms) {
@@ -553,7 +552,7 @@ bool RoomManager::fitRoom(Room* room) {
 					if (aabb.Intersects(checkAabb)) {
 						//If any overlap occurs, move along the perpendicular
 						float moveX = (aabb.Center.x < checkAabb.Center.x) ? -overlapX : overlapX;
-						aabb.Center.x += moveX + minRoomDistance;
+						aabb.Center.x += moveX + fitRoomDistance;
 					}
 				}
 			}
@@ -615,7 +614,16 @@ bool RoomManager::doesCollide(Room* room) {
 
 //This function attempts to make all of the hallways that connect two rooms
 void RoomManager::createHallways() {
+	for (const tuple<tuple<Room*, Vector2>, tuple<Room*, Vector2>> &it : doorConnections) {
+		tuple<Room*, Vector2> tupleOne = std::get<0>(it);
+		tuple<Room*, Vector2> tupleTwo = std::get<1>(it);
 
+		//Make a hallway
+		Hallway* hallway = new Hallway();
+		//Create the path (handled in the hallway itself, would make this class even grosser
+		hallway->CreatePath(std::get<1>(tupleOne), std::get<0>(tupleOne), std::get<1>(tupleTwo), std::get<0>(tupleTwo));
+		floorHallways.push_back(hallway);
+	}
 }
 
 //This function returns the width and height of the floor (the size?)
@@ -903,24 +911,10 @@ void RoomManager::MakeGraph() {
 			}
 		}
 	}
-	
-
-	//Print out the graph
-	//printGraph(start);
-	printGraphFR(start);
 
 	//And now print the cycles
 	vector<vector<RoomNode*>> cycles;
 	findCycles(start, cycles);
-
-	//Print sorted cycles
-	for (const auto& cycle : cycles) {
-		printf("Cycle of size %i: ", cycle.size());
-		for (RoomNode* node : cycle) {
-			printf("%c%i ", node->name, node->id);
-		}
-		printf("\n");
-	}
 
 	graphStart = start;
 	graphCycles = cycles;
@@ -1152,7 +1146,7 @@ void RoomManager::dfsFindCycles(RoomNode* node, unordered_set<RoomNode*>& visite
 //This function recursively deletes room nodes. Yippee
 void RoomManager::deleteGraph(RoomNode* node, std::unordered_set<RoomNode*>& visited) {
 	//We dont want to revisit a node
-	if (!node || visited.count(node)) {
+	if (!node || visited.count(node) == 1) {
 		return;
 	}
 
@@ -1171,6 +1165,7 @@ void RoomManager::deleteGraph(RoomNode* node, std::unordered_set<RoomNode*>& vis
 //Main function to delete the graph
 void RoomManager::deleteGraph(RoomNode* startNode) {
 	if (startNode == nullptr) {
+		printf("The start node is null\n");
 		return;
 	}
 	std::unordered_set<RoomNode*> visited;

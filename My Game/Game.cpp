@@ -99,14 +99,14 @@ void CGame::BeginGame(){
 
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
-
   m_pParticleEngine->clear();
 
   m_pRoomManager->clear();
   
   //Chug away and calculate the first floor
   m_pRoomManager->GenerateFloor();
+
+  m_pObjectManager->create(eGameObjects::Player, m_pRoomManager->GetCurrentRoom()->centerPos);
 
   m_pAudio->loop(eSound::Background_music);
 
@@ -306,7 +306,7 @@ void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   //Draw the background image for window
-  //m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+  m_pRenderer->Draw(eSprite::Background_image, Vector2(m_pRenderer->GetCameraPos()));
 
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();

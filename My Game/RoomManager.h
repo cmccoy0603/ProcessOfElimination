@@ -5,10 +5,12 @@
 #include <vector>
 #include <stack>
 #include "RoomNode.h"
+#include "Hallway.h"
 #include <unordered_set>
 #include <unordered_map>
 #include <map>
 #include <tuple>
+#include <utility>
 
 class Room;
 
@@ -24,6 +26,7 @@ public:
 	bool GenerateFloor();	///<Generates a floor for the map. Takes an optional int (num rooms)
 	bool CreateRooms();		///<Creates rooms based off of the directed graph
 	std::vector<Room*> GetAllRooms() { return floorRooms; }
+	std::vector<Hallway*> GetAllHallways() { return floorHallways; }
 	void SetCurrentRoom(Room*);
 	Room* GetCurrentRoom() { return currentRoom; }
 	Vector2 GetRandomPos(Room*);	///<Gets a random position in a room (valid)
@@ -44,6 +47,7 @@ public:
 
 private:
 	const float minRoomDistance = 192.0f;
+	const float fitRoomDistance = 64.0f;
 	const float maxRoomDistance = 800.0f;
 	int numRooms = 0;		///<Number of rooms on the map
 	float mapSize;
@@ -61,13 +65,14 @@ private:
 	void createHallways();	///<Creates the hallways between rooms based off of the door connections
 	Room* currentRoom;		///<Whatever room the player is currently on
 	std::vector<Room*> floorRooms;		///<All of the rooms in the floor the player is on
+	std::vector<Hallway*> floorHallways;	///<All of the hallways in the floor that the player is on
 	map<RoomNode*, Room*> roomsToNodes;	///<A map that stores rooms as the key and their associated roomNode as the value
 	Vector2 mapCenter;					///Center of the map in world space
 	void printGraphFR(RoomNode* start);
 	vector<RoomNode*>::iterator getRandomdDoor(vector<RoomNode*>& doorList, RoomNode* source);	///<Get a random index from the doorList thats not the source
 	Vector2& getRandomDoor(vector<Vector2>& doors);
 
-	vector<tuple<Vector2, Vector2>> doorConnections;	///<A list containing all door connections. As in what two positions a hallway should link up
+	vector<tuple<tuple<Room*, Vector2>, tuple<Room*, Vector2>>> doorConnections;	///<A list containing all door connections. As in what two positions a hallway should link up
 
 	void findCycles(RoomNode* start, vector<vector<RoomNode*>>& cycles);	///<Find all the cycles in the roomNode map
 	void dfsFindCycles(RoomNode* node, unordered_set<RoomNode*>& visited, stack<RoomNode*>& path, vector<vector<RoomNode*>>& cycles, unordered_set<string>& uniqueCycles);	///< The algorithm to find the cycles

@@ -212,6 +212,11 @@ void CObjectManager::clear() {
 } //clear
 
 void CObjectManager::draw() {
+    //Draw hallways
+    for (Hallway* hallway : m_pRoomManager->GetAllHallways()) {
+        hallway->Draw();
+    }
+
     for (Room* room : m_pRoomManager->GetAllRooms()) {
         room->Draw(eSprite::Tile);
     }
@@ -220,10 +225,6 @@ void CObjectManager::draw() {
     for (auto const& p : m_stdObjectList) //for each object
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
-
-    if (m_pRoomManager->GetCurrentRoom() != nullptr) {
-        m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
-    }
     
 } //Draw
 
@@ -303,7 +304,7 @@ vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(Vector2 pos, floa
         if (le == nullptr) {
             continue;
         }
-        if (le->m_vPos.Distance(le->m_vPos, pos) < range) {
+        if (le->m_vPos.Distance(le->m_vPos, pos) < range && !le->isDead()) {
             temp.push_back(le);
         } //if the distance is good
     }
@@ -314,6 +315,9 @@ vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(Vector2 pos, floa
 vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(CObject* obj, float range) {
     vector<LivingEntity*> temp;
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        if ((*i)->isDead()) {
+            continue;
+        }
         LivingEntity* le = dynamic_cast<LivingEntity*>((*i));
         if (le == nullptr) {
             continue;

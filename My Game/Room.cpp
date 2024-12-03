@@ -136,7 +136,7 @@ void Room::UpdateBoundingBox() {
     centerPos.y -= t / 2;
     //Update the bounding box
     m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * t, (m_rHeight / 2) * t));
+    m_aAbb.Extents = Vector3(Vector2(((m_rWidth / 2) * t) + (2 * t), ((m_rHeight / 2) * t) + (2 * t)));
 
     UpdateDoorPositions();  ///< Make all doors for the room
 }
@@ -898,7 +898,7 @@ void Room::Draw(eSprite t) {
         switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
           case 'W': desc.m_nCurrentFrame = 1; break; //wall
-          case 'G': desc.m_nCurrentFrame = 3; break;
+          case 'D': desc.m_nCurrentFrame = 0; break;
           default:  desc.m_nCurrentFrame = 2; break; //empty tile
         } //switch
 
@@ -911,7 +911,6 @@ void Room::RemoveDoorPosition(Vector2 pos) {
     for (auto i = possibleDoorPositions.begin(); i != possibleDoorPositions.end(); i++) {
         if ((*i) == pos) {
             possibleDoorPositions.erase(i);
-            printf("Removed door position for room node\n");
             //And now add it to the used door list
             usedDoors.emplace(doorToCoord[pos], edgeMap[pos]);
             return;
@@ -971,7 +970,6 @@ void Room::Lockdown() {
 }
 
 void Room::OpenUpFBI() {
-    printf("Opening up\n");
     //Open up the doors
     //Delete the wallIds I guess
     for (b2BodyId wallId : placedDoors) {
