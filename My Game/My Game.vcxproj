@@ -184,6 +184,7 @@
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="ParticleManager.cpp" />
+    <ClCompile Include="PathSensor.cpp" />
     <ClCompile Include="PelletGun.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
@@ -230,6 +231,7 @@
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="ParticleManager.h" />
+    <ClInclude Include="PathSensor.h" />
     <ClInclude Include="PelletGun.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />

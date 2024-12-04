@@ -9,6 +9,7 @@
 #include "Object.h"
 #include "LivingE.h"
 #include "AbstractWeapon.h"
+#include "PathSensor.h"
 
 using namespace std;
 
@@ -46,6 +47,8 @@ protected:
     vector<AbstractWeapon*> equippedWeapons;
     int currentWeaponIndex = 0; ///<Contains the index of the current equipped weapon
     AbstractWeapon* heldItem = nullptr;
+
+    vector<PathSensor*> roomSensors;
 
 public:
     Player(const Vector2& pos); ///< Constructor.

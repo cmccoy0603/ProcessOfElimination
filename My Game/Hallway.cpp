@@ -3,6 +3,7 @@
 #include "Renderer.h"
 #include <queue>
 #include <utility>
+#include "box2d/box2d.h"
 
 // Hash function for Vector2 to use in unordered_set
 struct Vector2Hash {
@@ -29,6 +30,9 @@ Hallway::Hallway() {
 
 //Creates a path between two rooms and populates the m_chmap and size based off of that.
 void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* roomTwo) {
+	hallwayStart = posOne;
+	hallwayEnd = posTwo;
+
 	float w, h;
 	m_pRenderer->GetSize((UINT)eSprite::HallwayTile, w, h);
 
@@ -37,13 +41,10 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 	midpoint = Vector2((posTwo.x + posOne.x) / 2, (posTwo.y + posOne.y) / 2);
 	//Max distance from midpoint
 	maxDistance = std::fmax(posOne.Distance(posOne, midpoint), posTwo.Distance(posTwo, midpoint));
-	maxDistance += 2500;
+	maxDistance += 5000;
 
-	Vector2 startPos = GetCenter(posOne, roomOne->edgeMap[posOne]);
-	Vector2 endPos = GetCenter(posTwo, roomTwo->edgeMap[posTwo]);
-
-	Vector2 snappedStart = SnapToGrid(startPos);
-	Vector2 snappedEnd = SnapToGrid(endPos);
+	Vector2 startPos = SnapToGrid(GetCenter(posOne, roomOne->edgeMap[posOne]));
+	Vector2 endPos = SnapToGrid(GetCenter(posTwo, roomTwo->edgeMap[posTwo]));
 
 	std::vector<Vector2> shortestPath = getShortestPath(startPos, endPos);
 	printf("Path size %i\n", shortestPath.size());
@@ -52,57 +53,21 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 		return;
 	}
 
+	//Change its position based off of the edge
+	//We know what edge based off the direction to the startPos
+	Vector2 closestTile;
 
 	//Also add one more to the beginning and end (it gets a little wonky)
 	LSpriteDesc2D startDesc;
 	startDesc.m_nSpriteIndex = (UINT)eSprite::HallwayTile; //sprite index for tile
 
-	//Change its position based off of the edge
-	//We know what edge based off the direction to the startPos
-	roomEdges edge;
-	Vector2 closestTile;
-	float xDiff;
-	float yDiff;
-
 	//Get the closest tile to the room start
 	closestTile = shortestPath.at(0);
 
-	xDiff = startPos.x - closestTile.x;
-	yDiff = startPos.y - closestTile.y;
-
-	//Either left or right
-	if (std::fabs(xDiff) > std::fabs(yDiff)) {
-		edge = xDiff < 0 ? roomEdges::LEFT : roomEdges::RIGHT;
-	}
-	else {
-		edge = yDiff < 0 ? roomEdges::BOTTOM : roomEdges::TOP;
-	}
-	
-
-	startDesc.m_vPos = GetCenter(closestTile, edge, false);
+	startDesc.m_vPos = GetCenter(closestTile, getEdge(closestTile, startPos), false);
+	startDesc.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
 
 	hallwayTiles.push_back(startDesc);
-
-	LSpriteDesc2D endDesc;
-	endDesc.m_nSpriteIndex = (UINT)eSprite::HallwayTile; //sprite index for tile
-
-	//Get the closest tile to the hallway end
-	closestTile = shortestPath.at(shortestPath.size() - 1);
-	xDiff = endPos.x - closestTile.x;
-	yDiff = endPos.y - closestTile.y;
-
-	//Either left or right
-	if (std::fabs(xDiff) > std::fabs(yDiff)) {
-		edge = xDiff < 0 ? roomEdges::LEFT : roomEdges::RIGHT;
-	}
-	else {
-		edge = yDiff < 0 ? roomEdges::BOTTOM : roomEdges::TOP;
-	}
-
-
-	startDesc.m_vPos = GetCenter(closestTile, edge, false);
-
-	hallwayTiles.push_back(endDesc);
 
 	for (Vector2 pos : shortestPath) {
 		//Get the start tile
@@ -111,16 +76,198 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 
 		//Change its position based off of the edge
 		desc.m_vPos = pos;
+		desc.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
 
 		hallwayTiles.push_back(desc);
+	}
+
+	LSpriteDesc2D endDesc;
+	endDesc.m_nSpriteIndex = (UINT)eSprite::HallwayTile; //sprite index for tile
+
+	//Get the closest tile to the hallway end
+	closestTile = shortestPath.at(shortestPath.size() - 1);
+
+	endDesc.m_vPos = GetCenter(closestTile, getEdge(closestTile, endPos), false);
+	endDesc.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
+
+	hallwayTiles.push_back(endDesc);
+
+	float halfWidth = m_fTileSize / 2;
+
+	LSpriteDesc2D curr;
+	LSpriteDesc2D next;
+	LSpriteDesc2D prev;
+
+	//Some variables to extend line segments
+	b2Vec2 activeLineOneStart, activeLineOneEnd;
+	b2Vec2 activeLineTwoStart, activeLineTwoEnd;
+	bool hasActiveSegment = false;
+
+	//Loop through all the hallway tiles placed
+	for (int i = 1; i < hallwayTiles.size() - 1; i++) {
+		prev = hallwayTiles.at(i - 1);
+		curr = hallwayTiles.at(i);
+		next = hallwayTiles.at(i + 1);
+
+		//See what is going on
+		bool isHorizontal = (prev.m_vPos.y == curr.m_vPos.y && curr.m_vPos.y == next.m_vPos.y);	//<All the same y's
+		bool isVertical = (prev.m_vPos.x == curr.m_vPos.x && curr.m_vPos.x == next.m_vPos.x);	//<All the same x's
+
+		//Create the line segment if the direction changes
+		if ((!isHorizontal && !isVertical)) {
+			//Finalize the active segment
+			if (hasActiveSegment) {
+				b2BodyDef segmentDef = b2DefaultBodyDef();
+				b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+				b2ShapeDef segmentShape = b2DefaultShapeDef();
+				segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+				//Create the first line segment
+				b2Segment segmentLineOne = { activeLineOneStart, activeLineOneEnd };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+				//Create the second line segment
+				b2Segment segmentLineTwo = { activeLineTwoStart, activeLineTwoEnd };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+
+				//Reset
+				hasActiveSegment = false;
+			}
+		}
+
+		//Otherwise continue
+		if (isHorizontal || isVertical) {
+			//Which direction is the prev node and next node anyway
+			int dx = curr.m_vPos.x - prev.m_vPos.x > 0 ? -1 : 1;
+			int dy = curr.m_vPos.y - prev.m_vPos.y > 0 ? -1 : 1;
+
+			if (!hasActiveSegment) {
+				//Start new segments
+				hasActiveSegment = true;
+
+				//The start points depend on the direction and on what the prev node is
+				if (isHorizontal) {
+					//Set start points
+					activeLineOneStart = { curr.m_vPos.x + (dx * halfWidth), curr.m_vPos.y + halfWidth };
+					activeLineTwoStart = { curr.m_vPos.x + (dx * halfWidth), curr.m_vPos.y - halfWidth };
+				}
+
+				if (isVertical) {
+					activeLineOneStart = { curr.m_vPos.x - halfWidth, curr.m_vPos.y + (dy * halfWidth) };
+					activeLineTwoStart = { curr.m_vPos.x + halfWidth, curr.m_vPos.y + (dy * halfWidth) };
+				}
+			}
+
+			//Update end points depending on if its vertical or horizontal (and depending on dx and dy
+			if (isHorizontal) {
+				activeLineOneEnd = { curr.m_vPos.x + (-dx * halfWidth), curr.m_vPos.y + halfWidth };
+				activeLineTwoEnd = { curr.m_vPos.x + (-dx * halfWidth), curr.m_vPos.y - halfWidth };
+			}
+			else if (isVertical) {
+				activeLineOneEnd = { curr.m_vPos.x - halfWidth, curr.m_vPos.y + (-dy * halfWidth) };
+				activeLineTwoEnd = { curr.m_vPos.x + halfWidth, curr.m_vPos.y + (-dy * halfWidth) };
+			}
+		}
+		else {
+			//Handle corners
+			//Top-left corner
+			if (((curr.m_vPos.x < prev.m_vPos.x) && (curr.m_vPos.y > next.m_vPos.y)) || ((curr.m_vPos.x < next.m_vPos.x) && (curr.m_vPos.y > prev.m_vPos.y))) {
+				//Make the segment along the top and the left side
+				b2BodyDef segmentDef = b2DefaultBodyDef();
+				b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+				b2ShapeDef segmentShape = b2DefaultShapeDef();
+				segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+				//Create the top line segment
+				b2Segment segmentLineOne = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y + halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+				//Create the left line segment
+				b2Segment segmentLineTwo = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x - halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+			}
+			//Top-right corner
+			if (((curr.m_vPos.x > prev.m_vPos.x) && (curr.m_vPos.y > next.m_vPos.y)) || ((curr.m_vPos.x > next.m_vPos.x) && (curr.m_vPos.y > prev.m_vPos.y))) {
+				//Make the segment along the top and the right side
+				b2BodyDef segmentDef = b2DefaultBodyDef();
+				b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+				b2ShapeDef segmentShape = b2DefaultShapeDef();
+				segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+				//Create the top line segment
+				b2Segment segmentLineOne = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y + halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+				//Create the right line segment
+				b2Segment segmentLineTwo = { {curr.m_vPos.x + halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+			}
+
+			//Bottom-left corner
+			if (((curr.m_vPos.x < prev.m_vPos.x) && (curr.m_vPos.y < next.m_vPos.y)) || ((curr.m_vPos.x < next.m_vPos.x) && (curr.m_vPos.y < prev.m_vPos.y))) {
+				//Make the segment along the bottom and the left side
+				b2BodyDef segmentDef = b2DefaultBodyDef();
+				b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+				b2ShapeDef segmentShape = b2DefaultShapeDef();
+				segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+				//Create the bottom line segment
+				b2Segment segmentLineOne = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y - halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+				//Create the left line segment
+				b2Segment segmentLineTwo = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x - halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+			}
+
+			//Bottom-right corner
+			if (((curr.m_vPos.x > prev.m_vPos.x) && (curr.m_vPos.y < next.m_vPos.y)) || ((curr.m_vPos.x > next.m_vPos.x) && (curr.m_vPos.y < prev.m_vPos.y))) {
+				//Make the segment along the bottom and the right side
+				b2BodyDef segmentDef = b2DefaultBodyDef();
+				b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+				b2ShapeDef segmentShape = b2DefaultShapeDef();
+				segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+				//Create the bottom line segment
+				b2Segment segmentLineOne = { {curr.m_vPos.x - halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y - halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+				//Create the right line segment
+				b2Segment segmentLineTwo = { {curr.m_vPos.x + halfWidth, curr.m_vPos.y - halfWidth}, {curr.m_vPos.x + halfWidth, curr.m_vPos.y + halfWidth} };
+				hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+			}
+		}
+	}
+
+	//Finalize the final segment if it wasn't
+	if (hasActiveSegment) {
+		b2BodyDef segmentDef = b2DefaultBodyDef();
+		b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+		b2ShapeDef segmentShape = b2DefaultShapeDef();
+		segmentShape.filter.categoryBits = collisionTypes::InactivePath;
+
+		//Create the first line segment
+		b2Segment segmentLineOne = { activeLineOneStart, activeLineOneEnd };
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+		//Create the second line segment
+		b2Segment segmentLineTwo = { activeLineTwoStart, activeLineTwoEnd };
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
 	}
 }
 
 //Gets the shortest path by using a BFS. Yeah
 std::vector<Vector2> Hallway::getShortestPath(Vector2& start, Vector2& end) {
-	/*
-	printf("Start: (%f, %f), End: (%f, %f)\n", start.x, start.y, end.x, end.y);
+	
+	//printf("Start: (%f, %f), End: (%f, %f)\n", start.x, start.y, end.x, end.y);
 
+	/*
 	std::queue<std::pair<Vector2, std::vector<Vector2>>> queue;
 	std::unordered_set<Vector2, Vector2Hash> visited;
 
@@ -134,7 +281,7 @@ std::vector<Vector2> Hallway::getShortestPath(Vector2& start, Vector2& end) {
 		float distanceToEnd = current.Distance(current, end);
 
 		if (distanceToEnd < 32) {
-			printf("End reached\n");
+			//printf("End reached\n");
 			return path; // Return the path once the end is reached
 		}
 
@@ -154,32 +301,32 @@ std::vector<Vector2> Hallway::getShortestPath(Vector2& start, Vector2& end) {
 	}
 
 	return {}; // Return an empty path if no path is found
+	
 	*/
 
 
-
-
+	
 	//Trying out Heuristic
-	// Priority queue for A* (min-heap based on cost)
+	//Priority queue for A* (min-heap based on cost)
 	std::priority_queue<Node, std::vector<Node>, std::greater<Node>> openSet;
 
-	// Set to track visited positions
+	//Set to track visited positions
 	std::unordered_set<Vector2, Vector2Hash> visited;
 
 	// Push the starting node into the queue
 	openSet.push({ start, 0.0f, {start} });
 
 	while (!openSet.empty()) {
-		// Get the node with the lowest cost
+		//Get the node with the lowest cost
 		Node current = openSet.top();
 		openSet.pop();
 
-		// If we reached the goal, return the path
-		if (current.position.Distance(current.position, end) <= (m_fTileSize / 2)) {
+		//If we reached the goal, return the path
+		if (current.position.Distance(current.position, end) <= (m_fTileSize)) {
 			return current.path;
 		}
 
-		// Mark the current position as visited
+		//Mark the current position as visited
 		if (visited.find(current.position) != visited.end()) {
 			continue;
 		}
@@ -188,7 +335,7 @@ std::vector<Vector2> Hallway::getShortestPath(Vector2& start, Vector2& end) {
 		// Explore all neighbors
 		for (const auto& dir : directions) {
 			Vector2 neighbor = GetCenter(current.position, dir, false);
-			//neighbor = SnapToGrid(neighbor); // Snap to grid
+			neighbor = SnapToGrid(neighbor); // Snap to grid
 
 			if (!isValid(neighbor) || visited.find(neighbor) != visited.end()) {
 				continue;
@@ -208,6 +355,33 @@ std::vector<Vector2> Hallway::getShortestPath(Vector2& start, Vector2& end) {
 	// Return an empty path if no path is found
 	printf("No path found\n");
 	return {};
+	
+}
+
+void Hallway::ActivatePath() {
+	//Set the hallway segments to the category active and brighten them
+	for (const b2ShapeId &id : hallwayShapes) {
+		b2Filter newFilter = b2Shape_GetFilter(id);
+		newFilter.categoryBits = collisionTypes::ActivePath;
+		b2Shape_SetFilter(id, newFilter);
+	}
+	//Now brighten the path
+	for (LSpriteDesc2D& shape : hallwayTiles) {
+		shape.m_f4Tint = XMFLOAT4(5.0f, 5.0f, 5.0f, 1.0);
+	}
+}
+
+void Hallway::DeActivatePath() {
+	//Set the hallway segments to the category deactive and darken them
+	for (const b2ShapeId& id : hallwayShapes) {
+		b2Filter newFilter = b2Shape_GetFilter(id);
+		newFilter.categoryBits = collisionTypes::InactivePath;
+		b2Shape_SetFilter(id, newFilter);
+	}
+	//Now brighten the path
+	for (LSpriteDesc2D& shape : hallwayTiles) {
+		shape.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
+	}
 }
 
 Vector2 Hallway::GetCenter(Vector2 original, roomEdges edge, bool isFirst) {
@@ -231,16 +405,18 @@ Vector2 Hallway::GetCenter(Vector2 original, roomEdges edge, bool isFirst) {
 }
 
 bool Hallway::isValid(Vector2& pos) {
+	
 	if (std::fabs(pos.Distance(pos, midpoint)) > maxDistance) {
 		//printf("Out of range\n");
 		return false;
 	}
+	
 	BoundingBox aabb;
 	aabb.Center.x = pos.x;
 	aabb.Center.y = pos.y;
 	//Make the extents just a little smaller, so it can squeeze between rooms easier
 	aabb.Extents = Vector3(((m_fTileSize / 2)) - 8, (m_fTileSize / 2) - 8, 0);
-
+	
 	for (Room* room : m_pRoomManager->GetAllRooms()) {
 		//Make sure the tile doesn't intersect
 		if (room->GetDirectXBounds().Intersects(aabb)) {
@@ -248,8 +424,25 @@ bool Hallway::isValid(Vector2& pos) {
 			return false;
 		}
 	}
+	
 
 	return true;
+}
+
+roomEdges Hallway::getEdge(const Vector2 & tile, const Vector2 & center) {
+	float xDiff = center.x - tile.x;
+	float yDiff = center.y - tile.y;
+	roomEdges edge;
+
+	//Either left or right
+	if (std::fabs(xDiff) > std::fabs(yDiff)) {
+		edge = xDiff < 0 ? roomEdges::LEFT : roomEdges::RIGHT;
+	}
+	else {
+		edge = yDiff < 0 ? roomEdges::BOTTOM : roomEdges::TOP;
+	}
+
+	return edge;
 }
 
 //Helper function for Euclidean distance

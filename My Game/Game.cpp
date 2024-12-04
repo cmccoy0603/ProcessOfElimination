@@ -110,6 +110,8 @@ void CGame::BeginGame(){
 
   m_pAudio->loop(eSound::Background_music);
 
+  *m_scrapAmt = 0;
+
 } //BeginGame
 
 /// Poll the keyboard state and respond to the key presses that happened since

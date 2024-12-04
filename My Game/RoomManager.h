@@ -36,6 +36,9 @@ public:
 	Vector2 getMapCenter() { return mapCenter; }	///<Gets the center of the map in world space (Well not really, more like the position of the center of the start room)
 	void OnRoomClear();				///<Called when a room is cleared
 
+	Hallway* activePath = nullptr;
+	Hallway* getPath(Vector2& pos);
+
 	void MakeGraph();
 	void printGraph(RoomNode* start);
 	void printGraphDFS(RoomNode* node, unordered_set<RoomNode*>& visited);
@@ -59,7 +62,7 @@ private:
 	void getFloorSize();	///<Get the floors size
 	void onRoomEnter();		///<What should happen when a room is entered
 	bool placeRoom(Room* source, RoomNode* destination);	///<Tries to place a destination room connected to the source room. Returns if it was successful
-	bool fitRoom(Room* room);		///<Attempts to fit a room into the map
+	bool fitRoom(Room* room, float& distance);		///<Attempts to fit a room into the map and returns the distance to the placed room
 	bool doesCollide(Room* room);	///<Sees if the given room collides with any other room placed
 	Vector2 determineRoomPos(Room* source, Vector2 door, Room* destination);	///<Attempts to get the original center position of a room
 	void createHallways();	///<Creates the hallways between rooms based off of the door connections

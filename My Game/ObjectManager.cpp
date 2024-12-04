@@ -247,6 +247,7 @@ void CObjectManager::move() {
     //loop through all collision events from box2d
     b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
     for (int i = 0; i < sensorEvents.beginCount; i++) {
+        printf("sensor event\n");
         b2SensorBeginTouchEvent* beginTouch = sensorEvents.beginEvents + i;
         CObject* objA = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->sensorShapeId)));
         CObject* objB = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->visitorShapeId)));

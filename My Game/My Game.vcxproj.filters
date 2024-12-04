@@ -44,6 +44,8 @@
     <ClCompile Include="ParticleManager.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
+    <ClCompile Include="Goop.cpp" />
+    <ClCompile Include="PathSensor.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -90,6 +92,8 @@
     <ClInclude Include="ParticleManager.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="RenewableBattery.h" />
+    <ClInclude Include="Goop.h" />
+    <ClInclude Include="PathSensor.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
