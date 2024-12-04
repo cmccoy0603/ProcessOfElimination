@@ -9,5 +9,6 @@ public:
     void onDeath();
     const float radius = 200;
     const float damage = 25.0f;
+    void createShape();
 };
 

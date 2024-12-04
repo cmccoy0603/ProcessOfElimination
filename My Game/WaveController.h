@@ -8,7 +8,8 @@
 #include "GameDefines.h"
 #include "Component.h"
 #include "Random.h"
-
+#include <unordered_map>
+#include "Room.h"
 
 class WaveController :
 	public LSettings,
@@ -17,16 +18,32 @@ class WaveController :
 private:
 	int enemyType;
 	int currWave;
+	int numRoomsExplored = 0;
 	int bossCount = 0;
+	int waveCost;
 	bool waveActive = false;
 	bool bossActive = false;
+
+	difficultyLevel level = difficultyLevel::EASY;
+
+	std::unordered_map<eGameObjects, int> enemyPriceMap;
+	std::unordered_map<eGameObjects, int> easyWeights;
+	std::unordered_map<eGameObjects, int> normalWeights;
+
+	float getWaveChance();
+
+	std::vector<eGameObjects> enemiesToSpawn();
+	eGameObjects weightedRandomEnemy();
+
+	void initializeMap();
 	void waveSpawn();
 
 public:
 	int enemyCount = 0;
 	WaveController();
+	void clear();
 	void startBoss(eGameObjects type, Vector2& pos);
-	void startWave(int numWaves);
+	void startWave(Room* room);
 	eGameObjects getRandomEnemy();
 	void enemyDeath();
 	void bossDeath();
