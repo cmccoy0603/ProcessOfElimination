@@ -15,7 +15,7 @@ void Goop::createShape() {
     b2Polygon wallBox = b2MakeBox(m_pRoomManager->getTileSize() / 2, m_pRoomManager->getTileSize() / 2);
     b2ShapeDef shapeDef = b2DefaultShapeDef();
 
-    shapeDef.filter.categoryBits = collisionTypes::None;
+    shapeDef.filter.categoryBits = collisionTypes::Sensor;
     shapeDef.filter.maskBits = collisionTypes::PlayerLayer;
     
     shapeDef.isSensor = true;

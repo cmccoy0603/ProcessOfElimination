@@ -6,6 +6,7 @@
 #include <map>
 #include <tuple>
 #include "Chest.h"
+#include "PathSensor.h"
 
 class Room :
 	public CCommon,
@@ -31,7 +32,7 @@ private:
 	void BarrelTime(int numBarrels);
 
 	tuple<int, int> getFloorIndex();	///<This function returns the index of a valid floor location
-	
+	vector<PathSensor*> roomSensors;
 
 	Chest* roomChest;
 	bool firstPass = true;
@@ -57,6 +58,10 @@ public:
 	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
+	void DecrementBounds() {
+		m_aAbb.Extents.x -= tileSize;
+		m_aAbb.Extents.y -= tileSize;
+	}
 
 	Vector2 topLeft;	///<Top left of the room in world space
 	Vector2 centerPos;	///<Center of the room in world space

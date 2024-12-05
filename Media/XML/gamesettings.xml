@@ -17,7 +17,7 @@
     <sprite name="snake_body" file="snake_body.png"/>
     <sprite name="ball" file="ball.tif"/>
     <sprite name="line" file="line.png"/>
-	<sprite name="background_image" file="background_image.png"/>
+	<sprite name="background_image" file="background.png"/>
 	<sprite name="main_menu_image" file="main_menu_image.png"/>
 	<sprite name="victory_menu_image" file="main_menu_image2.png"/>
 	<sprite name="death_image" file="death_image.png"/>

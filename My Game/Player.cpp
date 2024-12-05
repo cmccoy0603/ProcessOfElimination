@@ -38,7 +38,7 @@ Player::Player(const Vector2& pos) :
 
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
-    */
+    
 } //constructor
 
 void Player::createShape() {
@@ -46,7 +46,7 @@ void Player::createShape() {
     b2Circle circle = { {0, 0}, 20.0 };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
-    shapeDef.filter.maskBits =  collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    shapeDef.filter.maskBits = collisionTypes::Enemies | collisionTypes::EnemyProjectiles | collisionTypes::ActivePath | collisionTypes::Environment | collisionTypes::Sensor;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
 
@@ -236,7 +236,7 @@ void Player::startInvuln() {
     b2ShapeId shapeId;
     b2Body_GetShapes(bodyId, &shapeId, 1);
     b2Filter newFilter = b2Shape_GetFilter(shapeId);
-    newFilter.maskBits = collisionTypes::Enviornment;
+    newFilter.maskBits = collisionTypes::Environment | collisionTypes::ActivePath | collisionTypes::Sensor;
     newFilter.categoryBits = collisionTypes::Immune;
     b2Shape_SetFilter(shapeId, newFilter);
     m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
@@ -247,7 +247,7 @@ void Player::endInvuln() {
     b2ShapeId shapeId;
     b2Body_GetShapes(bodyId, &shapeId, 1);
     b2Filter newFilter = b2Shape_GetFilter(shapeId);
-    newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+    newFilter.maskBits = collisionTypes::Environment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles | collisionTypes::ActivePath | collisionTypes::Sensor;
     newFilter.categoryBits = collisionTypes::PlayerLayer;
     b2Shape_SetFilter(shapeId, newFilter);
     m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);

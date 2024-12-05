@@ -26,6 +26,12 @@ Room::~Room() {
         delete[] m_chMap[i];
 
     delete[] m_chMap;
+
+    for (PathSensor* sensor : roomSensors) {
+        b2DestroyBody(sensor->bodyId);
+        delete sensor;
+    }
+    roomSensors.clear();
 }
 
 void Room::MakeRoom() {
@@ -136,7 +142,7 @@ void Room::UpdateBoundingBox() {
     centerPos.y -= t / 2;
     //Update the bounding box
     m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2((m_rWidth / 2) * t, (m_rHeight / 2) * t));
+    m_aAbb.Extents = Vector3(Vector2(((m_rWidth / 2) * t) + (t), ((m_rHeight / 2) * t) + (t)));
 
     UpdateDoorPositions();  ///< Make all doors for the room
 }
@@ -402,6 +408,25 @@ void Room::MakeDoors() {
             m_chMap[i - 1][j] = 'W';
         }
     }
+
+    //Also make the sensors for the different paths
+    for (auto it = usedDoors.begin(); it != usedDoors.end(); it++) {
+        //Make the sensor for this one
+        //Get the center position
+        int i = std::get<0>(it->first);
+        int j = std::get<1>(it->first);
+        Vector2 tileCenter = *(getWorldCoord(i, j));
+
+        //Find its edge
+        roomEdges edge = it->second;
+        bool isVert = (edge == roomEdges::LEFT || edge == roomEdges::RIGHT);
+
+        //Make a new sensor
+        PathSensor* pathSense = new PathSensor(tileCenter, isVert);
+        pathSense->createShape();
+        roomSensors.push_back(pathSense);
+    }
+
 }
 
 //Add obstacles to the room such as walls or destructable barrels
@@ -753,7 +778,7 @@ void Room::MakeWalls() {
         b2BodyId wallId = b2CreateBody(worldId, &wallDef);
         b2Polygon wallBox = b2MakeBox((*i).Extents.x, (*i).Extents.y);
         b2ShapeDef wallShape = b2DefaultShapeDef();
-        wallShape.filter.categoryBits = collisionTypes::Enviornment;
+        wallShape.filter.categoryBits = collisionTypes::Environment;
         b2CreatePolygonShape(wallId, &wallShape, &wallBox);
     }
 }
@@ -896,7 +921,7 @@ void Room::Draw(eSprite t) {
         switch(m_chMap[i][j]){ //select which frame of the tile sprite is to be drawn
           case 'F': desc.m_nCurrentFrame = 0; break; //floor
           case 'W': desc.m_nCurrentFrame = 1; break; //wall
-          case 'G': desc.m_nCurrentFrame = 3; break;
+          case 'D': desc.m_nCurrentFrame = 0; break;
           default:  desc.m_nCurrentFrame = 2; break; //empty tile
         } //switch
 
@@ -909,7 +934,6 @@ void Room::RemoveDoorPosition(Vector2 pos) {
     for (auto i = possibleDoorPositions.begin(); i != possibleDoorPositions.end(); i++) {
         if ((*i) == pos) {
             possibleDoorPositions.erase(i);
-            printf("Removed door position for room node\n");
             //And now add it to the used door list
             usedDoors.emplace(doorToCoord[pos], edgeMap[pos]);
             return;
@@ -962,14 +986,13 @@ void Room::Lockdown() {
         b2BodyId wallId = b2CreateBody(worldId, &wallDef);
         b2Polygon wallBox = b2MakeBox(b.Extents.x, b.Extents.y);
         b2ShapeDef wallShape = b2DefaultShapeDef();
-        wallShape.filter.categoryBits = collisionTypes::Enviornment;
+        wallShape.filter.categoryBits = collisionTypes::Environment;
         b2CreatePolygonShape(wallId, &wallShape, &wallBox);
         placedDoors.push_back(wallId);
     }
 }
 
 void Room::OpenUpFBI() {
-    printf("Opening up\n");
     //Open up the doors
     //Delete the wallIds I guess
     for (b2BodyId wallId : placedDoors) {

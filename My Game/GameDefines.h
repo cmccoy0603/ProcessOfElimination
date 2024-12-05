@@ -45,13 +45,15 @@ enum teams {
 };
 
 enum collisionTypes {
-	Enviornment =			0x00000002,
-	FriendlyProjectiles =	0x00000004,
-	EnemyProjectiles =		0x00000008,
-	PlayerLayer =			0x00000016,
-	Enemies =				0x00000032,
-	Immune =				0x00000064,
-	None =					0x00000128,
+	Environment =			0x0001,
+	FriendlyProjectiles =	0x0002,
+	EnemyProjectiles =		0x0004,
+	PlayerLayer =			0x0008,
+	Enemies =				0x0010,
+	Immune =				0x0020,
+	Sensor =				0x0040,
+	ActivePath =			0x0080,
+	InactivePath =			0x0100
 };
 
 enum class GameState {

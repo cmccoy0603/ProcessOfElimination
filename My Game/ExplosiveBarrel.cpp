@@ -17,20 +17,22 @@ void ExplosiveBarrel::takeDamage(float amount) {
 void ExplosiveBarrel::onDeath() {
 	//explode
 	//Get all living entities in range
-	vector<LivingEntity*> entitiesInRange = m_pObjectManager->getLivingEntitiesInRange(this, radius);
-	m_pAudio->play(eSound::Explosion, Vector2::Zero, .8f);
-	//Damage them
-	for (LivingEntity* entity : entitiesInRange) {
-		//Don't damage itself, its already dead
-		if (entity == this) {
-			continue;
+	if (!hasExploded) {
+		//Have to update this or everything breaks
+		hasExploded = true;
+		vector<LivingEntity*> entitiesInRange = m_pObjectManager->getLivingEntitiesInRange(this, radius);
+		m_pAudio->play(eSound::Explosion, Vector2::Zero, .8f);
+		m_pParticleManager->PlayExplosion(m_vPos, radius);
+		//Damage them
+		for (LivingEntity* entity : entitiesInRange) {
+			//Don't damage itself, its already dead
+			if (entity == this) {
+				continue;
+			}
+			entity->takeDamage(damage);
 		}
-		entity->takeDamage(damage);
 	}
-
-	//Spawn some particles
-	m_pParticleManager->PlayExplosion(m_vPos, radius);
-
+	
 	//Then die
 	LivingEntity::onDeath();
 }
