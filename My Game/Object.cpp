@@ -28,8 +28,8 @@ void CObject::createShape() {
     bodyId = b2CreateBody(worldId, &bodyDef);
     b2Circle circle = { {0, 0}, radius };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
-    shapeDef.filter.categoryBits = collisionTypes::Enviornment;
-    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles | collisionTypes::EnemyProjectiles;
+    shapeDef.filter.categoryBits = collisionTypes::Environment;
+    shapeDef.filter.maskBits = collisionTypes::Environment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles | collisionTypes::EnemyProjectiles;
 
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;

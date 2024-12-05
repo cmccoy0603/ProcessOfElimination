@@ -16,6 +16,8 @@
 #include "Goop.h"
 #include "ExplosiveBarrel.h"
 #include "RenewableBattery.h"
+#include "ParticleManager.h"
+#include "Roach.h"
 
 CObjectManager::CObjectManager() {
 
@@ -24,6 +26,10 @@ CObjectManager::CObjectManager() {
 CObjectManager::~CObjectManager() {
     for (auto const& p : m_stdObjectList) //for each object
         delete p; //delete objects
+
+    for (auto const& p : m_decalList) {
+        delete p;
+    }
 
 } //destructor
 
@@ -37,7 +43,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Projectile:
             obj = new Projectile(10, 175, v, Vector2(0, 0), projectileTypes::Basic);
             break;
-        case eGameObjects::Enemy1:
+        case eGameObjects::SnakeEnemy:
             obj = new TestEnemy(v);
             obj->createShape();
             break;
@@ -45,7 +51,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             obj = new MachineGun(v);
             obj->createShape();
             break;
-        case eGameObjects::Enemy2:
+        case eGameObjects::SniperEnemy:
             obj = new SniperE(v);
             obj->createShape();
             break;
@@ -65,6 +71,10 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
             break;
         case eGameObjects::ExplosiveBarrel:
             obj = new ExplosiveBarrel(v);
+            obj->createShape();
+            break;
+        case eGameObjects::Roach:
+            obj = new Roach(v);
             obj->createShape();
             break;
        /* case eGameObjects::Chest:
@@ -108,6 +118,19 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         break;
     }
     m_stdObjectList.push_back(obj);
+    return obj;
+}
+
+CObject* CObjectManager::createDecal(float lifeTime, Vector2& pos, eSprite type) {
+    CObject* obj;
+    switch(type) {
+        case eSprite::Splat:
+            obj = new Decal(lifeTime, type, pos);
+            obj->m_nCurrentFrame = m_pRandom->randn(0, 2);
+            break;
+    }
+
+    m_decalList.push_back(obj);
     return obj;
 }
 
@@ -168,7 +191,24 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
 }
 
 
-void CObjectManager::CullDeadObjects() {         
+void CObjectManager::CullDeadObjects() {   
+
+    //Loop throug the object list and get rid of dead objects
+    for (auto i = m_decalList.begin(); i != m_decalList.end();) {
+        if ((*i)->isDead()) {
+            if ((*i)->shapeCreated) {
+                b2DestroyBody((*i)->bodyId);
+            }
+
+            delete* i; //delete object
+
+            //And finally delete the poiner
+            i = m_decalList.erase(i);
+        } //if
+
+        else ++i; //advance to next object
+    } //for
+
     //Loop throug the object list and get rid of dead objects
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end();) {
         if ((*i)->isDead()) {
@@ -212,23 +252,32 @@ void CObjectManager::clear() {
 } //clear
 
 void CObjectManager::draw() {
+    //Draw hallways
+    for (Hallway* hallway : m_pRoomManager->GetAllHallways()) {
+        hallway->Draw();
+    }
+
     for (Room* room : m_pRoomManager->GetAllRooms()) {
         room->Draw(eSprite::Tile);
     }
     
+    //Draw decals under the objects
+    for (auto const& p : m_decalList) {
+        m_pRenderer->Draw((LSpriteDesc2D*)p);
+    }
 
     for (auto const& p : m_stdObjectList) //for each object
         if (p->m_nSpriteIndex != static_cast<UINT>(eSprite::NoSprite)) //if it has a sprite
             m_pRenderer->Draw((LSpriteDesc2D*)p); //draw it
-
-    if (m_pRoomManager->GetCurrentRoom() != nullptr) {
-        m_pRoomManager->GetCurrentRoom()->DrawBoundingBoxes();
-    }
-    
 } //Draw
 
 void CObjectManager::move() {
     //Move all of the objects (yippe)
+
+    //Draw decals under the objects
+    for (auto const& p : m_decalList) {
+        p->move();
+    }
 
     //Call move on all objects first to get changes in velocity and the like
     for (auto const& p : m_stdObjectList)
@@ -246,6 +295,7 @@ void CObjectManager::move() {
     //loop through all collision events from box2d
     b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
     for (int i = 0; i < sensorEvents.beginCount; i++) {
+        printf("sensor event\n");
         b2SensorBeginTouchEvent* beginTouch = sensorEvents.beginEvents + i;
         CObject* objA = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->sensorShapeId)));
         CObject* objB = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->visitorShapeId)));
@@ -255,6 +305,26 @@ void CObjectManager::move() {
 
         if (objB != nullptr)
             objB->CollisionResponse(objA);
+    }
+
+    //Also test for objects touching
+    b2ContactEvents contactEvents = b2World_GetContactEvents(worldId);
+
+    //Loop through every contact event
+    for (int i = 0; i < contactEvents.beginCount; ++i)
+    {
+        b2ContactBeginTouchEvent* beginEvent = contactEvents.beginEvents + i;
+
+        CObject* objA = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginEvent->shapeIdA)));
+        CObject* objB = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginEvent->shapeIdB)));
+
+        if (objA != nullptr) {
+            objA->CollisionResponse(objB);
+        }
+
+        if (objB != nullptr) {
+            objB->CollisionResponse(objA);
+        }
     }
 
     //Clear dead objects after broad phases
@@ -303,7 +373,7 @@ vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(Vector2 pos, floa
         if (le == nullptr) {
             continue;
         }
-        if (le->m_vPos.Distance(le->m_vPos, pos) < range) {
+        if (le->m_vPos.Distance(le->m_vPos, pos) < range && !le->isDead()) {
             temp.push_back(le);
         } //if the distance is good
     }
@@ -314,6 +384,9 @@ vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(Vector2 pos, floa
 vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(CObject* obj, float range) {
     vector<LivingEntity*> temp;
     for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        if ((*i)->isDead()) {
+            continue;
+        }
         LivingEntity* le = dynamic_cast<LivingEntity*>((*i));
         if (le == nullptr) {
             continue;

@@ -17,7 +17,7 @@
     <sprite name="snake_body" file="snake_body.png"/>
     <sprite name="ball" file="ball.tif"/>
     <sprite name="line" file="line.png"/>
-	<sprite name="background_image" file="background_image.png"/>
+	<sprite name="background_image" file="background.png"/>
 	<sprite name="main_menu_image" file="main_menu_image.png"/>
 	<sprite name="victory_menu_image" file="main_menu_image2.png"/>
 	<sprite name="death_image" file="death_image.png"/>
@@ -39,8 +39,10 @@
   <sprite name="goop" file="goop.png"/>
   <sprite name="hallway_tile" file="hallway_tile.png"/>
   <sprite name="Fragment" file="Fragment.png"/>
-  <sprite name="barrel" file="barrel_temp.png"/>
+  <sprite name="barrel" file="explosive_barrel.png"/>
   <sprite name="blue_shot" file="blue_shot.png"/>
+  <sprite name="splat" file="splat" ext ="png" frames="3"/>
+  <sprite name="splat_fragment" file="splat_fragment" ext ="png" frames="3"/>
   </sprites>
 
   <!-- sound -->
@@ -50,5 +52,7 @@
 		<sound name="Shoot" file="Shoot.wav" instances="8"/>
 		<sound name="Dash" file="Dash.wav" instances="1"/>
 		<sound name="Background_music" file="background_music.wav" instances="8"/>
+		<sound name="Burst" file="burst.wav" instances="1"/>
+		<sound name="Explosion" file="explosion.wav" instances="4"/>
 	</sounds>
 </settings>

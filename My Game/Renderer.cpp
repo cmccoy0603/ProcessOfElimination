@@ -51,6 +51,8 @@ void CRenderer::LoadImages() {
     Load(eSprite::Fragment, "Fragment");
     Load(eSprite::ExplosiveBarrel, "barrel");
     Load(eSprite::BlueShot, "blue_shot");
+    Load(eSprite::Splat, "splat");
+    Load(eSprite::Splat_fragment, "splat_fragment");
 
 	EndResourceUpload();
 } //LoadImages

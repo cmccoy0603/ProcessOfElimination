@@ -184,12 +184,14 @@
     <ClCompile Include="LivingE.cpp" />
     <ClCompile Include="MachineGunner.cpp" />
     <ClCompile Include="ParticleManager.cpp" />
+    <ClCompile Include="PathSensor.cpp" />
     <ClCompile Include="PelletGun.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="RatBoss.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
     <ClCompile Include="Rifle.cpp" />
+    <ClCompile Include="Roach.cpp" />
     <ClCompile Include="Room.cpp" />
     <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="RoomNode.cpp" />
@@ -230,6 +232,7 @@
     <ClInclude Include="LivingE.h" />
     <ClInclude Include="MachineGunner.h" />
     <ClInclude Include="ParticleManager.h" />
+    <ClInclude Include="PathSensor.h" />
     <ClInclude Include="PelletGun.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
@@ -237,6 +240,7 @@
     <ClInclude Include="RenewableBattery.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Rifle.h" />
+    <ClInclude Include="Roach.h" />
     <ClInclude Include="Room.h" />
     <ClInclude Include="RoomManager.h" />
     <ClInclude Include="RoomNode.h" />
