@@ -38,6 +38,7 @@ Player::Player(const Vector2& pos) :
 
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
+    */
     
 } //constructor
 
@@ -147,23 +148,28 @@ void Player::CollisionResponse(CObject* obj) {
     if (isDead()) {
         return;
     }
-    if (!dashing && !iFrame) {
-        if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
-            iFrame = true;
-            iFrameTimer = 0;
-            startInvuln();
-            if (energy > 0) {
-                takeDamage(proj->m_damage / 2);
-                DecreaseEnergy(10);
-            }
-            else {
-                takeDamage(proj->m_damage);
-            }
+    if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
+        if (energy > 0) {
+            takeDamage(proj->m_damage / 2);
+            DecreaseEnergy(10);
         }
         else {
-            LivingEntity::CollisionResponse(obj);
+            takeDamage(proj->m_damage);
         }
     }
+    else {
+        LivingEntity::CollisionResponse(obj);
+    }
+}
+
+void Player::takeDamage(float amt) {
+    if (!iFrame && !dashing) {
+        iFrame = true;
+        iFrameTimer = 0;
+        startInvuln();
+        LivingEntity::takeDamage(amt);
+    }
+    
 }
 
 

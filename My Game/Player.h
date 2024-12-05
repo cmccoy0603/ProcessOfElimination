@@ -55,6 +55,8 @@ public:
     void createShape();
     float energy = energycap;   //current energy level
     
+    void takeDamage(float amount);
+
     float gethealth() const;
 	int getrecharge() const;
 	void incrementrecharge();

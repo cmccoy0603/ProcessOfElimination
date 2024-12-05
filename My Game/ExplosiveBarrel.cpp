@@ -46,8 +46,8 @@ void ExplosiveBarrel::createShape() {
 	b2Polygon wallBox = b2MakeBox(w / 2, h / 2);
 	b2ShapeDef shapeDef = b2DefaultShapeDef();
 
-	shapeDef.filter.categoryBits = collisionTypes::Enviornment;
-	shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles | collisionTypes::EnemyProjectiles;
+	shapeDef.filter.categoryBits = collisionTypes::Environment;
+	shapeDef.filter.maskBits = collisionTypes::Environment | collisionTypes::Enemies | collisionTypes::PlayerLayer | collisionTypes::FriendlyProjectiles | collisionTypes::EnemyProjectiles;
 
 	b2CreatePolygonShape(bodyId, &shapeDef, &wallBox);
 
