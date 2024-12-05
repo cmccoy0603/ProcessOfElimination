@@ -103,8 +103,6 @@ void AbstractEnemy::CollisionResponse(CObject* obj) {
     LivingEntity::CollisionResponse(obj);
 
     //Also do collision damage
-    printf("Collision response in Enemy\n");
-
     //If its hitting the player do some contact damage
     if (obj == m_pPlayer) {
         m_pPlayer->takeDamage(m_damage);

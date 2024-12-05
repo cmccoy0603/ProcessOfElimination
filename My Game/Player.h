@@ -35,6 +35,11 @@ private:
     float iFrameDuration = 0.3;
     float iFrameTimer = iFrameDuration;
 
+    float slowFactor = 0.5f;
+    float slowTimer = 0;
+    float slowDuration = 1.0f;
+    bool slowed = false;
+
     int energyrecharge = 1;
     float energycap = 75;
     float maxhealth;
@@ -80,7 +85,7 @@ public:
     void rechargeEnergy() { energy = energycap; }
     float getDamageModifier() const;
     void setDamageModifier(float modifier);
-    void changeEnergyModifier(float amt) { std::fmax(0, energyModifier += amt); }
+    void changeEnergyModifier(float amt) { energyModifier = std::fmax(0, energyModifier += amt); }
     void onDeath();
 
     void Teleport(Vector2 pos);
