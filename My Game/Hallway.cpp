@@ -64,7 +64,66 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 	//Get the closest tile to the room start
 	closestTile = shortestPath.at(0);
 
-	startDesc.m_vPos = GetCenter(closestTile, getEdge(closestTile, startPos), false);
+	float yOff = startPos.y - closestTile.y;
+	float xOff = startPos.x - closestTile.x;
+	float tileDistance = closestTile.Distance(closestTile, startPos);
+
+	roomEdges doorEdge = roomOne->edgeMap[posOne];
+	if (doorEdge == roomEdges::LEFT) {
+		doorEdge = roomEdges::RIGHT;
+	}
+	else if (doorEdge == roomEdges::RIGHT) {
+		doorEdge = roomEdges::LEFT;
+	}
+
+	if (doorEdge == roomEdges::TOP) {
+		doorEdge = roomEdges::BOTTOM;
+	}
+	else if (doorEdge == roomEdges::BOTTOM) {
+		doorEdge = roomEdges::TOP;
+	}
+
+	roomEdges extraEdge;
+	bool shouldAdd = false;
+
+	if (doorEdge == roomEdges::LEFT || doorEdge == roomEdges::RIGHT) {
+		//Its above the startPos
+		if (yOff < 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::BOTTOM;
+		}
+		//Its below the startPos
+		else if (yOff > 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::TOP;
+		}
+	}
+
+	if (doorEdge == roomEdges::TOP || doorEdge == roomEdges::BOTTOM) {
+		//Its right the startPos
+		if (xOff < 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::LEFT;
+		}
+		//Its left the startPos
+		else if (xOff > 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::RIGHT;
+		}
+	}
+
+
+	if (shouldAdd) {
+		LSpriteDesc2D extra;
+		extra.m_nSpriteIndex = (UINT)eSprite::HallwayTile; //sprite index for tile
+		extra.m_vPos = GetCenter(closestTile, extraEdge, false);
+		extra.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
+
+		hallwayTiles.push_back(extra);
+		closestTile = extra.m_vPos;
+	}
+
+	startDesc.m_vPos = GetCenter(closestTile, doorEdge, false);
 	startDesc.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
 
 	hallwayTiles.push_back(startDesc);
@@ -87,7 +146,66 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 	//Get the closest tile to the hallway end
 	closestTile = shortestPath.at(shortestPath.size() - 1);
 
-	endDesc.m_vPos = GetCenter(closestTile, getEdge(closestTile, endPos), false);
+	yOff = endPos.y - closestTile.y;
+	xOff = endPos.x - closestTile.x;
+	tileDistance = closestTile.Distance(closestTile, endPos);
+
+	doorEdge = roomTwo->edgeMap[posTwo];
+	if (doorEdge == roomEdges::LEFT) {
+		doorEdge = roomEdges::RIGHT;
+	}
+	else if (doorEdge == roomEdges::RIGHT) {
+		doorEdge = roomEdges::LEFT;
+	}
+
+	if (doorEdge == roomEdges::TOP) {
+		doorEdge = roomEdges::BOTTOM;
+	}
+	else if (doorEdge == roomEdges::BOTTOM) {
+		doorEdge = roomEdges::TOP;
+	}
+
+	extraEdge;
+	shouldAdd = false;
+
+	if (doorEdge == roomEdges::LEFT || doorEdge == roomEdges::RIGHT) {
+		//Its above the startPos
+		if (yOff < 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::BOTTOM;
+		}
+		//Its below the startPos
+		else if (yOff > 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::TOP;
+		}
+	}
+
+	if (doorEdge == roomEdges::TOP || doorEdge == roomEdges::BOTTOM) {
+		//Its right the startPos
+		if (xOff < 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::LEFT;
+		}
+		//Its left the startPos
+		else if (xOff > 0 && tileDistance > 32) {
+			shouldAdd = true;
+			extraEdge = roomEdges::RIGHT;
+		}
+	}
+
+
+	if (shouldAdd) {
+		LSpriteDesc2D extra;
+		extra.m_nSpriteIndex = (UINT)eSprite::HallwayTile; //sprite index for tile
+		extra.m_vPos = GetCenter(closestTile, extraEdge, false);
+		extra.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
+
+		hallwayTiles.push_back(extra);
+		closestTile = extra.m_vPos;
+	}
+
+	endDesc.m_vPos = GetCenter(closestTile, doorEdge, false);
 	endDesc.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
 
 	hallwayTiles.push_back(endDesc);

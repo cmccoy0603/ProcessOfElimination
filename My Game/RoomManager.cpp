@@ -59,7 +59,6 @@ void RoomManager::clear() {
 bool RoomManager::GenerateFloor() {
 	bool validLayout = false;
 	do {
-		printf("\nStarting generation\n");
 		clear();
 		//Generate the directed graph for the floor
 		MakeGraph();
@@ -291,7 +290,6 @@ bool RoomManager::CreateRooms() {
 //This function will probably be... large (unecessarily so. There can be a lot of optimizations, but like....)
 //Returns if the placement 
 bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
-	printf("Placing new room\n");
 	Room* placed = generateRoom(destination->type);
 	bool wasPlaced = false;
 	Vector2 topLeft;
@@ -314,14 +312,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		wasPlaced = true;
 	}
 	else if (attachedRooms.size() == 0 && placedRooms.size() != 0) {
-		//We need to find some place to put this room
-		printf("attached room size = 0\n");
-		if (source == nullptr) {
-			printf("And not a cycle\n");
-		}
-		else {
-			printf("and is a cycle\n");
-		}
 	}
 	else if (attachedRooms.size() == 1) {
 		//Basically like having a source
@@ -344,14 +334,12 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 
 			//Now see if it collides with any placed room
 			if (!doesCollide(placed)) {
-				printf("Placed room first try with one neighbor\n");
 				firstTry = true;
 				wasPlaced = true;
 
 				unique_ptr<Vector2> destinationDoor = placed->getClosestDoor(doorPos);
 				if (destinationDoor == nullptr) {
 					//We don't like that
-					printf("Room ran out of doors lmao\n");
 				}
 				//Add the doors placed to the tuple list. This is a monster
 				doorsPlaced.push_back(
@@ -396,14 +384,11 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 				float tempDistance = std::numeric_limits<float>::max();
 
 				for (auto pair : distancesPairs) {
-					printf("Distance %f\n", pair.second);
 					if (pair.second < tempDistance) {
 						tempDistance = pair.second;
 						tempTopLeft = pair.first;
 					}
 				}
-
-				printf("min distance found %f\n", tempDistance);
 
 				placed->topLeft = tempTopLeft;
 				placed->UpdateBoundingBox();
@@ -439,7 +424,6 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 			midpoint += roomsToNodes[node]->centerPos;
 		}
 		midpoint *= (1.0 / attachedRooms.size());
-		printf("attached room size %i\n", attachedRooms.size());
 
 		//Get the top left from this midpoint and set it and update the bounding box
 		placed->topLeft = Vector2(midpoint.x - ((placed->m_rWidth / 2) * m_fTileSize), midpoint.y + ((placed->m_rHeight / 2) * m_fTileSize));

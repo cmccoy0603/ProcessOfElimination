@@ -47,7 +47,7 @@ enum collisionTypes {
 	PlayerLayer =			0x0008,
 	Enemies =				0x0010,
 	Immune =				0x0020,
-	None =					0x0040,
+	Sensor =				0x0040,
 	ActivePath =			0x0080,
 	InactivePath =			0x0100
 };
