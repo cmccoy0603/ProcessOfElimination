@@ -35,8 +35,8 @@ private:
     float iFrameDuration = 0.3;
     float iFrameTimer = iFrameDuration;
 
-    int energyrecharge = 3;
-    float energycap = 100;
+    int energyrecharge = 1;
+    float energycap = 75;
     float maxhealth;
     float damageModifier = 1.0f;
     float energyModifier = 1.0f;

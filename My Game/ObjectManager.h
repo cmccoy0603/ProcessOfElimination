@@ -34,6 +34,7 @@ class CObjectManager :
 
 private:
     list<CObject*> m_stdObjectList; ///< Object list.
+    list<CObject*> m_decalList;     ///<The list of decals
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
 public:
@@ -42,6 +43,7 @@ public:
 
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
+    CObject* createDecal(float, Vector2&, eSprite);
 
     //Projectile functions
     Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& velocity, float damage);

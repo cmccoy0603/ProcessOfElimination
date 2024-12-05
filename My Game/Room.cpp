@@ -790,10 +790,8 @@ void Room::EnterRoom() {
         //Spawn enemies
         if (type == roomTypes::NORMAL || type == roomTypes::LARGE) {
             //Spawn the enemies
-            m_pWaveController->startWave(m_pRandom->randn(1,2));
+            m_pWaveController->startWave(this);
 
-            //Also spawn in a chest to be opened during the fight
-            roomChest = (Chest*) m_pObjectManager->createPickup(eGameObjects::Chest, *(getFloorPos()));
             Lockdown();
         }
 

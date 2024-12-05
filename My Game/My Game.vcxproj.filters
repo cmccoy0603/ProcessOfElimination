@@ -46,6 +46,7 @@
     <ClCompile Include="RenewableBattery.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="PathSensor.cpp" />
+    <ClCompile Include="Roach.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -94,6 +95,7 @@
     <ClInclude Include="RenewableBattery.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="PathSensor.h" />
+    <ClInclude Include="Roach.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

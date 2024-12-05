@@ -10,5 +10,6 @@ public:
     const float radius = 200;
     const float damage = 25.0f;
     bool hasExploded = false;
+    void createShape();
 };
 
