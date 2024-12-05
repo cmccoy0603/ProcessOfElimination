@@ -66,3 +66,6 @@ void CObject::onDeath() {
     //Should be overriden by children
     kill();
 }
+
+void CObject::slow() {
+}

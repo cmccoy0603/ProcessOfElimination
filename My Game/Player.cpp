@@ -56,6 +56,7 @@ void Player::createShape() {
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
     iFrameTimer += m_pTimer->GetFrameTime();
+    slowTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
     facing.Normalize();
@@ -121,6 +122,15 @@ void Player::move() {
     }
     else {
         m_pVelocity = moveDirection * speed;
+    }
+
+    if (slowed && slowTimer > slowDuration) {
+        slowed = false;
+        m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+    }
+
+    if (slowed) {
+        m_pVelocity *= slowFactor;
     }
 
     heldItem->move();
@@ -250,4 +260,10 @@ void Player::endInvuln() {
     b2Shape_SetFilter(shapeId, newFilter);
     m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
     m_fAlpha = 1.0;
+}
+
+void Player::slow() {
+    slowed = true;
+    slowTimer = 0.0;
+    m_f4Tint = Vector4(0.0, 1.0, 0.0, 1.0);
 }

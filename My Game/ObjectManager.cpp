@@ -250,7 +250,7 @@ void CObjectManager::move() {
         CObject* objA = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->sensorShapeId)));
         CObject* objB = static_cast<CObject*>(b2Body_GetUserData(b2Shape_GetBody(beginTouch->visitorShapeId)));
 
-        if(objA != nullptr)
+        if (objA != nullptr)
             objA->CollisionResponse(objB);
 
         if (objB != nullptr)

@@ -52,5 +52,7 @@ public:
 
     b2BodyId bodyId;
 
+    virtual void slow();
+
 
 }; //CObject#pragma once

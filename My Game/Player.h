@@ -34,6 +34,11 @@ private:
     float iFrameDuration = 0.3;
     float iFrameTimer = iFrameDuration;
 
+    bool slowed = false;
+    float slowFactor = 0.5;
+    float slowDuration = 1.0;
+    float slowTimer = slowDuration;
+
     int energyrecharge = 0;
     float energycap = 50;
     float maxhealth;
@@ -79,4 +84,5 @@ public:
     void onDeath();
 
     void Teleport(Vector2 pos);
+    void slow();
 }; //Player
