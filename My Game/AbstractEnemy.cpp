@@ -121,7 +121,7 @@ void AbstractEnemy::dropHealth() {
     CObject* object = m_pObjectManager->createPickup(eGameObjects::HealingPot, m_vPos);
     BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
 
-
+}
 void AbstractEnemy::CollisionResponse(CObject* obj) {
     LivingEntity::CollisionResponse(obj);
 

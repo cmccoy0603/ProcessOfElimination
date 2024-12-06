@@ -25,7 +25,7 @@ protected:
     float rotationSpeed = 2.5;    // speed that the enemy rotates when moving
     float rotationOffset = 0.25;
     bool lockRotation = false;
-
+    bool isMelee = false;
     int setcontents = 0;
 private:
     vector<eGameObjects> contents;
@@ -33,7 +33,7 @@ private:
 
     void CollisionResponse(CObject*);
     bool AIEnabled = true;
-    bool isMelee = false;
+    //bool isMelee = false;
     float recuperateTime;
     LEventTimer * recuperateTimer = nullptr; ///< Frame event timer.
 
