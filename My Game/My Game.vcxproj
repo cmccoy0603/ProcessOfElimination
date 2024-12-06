@@ -205,6 +205,7 @@
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Sniper.cpp" />
     <ClCompile Include="SniperE.cpp" />
+    <ClCompile Include="SpeedUp.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TileManager.cpp" />
     <ClCompile Include="UIManager.cpp" />
@@ -254,6 +255,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Sniper.h" />
     <ClInclude Include="SniperE.h" />
+    <ClInclude Include="SpeedUp.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />
     <ClInclude Include="UIManager.h" />

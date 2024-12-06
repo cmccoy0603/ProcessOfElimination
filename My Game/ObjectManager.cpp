@@ -16,6 +16,7 @@
 #include "Goop.h"
 #include "ExplosiveBarrel.h"
 #include "RenewableBattery.h"
+#include "SpeedUp.h"
 #include "ParticleManager.h"
 #include "Roach.h"
 
@@ -113,6 +114,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         break;
     case eGameObjects::DamageUp:
         obj = new DamageUpgrade(v);
+        break;
+    case eGameObjects::SpeedUp:
+        obj = new SpeedUp(v);
         break;
     default:
         break;

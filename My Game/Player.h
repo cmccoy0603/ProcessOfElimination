@@ -66,7 +66,8 @@ public:
 	int getrecharge() const;
 	void incrementrecharge();
     void IncEnergycap();
-	void Healthup();
+	void Healing();
+    void Speedup(float amount);
     float getMaxHealth() const;
     float getMaxEnergy() const;
     //void Shoot();

@@ -12,7 +12,11 @@ AbstractEnemy::AbstractEnemy(float health, float damage, float speed, const Vect
     m_pObjectManager->addEnemy(this);
     team = teams::PREY;
     facingDir = Vector2(0.0, 1.0);
+
+   
+
     recuperateTimer = new LEventTimer(recuperateTime, .15f);
+
 }
 
 AbstractEnemy::~AbstractEnemy() {
@@ -33,16 +37,14 @@ void AbstractEnemy::createShape() {
 }
 
 void AbstractEnemy::onDeath() {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dis(1, 10);
-    dropScrap();
-    if (dis(gen) == 1) {
-        dropBattery();
-    }
+
+    dropstuff(2);
+
+   
     //Burst
     m_pAudio->play(eSound::Burst, Vector2::Zero);
     m_pParticleManager->PlaySplat(m_vPos);
+
     LivingEntity::onDeath();
 }
 
@@ -99,6 +101,27 @@ void AbstractEnemy::dropBattery() {
     BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
 }
 
+void AbstractEnemy::dropstuff(int count) {
+    for (int i = 0; i < count; i++) {
+
+        if (rand() % 10 <= 2) {
+            contents.push_back(eGameObjects::SpeedUp);
+        }
+        else if (rand() % 10 <= 3) {
+            dropHealth();
+        }
+        else {
+			dropBattery();
+        }
+    }
+    dropScrap();
+}
+void AbstractEnemy::dropHealth() {
+    //Drop battery at position
+    CObject* object = m_pObjectManager->createPickup(eGameObjects::HealingPot, m_vPos);
+    BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
+
+
 void AbstractEnemy::CollisionResponse(CObject* obj) {
     LivingEntity::CollisionResponse(obj);
 
@@ -110,4 +133,5 @@ void AbstractEnemy::CollisionResponse(CObject* obj) {
             AIEnabled = false;
         }
     }
+
 }
