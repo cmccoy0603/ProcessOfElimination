@@ -29,11 +29,11 @@ void Projectile::createShape() {
     shapeDef.isSensor = true;
     if (team == teams::SNAKE) {
         shapeDef.filter.categoryBits = collisionTypes::FriendlyProjectiles;
-        shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies;
+        shapeDef.filter.maskBits = collisionTypes::Environment | collisionTypes::Enemies;
     }
     else if (team == teams::PREY) {
         shapeDef.filter.categoryBits = collisionTypes::EnemyProjectiles;
-        shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::PlayerLayer;
+        shapeDef.filter.maskBits = collisionTypes::Environment | collisionTypes::PlayerLayer;
     }
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;

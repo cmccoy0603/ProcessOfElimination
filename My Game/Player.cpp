@@ -25,9 +25,11 @@ Player::Player(const Vector2& pos) :
     heldItem = new Rifle(m_vPos);
     EquipWeapon(heldItem);
 
-    /*
     Shotgun* Sgun = new Shotgun(m_vPos);
     EquipWeapon(Sgun);
+
+    /*
+    
 
 	Sniper* Rgun = new Sniper(m_vPos);
 	EquipWeapon(Rgun);
@@ -38,6 +40,7 @@ Player::Player(const Vector2& pos) :
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
     */
+    
 } //constructor
 
 void Player::createShape() {
@@ -45,7 +48,7 @@ void Player::createShape() {
     b2Circle circle = { {0, 0}, 20.0 };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
-    shapeDef.filter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;    //the player collides with enviornment, enemies, and enemy projectiles
+    shapeDef.filter.maskBits = collisionTypes::Enemies | collisionTypes::EnemyProjectiles | collisionTypes::ActivePath | collisionTypes::Environment | collisionTypes::Sensor;    //the player collides with enviornment, enemies, and enemy projectiles
     b2CreateCircleShape(bodyId, &shapeDef, &circle);
     shapeCreated = true;
 
@@ -57,6 +60,7 @@ void Player::createShape() {
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
     iFrameTimer += m_pTimer->GetFrameTime();
+    slowTimer += m_pTimer->GetFrameTime();
 
     facing = *m_mousePos - m_vPos;
     facing.Normalize();
@@ -124,6 +128,15 @@ void Player::move() {
         m_pVelocity = moveDirection * m_speed;
     }
 
+    if (slowed && slowTimer > slowDuration) {
+        slowed = false;
+        m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
+    }
+
+    if (slowed) {
+        m_pVelocity *= slowFactor;
+    }
+
     heldItem->move();
 	
     LivingEntity::move();
@@ -146,23 +159,28 @@ void Player::CollisionResponse(CObject* obj) {
     if (isDead()) {
         return;
     }
-    if (!dashing && !iFrame) {
-        if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
-            iFrame = true;
-            iFrameTimer = 0;
-            startInvuln();
-            if (energy > 0) {
-                takeDamage(proj->m_damage / 2);
-                DecreaseEnergy(10);
-            }
-            else {
-                takeDamage(proj->m_damage);
-            }
+    if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
+        if (energy > 0) {
+            takeDamage(proj->m_damage / 2);
+            DecreaseEnergy(10);
         }
         else {
-            LivingEntity::CollisionResponse(obj);
+            takeDamage(proj->m_damage);
         }
     }
+    else {
+        LivingEntity::CollisionResponse(obj);
+    }
+}
+
+void Player::takeDamage(float amt) {
+    if (!iFrame && !dashing) {
+        iFrame = true;
+        iFrameTimer = 0;
+        startInvuln();
+        LivingEntity::takeDamage(amt);
+    }
+    
 }
 
 
@@ -221,6 +239,15 @@ float Player::getDamageModifier() const {
     return damageModifier;
 }
 
+//Teleports the player to a certain position
+//Should be used rarely (if at all (DONT DO IT))
+void Player::Teleport(Vector2 pos) {
+    m_pPlayer->m_vPos = pos;
+    b2Vec2 b2Pos = { pos.x, pos.y };
+    b2Rot rot = b2Body_GetRotation(bodyId);
+    b2Body_SetTransform(bodyId, b2Pos, rot);
+}
+
 void Player::DecreaseEnergy(float amt) {
     energy = std::fmax(0, energy - (amt * energyModifier));
 }
@@ -229,7 +256,7 @@ void Player::startInvuln() {
     b2ShapeId shapeId;
     b2Body_GetShapes(bodyId, &shapeId, 1);
     b2Filter newFilter = b2Shape_GetFilter(shapeId);
-    newFilter.maskBits = collisionTypes::Enviornment;
+    newFilter.maskBits = collisionTypes::Environment | collisionTypes::ActivePath | collisionTypes::Sensor;
     newFilter.categoryBits = collisionTypes::Immune;
     b2Shape_SetFilter(shapeId, newFilter);
     m_f4Tint = Vector4(1.5, 1.5, 1.5, 1.0);
@@ -240,9 +267,15 @@ void Player::endInvuln() {
     b2ShapeId shapeId;
     b2Body_GetShapes(bodyId, &shapeId, 1);
     b2Filter newFilter = b2Shape_GetFilter(shapeId);
-    newFilter.maskBits = collisionTypes::Enviornment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles;
+    newFilter.maskBits = collisionTypes::Environment | collisionTypes::Enemies | collisionTypes::EnemyProjectiles | collisionTypes::ActivePath | collisionTypes::Sensor;
     newFilter.categoryBits = collisionTypes::PlayerLayer;
     b2Shape_SetFilter(shapeId, newFilter);
     m_f4Tint = Vector4(1.0, 1.0, 1.0, 1.0);
     m_fAlpha = 1.0;
+}
+
+void Player::slow() {
+    slowed = true;
+    slowTimer = 0.0;
+    m_f4Tint = Vector4(0.0, 1.0, 0.0, 1.0);
 }

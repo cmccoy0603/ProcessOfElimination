@@ -38,12 +38,17 @@
     <ClCompile Include="DamageUp.cpp" />
     <ClCompile Include="HealingPot.cpp" />
     <ClCompile Include="HealthUp.cpp" />
+    <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="PelletGun.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
     <ClCompile Include="ParticleManager.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
     <ClCompile Include="SpeedUp.cpp" />
+    <ClCompile Include="Goop.cpp" />
+    <ClCompile Include="PathSensor.cpp" />
+    <ClCompile Include="Roach.cpp" />
+>>>>>>> My Game/My Game.vcxproj.filters
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -84,12 +89,16 @@
     <ClInclude Include="DamageUp.h" />
     <ClInclude Include="HealingPot.h" />
     <ClInclude Include="HealthUp.h" />
+    <ClInclude Include="Hallway.h" />
     <ClInclude Include="PelletGun.h" />
     <ClInclude Include="ExplosiveBarrel.h" />
     <ClInclude Include="ParticleManager.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="RenewableBattery.h" />
     <ClInclude Include="SpeedUp.h" />
+    <ClInclude Include="Goop.h" />
+    <ClInclude Include="PathSensor.h" />
+    <ClInclude Include="Roach.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

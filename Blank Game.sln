@@ -5,13 +5,6 @@ VisualStudioVersion = 17.11.35222.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "My Game", "My Game\My Game.vcxproj", "{B17DD474-1083-417F-82FA-F698D98CB918}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{AB28C755-D961-4136-BAC5-7E452099F7DB}"
-	ProjectSection(SolutionItems) = preProject
-		My Game\AudioManager.cpp = My Game\AudioManager.cpp
-		My Game\AudioManager.h = My Game\AudioManager.h
-		..\..\box2d-main\include\box2d\box2d.h = ..\..\box2d-main\include\box2d\box2d.h
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64

@@ -25,7 +25,7 @@ void LivingEntity::takeDamage(float amount) {
 
 void LivingEntity::move() {
     if (isFlashed && m_pFrameEvent && m_pFrameEvent->Triggered()) {
-        m_f4Tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0);
+        m_f4Tint = defaultTint;
         isFlashed = false;
     }
 

@@ -26,6 +26,7 @@ protected:
     float m_damage;
     float m_speed;
     virtual void CollisionResponse(CObject*);
+    XMFLOAT4 defaultTint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0);
 private:
     LEventTimer* m_pFrameEvent = nullptr; ///< Frame event timer.
     bool isFlashed = false;

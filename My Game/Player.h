@@ -9,6 +9,7 @@
 #include "Object.h"
 #include "LivingE.h"
 #include "AbstractWeapon.h"
+#include "PathSensor.h"
 
 using namespace std;
 
@@ -34,8 +35,13 @@ private:
     float iFrameDuration = 0.3;
     float iFrameTimer = iFrameDuration;
 
-    int energyrecharge = 0;
-    float energycap = 50;
+    float slowFactor = 0.5f;
+    float slowTimer = 0;
+    float slowDuration = 1.0f;
+    bool slowed = false;
+
+    int energyrecharge = 1;
+    float energycap = 75;
     float maxhealth;
     float damageModifier = 1.0f;
     float energyModifier = 1.0f;
@@ -47,11 +53,15 @@ protected:
     int currentWeaponIndex = 0; ///<Contains the index of the current equipped weapon
     AbstractWeapon* heldItem = nullptr;
 
+    vector<PathSensor*> roomSensors;
+
 public:
     Player(const Vector2& pos); ///< Constructor.
     void createShape();
     float energy = energycap;   //current energy level
     
+    void takeDamage(float amount);
+
     float gethealth() const;
 	int getrecharge() const;
 	void incrementrecharge();
@@ -76,6 +86,9 @@ public:
     void rechargeEnergy() { energy = energycap; }
     float getDamageModifier() const;
     void setDamageModifier(float modifier);
-    void changeEnergyModifier(float amt) { std::fmax(0, energyModifier += amt); }
+    void changeEnergyModifier(float amt) { energyModifier = std::fmax(0, energyModifier += amt); }
     void onDeath();
+
+    void Teleport(Vector2 pos);
+    void slow();
 }; //Player

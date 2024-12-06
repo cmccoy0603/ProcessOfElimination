@@ -13,19 +13,25 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Fragment, ExplosiveBarrel, BlueShot,
-  Size  //MUST BE LAST
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
+	Splat, Splat_fragment,
+	Size  //MUST BE LAST
 }; //eSprite
 
 enum class eSound {
 	Shoot, Damage, Dash, 
 	Clang, Grunt,
 	Background_music,
+	Burst, Explosion,
 	Size //MUST BE LAST
 }; //eSound
 
 enum class eGameObjects : UINT {
-	Player, Projectile, HeadComp, BasicTurret, CooldownComp, Enemy1, Enemy2, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery, HealthUp, HealingPot, DamageUp, SpeedUp, ExplosiveBarrel, RenewableBattery,  Size
+
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp
+	Roach,
+	Size
+
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
@@ -33,7 +39,7 @@ enum class projectileTypes : UINT {	//Projectile types, can be used to match wit
 };
 
 enum eNumTypes {
-	Enemy1, Enemy2, MachineGunner, Size
+	SnakeEnemy, SniperEnemy, MachineGunner, Size
 };
 
 enum teams {
@@ -41,12 +47,15 @@ enum teams {
 };
 
 enum collisionTypes {
-	Enviornment =			0x00000002,
-	FriendlyProjectiles =	0x00000004,
-	EnemyProjectiles =		0x00000008,
-	PlayerLayer =			0x00000016,
-	Enemies =				0x00000032,
-	Immune =				0x00000064,
+	Environment =			0x0001,
+	FriendlyProjectiles =	0x0002,
+	EnemyProjectiles =		0x0004,
+	PlayerLayer =			0x0008,
+	Enemies =				0x0010,
+	Immune =				0x0020,
+	Sensor =				0x0040,
+	ActivePath =			0x0080,
+	InactivePath =			0x0100
 };
 
 enum class GameState {
@@ -68,6 +77,10 @@ enum roomTypes {
 
 enum roomEdges {
 	TOP, LEFT, RIGHT, BOTTOM
+};
+
+enum difficultyLevel {
+	EASY, REGULAR
 };
 
 #endif //__L4RC_GAME_GAMEDEFINES_H__

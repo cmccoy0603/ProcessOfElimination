@@ -76,6 +76,8 @@ void CGame::LoadSounds() {
     m_pAudio->Load(eSound::Shoot, "Shoot");
     m_pAudio->Load(eSound::Dash, "Dash");
     m_pAudio->Load(eSound::Background_music, "Background_music");
+    m_pAudio->Load(eSound::Burst, "Burst");
+    m_pAudio->Load(eSound::Explosion, "Explosion");
 } //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -99,16 +101,20 @@ void CGame::BeginGame(){
 
   m_pObjectManager->clear();
 
-  m_pObjectManager->create(eGameObjects::Player , m_vWinCenter);
-
   m_pParticleEngine->clear();
 
   m_pRoomManager->clear();
   
+  m_pWaveController->clear();
+
   //Chug away and calculate the first floor
   m_pRoomManager->GenerateFloor();
 
+  m_pObjectManager->create(eGameObjects::Player, m_pRoomManager->GetCurrentRoom()->centerPos);
+
   m_pAudio->loop(eSound::Background_music);
+
+  *m_scrapAmt = 0;
 
 } //BeginGame
 
@@ -133,7 +139,7 @@ void CGame::KeyboardHandler(){
       m_pObjectManager->create(eGameObjects::MachineGunner, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
       
   if (m_pKeyboard->TriggerDown('R'))    
-       m_pObjectManager->create(eGameObjects::Enemy2, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
+       m_pObjectManager->create(eGameObjects::SniperEnemy, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 
   if (m_pKeyboard->TriggerDown('B'))
       m_pObjectManager->create(eGameObjects::Rat_Boss, *(m_pTileManager->getFloorPos()));
@@ -274,6 +280,7 @@ void CGame::FollowCamera() {
     //Camera should focus on the mouse
     Vector3 vCameraPos(*m_mousePos);
 
+    /*
     if (m_vWorldSize.x > m_nWinWidth) { //world wider than screen
         vCameraPos.x = std::fmax(vCameraPos.x, m_nWinWidth / 2.0f); //stay away from the left edge
         vCameraPos.x = std::fmin(vCameraPos.x, m_vWorldSize.x - m_nWinWidth / 2.0f);  //stay away from the right edge
@@ -285,6 +292,7 @@ void CGame::FollowCamera() {
         vCameraPos.y = std::fmin(vCameraPos.y, m_vWorldSize.y - m_nWinHeight / 2.0f); //stay away from the top edge
     } //if
     else vCameraPos.y = m_vWorldSize.y / 2.0f; //center vertically
+    */
 
     //Consider the player position when moving the camera
     Vector3 targetPos = Vector3::Lerp(Vector3(m_pPlayer->m_vPos), vCameraPos, .125f);
@@ -304,7 +312,7 @@ void CGame::RenderFrame(){
   m_pRenderer->BeginFrame(); //required before rendering
   
   //Draw the background image for window
-  //m_pRenderer->Draw(eSprite::Background_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+  m_pRenderer->Draw(eSprite::Background_image, Vector2(m_pRenderer->GetCameraPos()));
 
   m_pObjectManager->draw(); //draw all objects
   m_pUIManager->draw();
