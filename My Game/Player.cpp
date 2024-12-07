@@ -15,10 +15,11 @@
 #include "UIManager.h"
 
 Player::Player(const Vector2& pos) :
-    LivingEntity(100, 00, speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
+    LivingEntity(100, 00, m_speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
     m_fXScale = 0.9;
     m_fYScale = 0.9;
     m_pPlayer = this;
+	m_speed = 350.0f;
     team = teams::SNAKE;
 
     //Give the player a default gun for now
@@ -124,7 +125,7 @@ void Player::move() {
         m_pVelocity = moveDirection * dashSpeed;
     }
     else {
-        m_pVelocity = moveDirection * speed;
+        m_pVelocity = moveDirection * m_speed;
     }
 
     if (slowed && slowTimer > slowDuration) {
@@ -137,7 +138,7 @@ void Player::move() {
     }
 
     heldItem->move();
-    
+	
     LivingEntity::move();
 } //move
 
@@ -197,7 +198,7 @@ void Player::ChangeHeldWeapon(int slot) {
 float Player::gethealth() const {
 	return m_health;
 }
-void Player::Healthup() {
+void Player::Healing() {
 	m_health += 10;
 }
 int Player::getrecharge() const {
@@ -214,6 +215,9 @@ void Player::IncEnergycap() {
 }
 void Player::upgradeHealthCap(float amount) {
     increaseHealthCap(amount);
+}
+void Player::Speedup(float amount) {
+    increaseSpeedCap(amount);
 }
 float Player::getMaxHealth() const {
     return m_maxHealth;

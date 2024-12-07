@@ -44,6 +44,7 @@
     <ClCompile Include="ParticleManager.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
+    <ClCompile Include="SpeedUp.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="PathSensor.cpp" />
     <ClCompile Include="Roach.cpp" />
@@ -95,6 +96,7 @@
     <ClInclude Include="ParticleManager.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="RenewableBattery.h" />
+    <ClInclude Include="SpeedUp.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="PathSensor.h" />
     <ClInclude Include="Roach.h" />
