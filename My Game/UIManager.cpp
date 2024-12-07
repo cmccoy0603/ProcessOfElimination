@@ -1,5 +1,6 @@
 #include "UIManager.h"
 #include "Renderer.h"
+#include "Timer.h"
 
 UIManager::UIManager() {
     bottomOfScreen = Vector2(0, m_nWinHeight);
@@ -15,6 +16,11 @@ void UIManager::draw() {
     drawEnergy();
 	drawHealth();
 	drawBattery();
+
+    if (showInteractPopup) {
+        drawPopup();
+        showInteractPopup = false;
+    }
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
     //drawShop();
 }
@@ -60,7 +66,8 @@ void UIManager::drawHealth() {
 
     // Calculate filled portion of health bar
     float healthPercentage = m_pPlayer->gethealth() / maxHealth;
-    float filledHealthWidth = healthBarWidth * healthPercentage;
+    currHealthPercentage = lerp(currHealthPercentage, healthPercentage, .125f);
+    float filledHealthWidth = healthBarWidth * currHealthPercentage;
 
     // Fill the bar with red
     if (healthPercentage > 0) {
@@ -88,7 +95,27 @@ void UIManager::drawEnergy() {
 
     // Position the energy bar below the health bar in the top left corner
     float energyBarX = -500.0f;  // Same left margin as health bar
-    float energyBarY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+    float energyBarBaseY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+
+    //Handle shake logic
+    if (isShaking) {
+        shakeTime -= m_pTimer->GetFrameTime();
+        //Stop shaking man
+        if (shakeTime <= 0.0f) {
+            isShaking = false;
+            shakeAmplitude = 0.0f;
+        }
+    }
+
+    //Calculate the y-offset
+    float shakeOffsetY = 0.0f;
+    if (isShaking) {
+        float frequency = 75.0f;
+        //We love waves here
+        shakeOffsetY = sinf(shakeTime * frequency) * shakeAmplitude;
+    }
+
+    float energyBarY = energyBarBaseY + shakeOffsetY;
 
     // Get the player's maximum energy
     float maxEnergy = m_pPlayer->getMaxEnergy();
@@ -106,7 +133,8 @@ void UIManager::drawEnergy() {
 
     // Calculate filled portion of energy bar
     float energyPercentage = m_pPlayer->energy / maxEnergy;
-    float filledEnergyWidth = energyBarWidth * energyPercentage;
+    currEnergyPercentage = lerp(currEnergyPercentage, energyPercentage, .5f);
+    float filledEnergyWidth = energyBarWidth * currEnergyPercentage;
 
     // Fill the bar with blue
     if (energyPercentage > 0) {
@@ -128,6 +156,15 @@ void UIManager::drawEnergy() {
     //);
 }
 
+void UIManager::drawPopup() {
+    // Create the wide string we want to display
+    std::wstring wideString = L"Press 'E' to interact";
+    //Get how wide it'd be if we displayed it
+    float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
+    //Calculate where we want to place it?
+
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), m_vWinCenter, 1.5f, Colors::White); // Draw to screen and set text color to white
+}
 
 
 

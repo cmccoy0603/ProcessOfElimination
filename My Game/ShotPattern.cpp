@@ -26,12 +26,9 @@ void ShotPattern::move() {
 }
 
 void ShotPattern::shoot() {
-	if (m_pPlayer->energy < energyCost) {
+	if (!m_pPlayer->DecreaseEnergy(energyCost)) {
 		return;
 	}
-
-	//Drain energy
-	m_pPlayer->DecreaseEnergy(energyCost);
 
 	//Reset the shot time (they have shot, no longer can they shoot)
 	shotTime = m_pTimer->GetTime();

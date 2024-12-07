@@ -142,7 +142,11 @@ void Room::UpdateBoundingBox() {
     centerPos.y -= t / 2;
     //Update the bounding box
     m_aAbb.Center = Vector3(centerPos);
-    m_aAbb.Extents = Vector3(Vector2(((m_rWidth / 2) * t) + (t), ((m_rHeight / 2) * t) + (t)));
+    m_aAbb.Extents = Vector3(Vector2(((m_rWidth / 2) * t), ((m_rHeight / 2) * t)));
+
+    //Make the placement bounding box (with a little extra space on all sides)
+    place_maAbb.Center = Vector3(centerPos);
+    place_maAbb.Extents = Vector3(Vector2(((m_rWidth / 2) * t) + (t * 2), ((m_rHeight / 2) * t) + (t * 2)));
 
     UpdateDoorPositions();  ///< Make all doors for the room
 }
@@ -159,6 +163,11 @@ void Room::FinalizeRoom() {
 
     //Make the walls for the room
     MakeWalls();
+
+    //Add the teleporter if this is a boss room
+    if (type == roomTypes::BOSS) {
+        m_pObjectManager->create(eGameObjects::BossTeleporter, centerPos);
+    }
 
     //Also update the bounding box (for player detection) to be one tile smaller (so the doors don't close until after the player leaves
     m_aAbb.Extents.x -= 2 * m_pRoomManager->getTileSize();

@@ -47,6 +47,8 @@
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="PathSensor.cpp" />
     <ClCompile Include="Roach.cpp" />
+    <ClCompile Include="BasicRat.cpp" />
+    <ClCompile Include="BossTeleporter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -96,6 +98,8 @@
     <ClInclude Include="Goop.h" />
     <ClInclude Include="PathSensor.h" />
     <ClInclude Include="Roach.h" />
+    <ClInclude Include="BasicRat.h" />
+    <ClInclude Include="BossTeleporter.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

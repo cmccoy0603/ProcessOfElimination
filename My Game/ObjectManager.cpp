@@ -18,6 +18,10 @@
 #include "RenewableBattery.h"
 #include "ParticleManager.h"
 #include "Roach.h"
+#include "BasicRat.h"
+#include "Particle.h"
+#include "ParticleEngine.h"
+#include "BossTeleporter.h"
 
 CObjectManager::CObjectManager() {
 
@@ -76,6 +80,17 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Roach:
             obj = new Roach(v);
             obj->createShape();
+            break;
+        case eGameObjects::Rat:
+            obj = new BasicRat(v);
+            obj->createShape();
+            break;
+        case eGameObjects::BossTeleporter:
+            obj = new BossTeleporter(v);
+            break;
+        case eGameObjects::FloorTeleporter:
+            obj = new BossTeleporter(v);
+            static_cast<BossTeleporter*>(obj)->isBoss = false;
             break;
        /* case eGameObjects::Chest:
             obj = new Chest(v);
@@ -141,6 +156,42 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
         case projectileTypes::Basic:
             proj = (Projectile*) create(eGameObjects::Projectile, v);
             proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::Orange);
+            break;
+        case projectileTypes::Green:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_nSpriteIndex = (UINT)eSprite::Mucus;
+            proj->m_fXScale = 1.25f;
+            proj->m_fYScale = 1.25f;
+            /*
+            proj->particleEmitter = [&](Projectile* proj) {
+                if (proj->emitTime + .1f < m_pTimer->GetTime()) {
+                    //Have it emit
+                    float randf = m_pRandom->randf(); //random number from 0.0 to 1.0
+                    float randomOffset = m_pRandom->randf(); //random number from 0.0 to 1.0
+                    float radians = atan2(-proj->m_direction.y, -proj->m_direction.x);
+                    randomOffset *= PI / 3.0;   //random number from 0.0 to PI/2
+                    randomOffset -= PI / 6.0;   //random number from -PI/4 to PI/4
+                    proj->emitTime = m_pTimer->GetTime();
+
+                    LParticleDesc2D d;
+                    d.m_nSpriteIndex = (UINT)eSprite::Splat_fragment;
+                    d.m_nCurrentFrame = m_pRandom->randn(0, 2);
+                    d.m_vPos = proj->m_vPos;
+                    d.m_fLifeSpan = .65f;
+                    d.m_fMaxScale = 1.5f;
+                    d.m_fScaleInFrac = 0.15f;
+                    d.m_fFadeOutFrac = 0.6f;
+                    Vector2 direction = Vector2(cosf(radians + randomOffset), sinf(radians + randomOffset));
+                    direction.Normalize();
+                    d.m_vVel = direction * (150.0 + 100.0 * randf);
+                    d.m_vAccel = -direction * 2;
+                    //d.m_fRoll = radians + randomOffset - PI / 4.0;
+                    m_pParticleEngine->create(d); //create particle
+                    
+                }
+                   
+                };
+                */
             break;
         case projectileTypes::Piercing:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
@@ -254,8 +305,15 @@ void CObjectManager::clear() {
 void CObjectManager::draw() {
     //Draw hallways
     for (Hallway* hallway : m_pRoomManager->GetAllHallways()) {
+        if (hallway == m_pRoomManager->activePath) {
+            continue;
+        }
         hallway->Draw();
     }
+    if (m_pRoomManager->activePath != nullptr) {
+        m_pRoomManager->activePath->Draw();
+    }
+    
 
     for (Room* room : m_pRoomManager->GetAllRooms()) {
         room->Draw(eSprite::Tile);

@@ -42,12 +42,22 @@ private:
     const float shopYPadding = 90; ///<The amount of padding from the bottom of the screen that the shop displays at.
     float shopXOffset;
     float textScale = 1;
+    float currHealthPercentage = 1.0f;
+    float currEnergyPercentage = 1.0f;
+ 
     void drawEnergy();
     void drawHealth();
     void drawBattery();
+    void drawPopup();
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
+
+    bool showInteractPopup = false;
+
+    float shakeTime;
+    float shakeAmplitude = 0.0f;
+    bool isShaking = false;
     
     void draw(); ///< Draw all UI Elements.
 }; //CObjectManager
