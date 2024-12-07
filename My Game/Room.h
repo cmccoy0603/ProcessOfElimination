@@ -44,6 +44,7 @@ private:
 	std::map<tuple<int, int>, roomEdges> usedDoors;			///<The map that contains all of the used ddoor ways. So they can be "blocked" during the wave
 	std::vector<b2BodyId> placedDoors;			///<A vector containing all of the placed doors physics Id
 	BoundingBox m_aAbb;	///<The rooms bounding box but directX
+	BoundingBox place_maAbb;	///<The bounding box to be used when trying to place rooms
 
 public:
 	Room(char*);
@@ -58,10 +59,7 @@ public:
 	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }
-	void DecrementBounds() {
-		m_aAbb.Extents.x -= tileSize;
-		m_aAbb.Extents.y -= tileSize;
-	}
+	BoundingBox GetPlacementBounds() { return place_maAbb; }
 
 	Vector2 topLeft;	///<Top left of the room in world space
 	Vector2 centerPos;	///<Center of the room in world space

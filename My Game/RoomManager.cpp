@@ -11,6 +11,13 @@
 #include <utility>
 #include "box2d/box2d.h"
 
+// Hash function for Vector2 to use in unordered_set
+struct Vector2Hash {
+	size_t operator()(const Vector2& v) const {
+		return std::hash<int>()(v.x) ^ std::hash<int>()(v.y);
+	}
+} typedef Vector2Hash;
+
 RoomManager::RoomManager(size_t tileSize) {
 	m_fTileSize = (float)tileSize;
 	currentRoom = nullptr;
@@ -88,6 +95,8 @@ bool RoomManager::GenerateFloor() {
 	//Clear up the stuff we don't need anymore
 	deleteGraph(graphStart);
 	graphStart = nullptr;
+
+	currFloor = 1;
 
 	return true;
 }
@@ -269,11 +278,6 @@ bool RoomManager::CreateRooms() {
 
 	//Now all rooms that need to be placed have been placed
 
-	//We also have to do something silly here, don't worry about it
-	for (Room* room : floorRooms) {
-		room->DecrementBounds();
-	}
-
 	//Place hallways
 	createHallways();
 
@@ -372,7 +376,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 				placed->UpdateBoundingBox();
 
 				//We were able to fit the room
-				if (fitRoom(placed, distance)) {
+				if (fitRoomBFS(placed, distance)) {
 					wasPlaced = true;
 					distancesPairs.push_back(pair(placed->topLeft, distance));
 				}
@@ -429,7 +433,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		placed->topLeft = Vector2(midpoint.x - ((placed->m_rWidth / 2) * m_fTileSize), midpoint.y + ((placed->m_rHeight / 2) * m_fTileSize));
 		placed->UpdateBoundingBox();
 
-		if (fitRoom(placed, distance)) {
+		if (fitRoomBFS(placed, distance)) {
 			wasPlaced = true;
 
 			//Calculate the doors I guess?
@@ -476,7 +480,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		placed->UpdateBoundingBox();
 
 				
-		if (fitRoom(placed, distance)) {
+		if (fitRoomBFS(placed, distance)) {
 			wasPlaced = true;
 
 			//Calculate the doors I guess?
@@ -630,6 +634,85 @@ bool RoomManager::fitRoom(Room* room, float& distance) {
 	
 }
 
+//The other fit room function is kind of... bad? It works fine, but sometimes it'll send a room out into the middle of nowhere since it doesn't explore nearby areas that efficiently.
+//So I'll use the BFS from hallways to make this, and hopefully it'll work
+//One thing to note is that this function is less performant, (time and memory wise), but it shouldn't matter too much... probably
+bool RoomManager::fitRoomBFS(Room* room, float& distance) {
+	printf("Starting fit room. Max distance: %f\n", maxRoomDistance);
+	//BFS setup
+	//We want to keep track of the positions already visited (and the distance). The first thing put will always be at a smaller distance then if another thing also visits (just how BFS works)
+    std::queue<std::pair<Vector2, float>> queue;
+    std::unordered_set<Vector2, Vector2Hash> visited;
+
+    //Directions for moving left, right, up, and down
+    std::vector<Vector2> directions = {
+        { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }
+    };
+
+	//Get the start position of the room and push it in at distance of 0, yippee
+    Vector2 start = room->centerPos;
+    queue.push({ start, 0.0f });
+    visited.insert(start);
+
+	//The start bounds (so we get the extents pretty much)
+    BoundingBox bounds = room->GetPlacementBounds();
+	BoundingBox roomExtents = room->GetDirectXBounds();
+
+    while (!queue.empty()) {
+		//Get the first element
+        auto [currentPos, currentDist] = queue.front();
+        queue.pop();
+
+        // Stop searching if the distance exceeds MaxDistance
+        if (currentDist > maxRoomDistance) {
+			printf("we're too far\n");
+            return false;
+        }
+
+        //Update the room's bounding box center (we love moving it around, this way we don't have to fully update it
+		bounds.Center.x = currentPos.x;
+		bounds.Center.y = currentPos.y;
+
+        //Check if the new position does not intersect with any other rooms
+        bool isValid = true;
+        for (Room* otherRoom : floorRooms) {
+			//Don't intersect yourself, thats silly
+			if (room == otherRoom) {
+				continue;
+			}
+			//Oh no it intersects, its not valid
+            if (bounds.Intersects(otherRoom->GetPlacementBounds())) {
+                isValid = false;
+                break;
+            }
+        }
+
+        //If a valid position is found, update the room and return true
+        if (isValid) {
+			printf("Found valid location\n");
+            distance = currentDist;
+			//Update the rooms center position
+			room->topLeft.x = bounds.Center.x - roomExtents.Extents.x;
+			room->topLeft.y = bounds.Center.y + roomExtents.Extents.y;
+			room->UpdateBoundingBox();
+            return true;
+        }
+
+        //Add neighboring tiles to the queue
+        for (const auto& dir : directions) {
+            Vector2 neighbor = currentPos + (dir * m_fTileSize); //Adjust for tile size
+			//If its not already in the queue to be visited, at it
+            if (visited.find(neighbor) == visited.end()) {
+                visited.insert(neighbor);
+                queue.push({ neighbor, currentDist + m_fTileSize });
+            }
+        }
+    }
+
+    //Shouldn't reach this, but if it does return false
+    return false;
+}
+
 //Attempts to find the center position of a to be placed room based off of a door and two rooms
 Vector2 RoomManager::determineRoomPos(Room* source, Vector2 door, Room* destination) {
 	//Now try to get the center position of the next room
@@ -665,7 +748,7 @@ Vector2 RoomManager::determineRoomPos(Room* source, Vector2 door, Room* destinat
 bool RoomManager::doesCollide(Room* room) {
 	for (Room* rm : floorRooms) {
 		//If they collide return true
-		if (rm->GetDirectXBounds().Intersects(room->GetDirectXBounds())) {
+		if (rm->GetPlacementBounds().Intersects(room->GetPlacementBounds())) {
 			return true;
 		}
 	}
@@ -849,6 +932,14 @@ Hallway* RoomManager::getPath(Vector2& pos) {
 	return nullptr;
 }
 
+//Start the boss and teleport the player... maybe
+void RoomManager::startBoss() {
+	printf("start boss!\n");
+}
+
+//Start the next floor and teleport the player
+void RoomManager::nextFloor() {
+}
 
 
 

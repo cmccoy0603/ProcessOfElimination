@@ -44,7 +44,6 @@ public:
 	void clear();
 	void startBoss(eGameObjects type, Vector2& pos);
 	void startWave(Room* room);
-	eGameObjects getRandomEnemy();
 	void enemyDeath();
 	void bossDeath();
 

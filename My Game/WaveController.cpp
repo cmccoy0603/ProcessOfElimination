@@ -24,35 +24,20 @@ void WaveController::clear() {
 }
 
 void WaveController::initializeMap() {
-	enemyPriceMap.emplace(eGameObjects::SnakeEnemy, 10);
+	enemyPriceMap.emplace(eGameObjects::SnakeEnemy, 20);
 	enemyPriceMap.emplace(eGameObjects::SniperEnemy, 15);
 	enemyPriceMap.emplace(eGameObjects::MachineGunner, 15);
 	enemyPriceMap.emplace(eGameObjects::Roach, 5);
+	enemyPriceMap.emplace(eGameObjects::Rat, 10);
 
-	easyWeights.emplace(eGameObjects::SnakeEnemy, 10);
-	easyWeights.emplace(eGameObjects::SniperEnemy, 10);
-	easyWeights.emplace(eGameObjects::MachineGunner, 5);
-	easyWeights.emplace(eGameObjects::Roach, 75);
+	easyWeights.emplace(eGameObjects::Roach, 60);
+	easyWeights.emplace(eGameObjects::Rat, 45);
 
-	normalWeights.emplace(eGameObjects::SnakeEnemy, 25);
-	normalWeights.emplace(eGameObjects::SniperEnemy, 25);
-	normalWeights.emplace(eGameObjects::MachineGunner, 25);
-	normalWeights.emplace(eGameObjects::Roach, 25);
-}
-
-eGameObjects WaveController::getRandomEnemy() {
-	enemyType = m_pRandom->randn(0,2);
-	switch (enemyType) {
-	case 0:
-		return eGameObjects::SnakeEnemy;
-		break;
-	case 1:
-		return eGameObjects::SniperEnemy;
-		break;
-	case 2:
-		return eGameObjects::MachineGunner;
-		break;
-	}
+	normalWeights.emplace(eGameObjects::SnakeEnemy, 20);
+	normalWeights.emplace(eGameObjects::SniperEnemy, 20);
+	normalWeights.emplace(eGameObjects::MachineGunner, 20);
+	normalWeights.emplace(eGameObjects::Roach, 20);
+	normalWeights.emplace(eGameObjects::Rat, 20);
 }
 
 eGameObjects WaveController::weightedRandomEnemy() {
@@ -82,6 +67,10 @@ eGameObjects WaveController::weightedRandomEnemy() {
 }
 
 std::vector<eGameObjects> WaveController::enemiesToSpawn() {
+	//The first room will always just be some rats
+	if (numRoomsExplored == 1) {
+		return { eGameObjects::Roach, eGameObjects::Roach };
+	}
 	int budget = waveCost;
 	std::vector<eGameObjects> enemies;
 
@@ -112,7 +101,7 @@ void WaveController::startWave(Room* room) {
 
 	//We want a ramping difficulty as the player goes through more rooms (so at first its quite a bit easier
 	//So we actually want to be a little more manual here. So actually
-	level = numRoomsExplored < 4 ? difficultyLevel::EASY : difficultyLevel::REGULAR;
+	level = numRoomsExplored <= 4 ? difficultyLevel::EASY : difficultyLevel::REGULAR;
 	int largeRoomOffset = 0;
 	switch (level)
 	{

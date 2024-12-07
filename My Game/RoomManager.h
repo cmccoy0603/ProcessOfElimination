@@ -39,6 +39,10 @@ public:
 	Hallway* activePath = nullptr;
 	Hallway* getPath(Vector2& pos);
 
+	//Stuff to handle changing of floors
+	void startBoss();
+	void nextFloor();
+
 	void MakeGraph();
 	void printGraph(RoomNode* start);
 	void printGraphDFS(RoomNode* node, unordered_set<RoomNode*>& visited);
@@ -51,8 +55,9 @@ public:
 private:
 	const float minRoomDistance = 192.0f;
 	const float fitRoomDistance = 64.0f;
-	const float maxRoomDistance = 800.0f;
+	const float maxRoomDistance = 1800.0f;
 	int numRooms = 0;		///<Number of rooms on the map
+	int currFloor;
 	float mapSize;
 	float m_fTileSize = 0.0f; ///< Tile width and height.
 	unordered_set<RoomNode*> placedRooms;	///<Stores all of the nodes from the graph that have already been placed
@@ -63,6 +68,7 @@ private:
 	void onRoomEnter();		///<What should happen when a room is entered
 	bool placeRoom(Room* source, RoomNode* destination);	///<Tries to place a destination room connected to the source room. Returns if it was successful
 	bool fitRoom(Room* room, float& distance);		///<Attempts to fit a room into the map and returns the distance to the placed room
+	bool fitRoomBFS(Room* room, float& distance);
 	bool doesCollide(Room* room);	///<Sees if the given room collides with any other room placed
 	Vector2 determineRoomPos(Room* source, Vector2 door, Room* destination);	///<Attempts to get the original center position of a room
 	void createHallways();	///<Creates the hallways between rooms based off of the door connections

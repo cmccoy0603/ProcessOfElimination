@@ -16,6 +16,9 @@ public:
     float lifeTime;
     bool isPiercing = false;
 
+    std::function<void(Projectile*)> particleEmitter = nullptr;
+    float emitTime = 0;
+
     void SetVelocity(Vector2 vel);
 
     void createShape();

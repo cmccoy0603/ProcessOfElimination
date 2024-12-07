@@ -168,9 +168,11 @@
     <ClCompile Include="AbstractEnemy.cpp" />
     <ClCompile Include="AbstractWeapon.cpp" />
     <ClCompile Include="AudioManager.cpp" />
+    <ClCompile Include="BasicRat.cpp" />
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="BigBattery.cpp" />
+    <ClCompile Include="BossTeleporter.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="Common.cpp" />
@@ -217,9 +219,11 @@
     <ClInclude Include="AbstractEnemy.h" />
     <ClInclude Include="AbstractWeapon.h" />
     <ClInclude Include="AudioManager.h" />
+    <ClInclude Include="BasicRat.h" />
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="BigBattery.h" />
+    <ClInclude Include="BossTeleporter.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="Chest.h" />
     <ClInclude Include="Common.h" />

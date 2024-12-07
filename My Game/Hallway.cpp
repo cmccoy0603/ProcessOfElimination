@@ -378,6 +378,95 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 		b2Segment segmentLineTwo = { activeLineTwoStart, activeLineTwoEnd };
 		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
 	}
+
+	//We also have to make more line segments to prevent the player from leaving the bounds. So... yeah...These need to be done oddly
+	//Get the first and lest segment and get their edges (based off if the edge is left, right, top, or bottom
+	LSpriteDesc2D firstSeg = hallwayTiles.at(0);
+	LSpriteDesc2D lastSeg = hallwayTiles.at(hallwayTiles.size() - 1);
+	//Then get the edges of the doorway (based on the same)
+	roomEdges startEdge = roomOne->edgeMap[posOne];
+	roomEdges endEdge = roomTwo->edgeMap[posTwo];
+
+	//Get the positions that we can change
+	Vector2 firstPosOne;
+	Vector2 firstPosTwo;
+	Vector2 lastPosOne;
+	Vector2 lastPosTwo;
+
+	//Also get the positions for the tiles
+	Vector2 firstEdgeFirst;
+	Vector2 secondEdgeFirst;
+	Vector2 firstEdgeEnd;
+	Vector2 secondEdgeEnd;
+
+	float t = m_pRoomManager->getTileSize();
+
+	//Handle the first segment
+	if (startEdge == roomEdges::TOP || startEdge == roomEdges::BOTTOM) {
+		firstPosOne = Vector2(startPos.x - (t * 3), startPos.y);
+		firstPosTwo = Vector2(startPos.x + (t * 3), startPos.y);
+
+		//The left edge
+		firstEdgeFirst = Vector2(firstSeg.m_vPos.x - halfWidth, firstSeg.m_vPos.y);
+		//The firght edge
+		secondEdgeFirst = Vector2(firstSeg.m_vPos.x + halfWidth, firstSeg.m_vPos.y);
+	}
+	else {
+		firstPosOne = Vector2(startPos.x, startPos.y - (t * 3));
+		firstPosTwo = Vector2(startPos.x, startPos.y + (t * 3));
+
+		//The bottom edge
+		firstEdgeFirst = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y - halfWidth);
+		//The top edge
+		secondEdgeFirst = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y + halfWidth);
+	}
+
+	//Handle the second segment
+	if (endEdge == roomEdges::TOP || endEdge == roomEdges::BOTTOM) {
+		lastPosOne = Vector2(endPos.x - (t * 3), endPos.y);
+		lastPosOne = Vector2(endPos.x + (t * 3), endPos.y);
+
+		//The left edge
+		firstEdgeEnd = Vector2(firstSeg.m_vPos.x - halfWidth, firstSeg.m_vPos.y);
+		//The firght edge
+		secondEdgeEnd = Vector2(firstSeg.m_vPos.x + halfWidth, firstSeg.m_vPos.y);
+	}
+	else {
+		lastPosOne = Vector2(endPos.x, endPos.y - (t * 3));
+		lastPosOne = Vector2(endPos.x, endPos.y + (t * 3));
+
+		//The bottom edge
+		firstEdgeEnd = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y - halfWidth);
+		//The top edge
+		secondEdgeEnd = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y + halfWidth);
+	}
+	
+	//Then make a segment to fill that up
+	b2BodyDef segmentDef = b2DefaultBodyDef();
+	b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
+
+	b2ShapeDef segmentShape = b2DefaultShapeDef();
+	segmentShape.filter.categoryBits = collisionTypes::Environment;
+
+	/*
+	//Create the 1-1 first segment
+	b2Segment segmentLineOne = { {firstPosOne.x, firstPosOne.y}, {firstEdgeFirst.x, firstEdgeFirst.y} };
+	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+
+	//Create the 2-2 first segment
+	b2Segment segmentLineTwo = { {firstPosTwo.x, firstPosTwo.y}, {secondEdgeFirst.x, firstEdgeFirst.y} };
+	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+
+	//Create the 1-1 end segment
+	b2Segment segmentLineThree = { {lastPosOne.x, lastPosOne.y}, {firstEdgeEnd.x, firstEdgeEnd.y} };
+	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineThree));
+
+	//Create the 2-2 end segment
+	b2Segment segmentLineFour = { {lastPosTwo.x, lastPosTwo.y}, {secondEdgeEnd.x, firstEdgeEnd.y} };
+	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineFour));
+	*/
+
+
 }
 
 //Gets the shortest path by using a BFS. Yeah

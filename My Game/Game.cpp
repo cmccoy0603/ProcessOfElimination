@@ -142,7 +142,7 @@ void CGame::KeyboardHandler(){
        m_pObjectManager->create(eGameObjects::SniperEnemy, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
 
   if (m_pKeyboard->TriggerDown('B'))
-      m_pObjectManager->create(eGameObjects::Rat_Boss, *(m_pTileManager->getFloorPos()));
+      m_pObjectManager->create(eGameObjects::Rat_Boss, *(m_pRoomManager->GetCurrentRoom()->getFloorPos()));
 
   if (m_pKeyboard->TriggerDown('M'))
       *m_scrapAmt += 20;

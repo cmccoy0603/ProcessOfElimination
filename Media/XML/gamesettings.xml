@@ -43,6 +43,10 @@
   <sprite name="blue_shot" file="blue_shot.png"/>
   <sprite name="splat" file="splat" ext ="png" frames="3"/>
   <sprite name="splat_fragment" file="splat_fragment" ext ="png" frames="3"/>
+  <sprite name="frog" file="frog.png"/>
+  <sprite name="rad_frog" file="radioactiveFrog.png"/>
+  <sprite name="mucus" file="mucus.png"/>
+  <sprite name="teleport_tile" file="teleporter.png"/>
   </sprites>
 
   <!-- sound -->

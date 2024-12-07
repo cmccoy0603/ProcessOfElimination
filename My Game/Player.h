@@ -75,7 +75,7 @@ public:
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }
     void ChangeHeldWeapon(int slot);
 
-    void DecreaseEnergy(float amt);
+    bool DecreaseEnergy(float amt);     ///<Returns true if it was able, or false if the player doesn't have enough energy
 
     void move(); 
     void CollisionResponse(CObject*);

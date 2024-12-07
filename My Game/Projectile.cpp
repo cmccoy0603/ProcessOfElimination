@@ -45,6 +45,10 @@ void Projectile::move() {
         onDeath();
     }
 
+    if (particleEmitter != nullptr) {
+        particleEmitter(this);
+    }
+
     CObject::move();
 }
 

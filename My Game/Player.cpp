@@ -12,6 +12,7 @@
 #include "PelletGun.h"
 #include "BurstRifle.h"
 #include "Common.h"
+#include "UIManager.h"
 
 Player::Player(const Vector2& pos) :
     LivingEntity(100, 00, m_speed, pos, eSprite::Player) {  // Pass Snake_head as the sprite for the head
@@ -75,11 +76,10 @@ void Player::move() {
         moveDirection.Normalize();
     }
 
-    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown && energy >= 5) {
+    if (m_pKeyboard->TriggerDown(VK_SPACE) && dashTimer >= dashCooldown && DecreaseEnergy(5)) {
         dashing = true;
         dashTimer = 0.0;
         m_pAudio->play(eSound::Dash, Vector2::Zero, 0.5);
-        DecreaseEnergy(5);
         startInvuln();
     }
 
@@ -156,21 +156,7 @@ void Player::Shoot() {
 */
 
 void Player::CollisionResponse(CObject* obj) {
-    if (isDead()) {
-        return;
-    }
-    if (Projectile* proj = dynamic_cast<Projectile*>(obj); proj && proj->team != team) {
-        if (energy > 0) {
-            takeDamage(proj->m_damage / 2);
-            DecreaseEnergy(10);
-        }
-        else {
-            takeDamage(proj->m_damage);
-        }
-    }
-    else {
-        LivingEntity::CollisionResponse(obj);
-    }
+    LivingEntity::CollisionResponse(obj);
 }
 
 void Player::takeDamage(float amt) {
@@ -178,7 +164,14 @@ void Player::takeDamage(float amt) {
         iFrame = true;
         iFrameTimer = 0;
         startInvuln();
-        LivingEntity::takeDamage(amt);
+        //Decrease damage taken if the player has energy
+        if (DecreaseEnergy(10)) {
+            LivingEntity::takeDamage(amt / 2);
+        }
+        else {
+            LivingEntity::takeDamage(amt);
+        }
+        
     }
     
 }
@@ -248,8 +241,17 @@ void Player::Teleport(Vector2 pos) {
     b2Body_SetTransform(bodyId, b2Pos, rot);
 }
 
-void Player::DecreaseEnergy(float amt) {
+bool Player::DecreaseEnergy(float amt) {
+    //Unable to decrease energy
+    if (energy - (amt*energyModifier) < 0) {
+        //Shake the energy bar a little
+        m_pUIManager->isShaking = true;
+        m_pUIManager->shakeTime = 0.5f;
+        m_pUIManager->shakeAmplitude = 1.5f;
+        return false;
+    }
     energy = std::fmax(0, energy - (amt * energyModifier));
+    return true;
 }
 
 void Player::startInvuln() {
