@@ -64,6 +64,8 @@ void CGame::Initialize(){
   m_eGameState = GameState::Menu;
   CCommon::InitGameState(&m_eGameState); // Initialize the static pointer
 
+  volumeLevel = 0.5f; // Default to 50%
+
   //m_eGameState = GameState::Menu; // Initialize game state to Menu
   //m_pGameState = &m_eGameState; // Set the pointer in CCommon
 
@@ -166,31 +168,22 @@ void CGame::DisplayPos() {
 void CGame::RenderMenu() {
     m_pRenderer->BeginFrame(); // Required before rendering
 
-    
-
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
-
-
 
     // Display menu title
     const std::wstring title1 = L"King Mecha-Cobra";
     m_pRenderer->DrawScreenTextScaled(title1.c_str(), Vector2(m_nWinWidth / 2 - 247, m_nWinHeight / 4 + 2), 2, Colors::Black);
 
-    // Display menu title
     const std::wstring title = L"King Mecha-Cobra";
     m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
-
 
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
     m_pRenderer->DrawScreenTextScaled(playText.c_str(), Vector2(m_nWinWidth / 2 - 147, m_nWinHeight / 2 + 2), 1, Colors::Black);
 
-    // Display play button instructions
     const std::wstring playText1 = L"Press Enter to Play";
     m_pRenderer->DrawScreenTextScaled(playText1.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2), 1, Colors::White);
-
-    //m_pRenderer->DrawBox(Vector2(0, 0), 100);
 
     m_pRenderer->EndFrame(); // Required after rendering
 }
@@ -245,13 +238,11 @@ void CGame::RenderVictory() {
 void CGame::RenderPause() {
     m_pRenderer->BeginFrame(); // Required before rendering
 
-    
-
     // Display "Paused" text
     const std::wstring pausedText = L"PAUSED";
     m_pRenderer->DrawScreenTextScaled(
         pausedText.c_str(),
-        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 - 50),
+        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 - 100),
         2.0f,
         Colors::Black
     );
@@ -260,10 +251,24 @@ void CGame::RenderPause() {
     const std::wstring resumeText = L"Press ESC to Resume";
     m_pRenderer->DrawScreenTextScaled(
         resumeText.c_str(),
-        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 60),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 20),
         1.0f,
         Colors::Black
     );
+
+    // Volume control instructions
+    const std::wstring volumeText = L"Volume: Up/Down Arrow Keys";
+    m_pRenderer->DrawScreenTextScaled(volumeText.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 60),
+        0.75f,
+        Colors::Black);
+
+    // Display current volume
+    const std::wstring volumeDisplay = L"Current Volume: " + std::to_wstring(static_cast<int>(volumeLevel * 100)) + L"%";
+    m_pRenderer->DrawScreenTextScaled(volumeDisplay.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 100),
+        0.75f,
+        Colors::Black);
 
     m_pRenderer->EndFrame(); // Required after rendering
 }
@@ -331,7 +336,27 @@ void CGame::RenderFrame(){
 
 
 void CGame::ProcessFrame() {
+    
+
+
     KeyboardHandler(); //handle keyboard input
+
+    // Volume control for menus and pause state
+    if (m_eGameState == GameState::Menu || m_eGameState == GameState::Paused) {
+        // Increase volume
+        if (m_pKeyboard->TriggerDown(VK_UP)) {
+            volumeLevel = std::clamp(volumeLevel + 0.1f, 0.0f, 1.0f);
+            m_pAudio->setVolume(eSound::Background_music, volumeLevel);
+            std::cout << "Volume increased to: " << volumeLevel << std::endl;
+        }
+
+        // Decrease volume
+        if (m_pKeyboard->TriggerDown(VK_DOWN)) {
+            volumeLevel = std::clamp(volumeLevel - 0.1f, 0.0f, 1.0f);
+            m_pAudio->setVolume(eSound::Background_music, volumeLevel);
+            std::cout << "Volume decreased to: " << volumeLevel << std::endl;
+        }
+    }
 
     if (m_eGameState == GameState::Menu) {
         RenderMenu(); // Render the main menu
@@ -345,7 +370,6 @@ void CGame::ProcessFrame() {
         //m_pAudio->play(eSound::Background_music, true);
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Paused;
-
             m_pAudio->stop(eSound::Background_music); // Stop background music when paused
             return;
         }
@@ -367,8 +391,8 @@ void CGame::ProcessFrame() {
         // Unpause on Escape
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Playing;
-
-           m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+           //m_pAudio->mute();
+           m_pAudio->loop(eSound::Background_music);  // or use loop() if you prefer
         }
     }
     else if (m_eGameState == GameState::GameOver) {

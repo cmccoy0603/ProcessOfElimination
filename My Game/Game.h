@@ -24,6 +24,7 @@ class CGame:
   public LComponent, 
   public LWindow,
   public CCommon{ 
+  float volumeLevel;
 
   private:
     void BeginGame(); ///< Begin playing the game.
