@@ -16,7 +16,7 @@ TestEnemy::TestEnemy(const Vector2& pos)
     */
 
     //Add radial shoot
-    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 400, 8, 6, this);
+    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 400, 8, 6, 0, this);
     //radialBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     //behaviors.push_back(radialBehavior);
 

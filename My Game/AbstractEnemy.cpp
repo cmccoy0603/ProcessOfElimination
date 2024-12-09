@@ -38,7 +38,7 @@ void AbstractEnemy::createShape() {
 
 void AbstractEnemy::onDeath() {
 
-    dropstuff(2);
+    dropstuff(1);
 
    
     //Burst
@@ -104,14 +104,18 @@ void AbstractEnemy::dropBattery() {
 void AbstractEnemy::dropstuff(int count) {
     for (int i = 0; i < count; i++) {
 
-        if (rand() % 10 <= 2) {
+        int rand = m_pRandom->randn(1, 100);
+
+        if (rand <= 2) {
             contents.push_back(eGameObjects::SpeedUp);
         }
-        else if (rand() % 10 <= 3) {
-            dropHealth();
+        //~8 percent chance of an enemy dropping a battery
+        else if (rand <= 10) {
+            dropBattery();
         }
-        else {
-			dropBattery();
+        //~10% change of an enemy dropping a health pickup
+        else if (rand <= 20){
+			dropHealth();
         }
     }
     dropScrap();

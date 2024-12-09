@@ -153,10 +153,11 @@ class RadialShoot :
     public ShootBehavior {
 
 public:
-    RadialShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    RadialShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, int offset, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
     int numShots;
+    int startOffset;
 }; //Radial Shoot Behavior
 
 

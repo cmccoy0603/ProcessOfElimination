@@ -1,14 +1,17 @@
 #include "RoomManager.h"
 #include "Room.h"
+#include "BossRoom.h"
 #include "Player.h"
 #include "TileManager.h"
 #include <queue>
 #include <stack>
 #include "ObjectManager.h"
+#include "WaveController.h"
 #include <Random.h>
 #include <string>
 #include <limits>
 #include <utility>
+#include <Sound.h>
 #include "box2d/box2d.h"
 
 // Hash function for Vector2 to use in unordered_set
@@ -58,6 +61,7 @@ void RoomManager::clear() {
 	floorHallways.clear();
 	graphStart = nullptr;
 	currentRoom = nullptr;
+	activePath = nullptr;
 	numRooms = 0;
 }
 
@@ -91,6 +95,11 @@ bool RoomManager::GenerateFloor() {
 
 	//Set the current room the player is in to the start room
 	SetCurrentRoom(start);
+
+	//And teleport the player (we don't need to do this for the first floor, but for every other floor
+	if (m_pPlayer) {
+		m_pPlayer->Teleport(start->centerPos);
+	}
 
 	//Clear up the stuff we don't need anymore
 	deleteGraph(graphStart);
@@ -838,7 +847,7 @@ Room* RoomManager::generateRoom(roomTypes type, Vector2& pos) {
 		textFile = "Media\\Maps\\rooms\\large_room.txt";
 		break;
 	case roomTypes::BOSS:
-		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		textFile = "Media\\Maps\\rooms\\boss_room.txt";
 		break;
 	default:
 		break;
@@ -874,7 +883,7 @@ Room* RoomManager::generateRoom(roomTypes type) {
 		textFile = "Media\\Maps\\rooms\\large_room.txt";
 		break;
 	case roomTypes::BOSS:
-		textFile = "Media\\Maps\\rooms\\normal_room.txt";
+		textFile = "Media\\Maps\\rooms\\boss_room.txt";
 		break;
 	default:
 		break;
@@ -918,6 +927,8 @@ Vector2 RoomManager::GetRandomDoor(Room* room) {
 }
 
 void RoomManager::OnRoomClear() {
+	//Play a fun jingle
+	m_pAudio->play(eSound::RoomClear);
 	currentRoom->OpenUpFBI();
 }
 
@@ -935,12 +946,81 @@ Hallway* RoomManager::getPath(Vector2& pos) {
 //Start the boss and teleport the player... maybe
 void RoomManager::startBoss() {
 	printf("start boss!\n");
+	//We also need to delete every physics object (and goop and barrels) except for the player. This is uh... wack
+	m_pObjectManager->isBoss = true;
+	m_pObjectManager->clearObjects();
+}
+
+//This is to make sure things are synced up. This finishes making the boss
+void RoomManager::finalizeBoss() {
+	printf("Finalizing bosses!\n");
+	//So we want to clear the current map (maybe go to a loading screen but idk)
+	clear();
+
+	//Then we want to spawn a boss room (based off of currLevel)
+	BossRoom* bossRoom = nullptr;
+	switch (currFloor) {
+	case 1:
+		bossRoom = new BossRoom("Media\\Maps\\rooms\\rat_boss_room.txt", eGameObjects::Rat_Boss);
+		break;
+	case 2:
+		bossRoom = new BossRoom("Media\\Maps\\rooms\\tube_boss_room.txt", eGameObjects::TubeBoss);
+		break;
+	default:
+		bossRoom = new BossRoom("Media\\Maps\\rooms\\rat_boss_room.txt", eGameObjects::Rat_Boss);
+	}
+
+	//We have the room so we have to do all of the silly room stuff
+	bossRoom->topLeft = m_vWinCenter;
+	bossRoom->UpdateBoundingBox();
+	bossRoom->FinalizeRoom();
+
+	//Push it back
+	floorRooms.push_back(bossRoom);
+
+	//Update the dimensions of the floor
+	getFloorSize();
+
+	//Update the map center via the room bounds
+	mapCenter.x = (m_greatestX - m_smallestX) / 2.0f;
+	mapCenter.y = (m_greatestY - m_smallestY) / 2.0f;
+
+
+	//Set the current room the player is in to the start room
+	SetCurrentRoom(bossRoom);
+
+	//Also teleport the player to the room
+	m_pPlayer->Teleport(bossRoom->playerSpawnPos);
+	//Spawn the boss
+	m_pWaveController->startBoss(bossRoom->bossType, bossRoom->bossSpawnPos);
 }
 
 //Start the next floor and teleport the player
 void RoomManager::nextFloor() {
+	//Increment the floor we're on
+	int tempFloor = currFloor + 1;
+
+	//If we're on floor three, end the game instead
+	if (tempFloor == 3) {
+		SetGameState(GameState::Victory);
+	}
+
+	printf("start floor gen!\n");
+	//We also need to delete every physics object (and goop and barrels) except for the player. This is uh... wack
+	m_pObjectManager->isBoss = false;
+	m_pObjectManager->clearObjects();
 }
 
+void RoomManager::finalizeFloor() {
+	//Increment the floor we're on
+	int tempFloor = currFloor + 1;
+
+	//And make a new floor
+	GenerateFloor();
+
+	currFloor = tempFloor;
+
+}
 
 
 

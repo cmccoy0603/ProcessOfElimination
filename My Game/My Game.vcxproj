@@ -172,12 +172,15 @@
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="BigBattery.cpp" />
+    <ClCompile Include="Bird.cpp" />
+    <ClCompile Include="BossRoom.cpp" />
     <ClCompile Include="BossTeleporter.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="DamageUp.cpp" />
+    <ClCompile Include="ExplosiveFrog.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
@@ -210,6 +213,7 @@
     <ClCompile Include="SpeedUp.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TileManager.cpp" />
+    <ClCompile Include="TubeBoss.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="WallShape.cpp" />
     <ClCompile Include="WaveController.cpp" />
@@ -223,12 +227,15 @@
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="BigBattery.h" />
+    <ClInclude Include="Bird.h" />
+    <ClInclude Include="BossRoom.h" />
     <ClInclude Include="BossTeleporter.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="Chest.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="DamageUp.h" />
+    <ClInclude Include="ExplosiveFrog.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="Hallway.h" />
     <ClInclude Include="ExplosiveBarrel.h" />
@@ -262,6 +269,7 @@
     <ClInclude Include="SpeedUp.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />
+    <ClInclude Include="TubeBoss.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="WallShape.h" />
     <ClInclude Include="WaveController.h" />

@@ -16,7 +16,7 @@ RatBoss::RatBoss(const Vector2& pos)
 
 
      //Add radial shoot
-    radialBehavior = new RadialShoot(3.0, 1.0, 375, 10, 6, this);
+    radialBehavior = new RadialShoot(3.0, 1.0, 375, 10, 6, 0, this);
    
 
     //Add shotgun shoot

@@ -29,15 +29,31 @@ void WaveController::initializeMap() {
 	enemyPriceMap.emplace(eGameObjects::MachineGunner, 15);
 	enemyPriceMap.emplace(eGameObjects::Roach, 5);
 	enemyPriceMap.emplace(eGameObjects::Rat, 10);
+	enemyPriceMap.emplace(eGameObjects::Bird, 45);
+	enemyPriceMap.emplace(eGameObjects::RadFrog, 15);
 
 	easyWeights.emplace(eGameObjects::Roach, 60);
 	easyWeights.emplace(eGameObjects::Rat, 45);
 
-	normalWeights.emplace(eGameObjects::SnakeEnemy, 20);
-	normalWeights.emplace(eGameObjects::SniperEnemy, 20);
-	normalWeights.emplace(eGameObjects::MachineGunner, 20);
+	normalWeights.emplace(eGameObjects::SnakeEnemy, 15);
+	normalWeights.emplace(eGameObjects::SniperEnemy, 15);
+	normalWeights.emplace(eGameObjects::MachineGunner, 10);
 	normalWeights.emplace(eGameObjects::Roach, 20);
-	normalWeights.emplace(eGameObjects::Rat, 20);
+	normalWeights.emplace(eGameObjects::Rat, 35);
+
+	hardWeights.emplace(eGameObjects::SnakeEnemy, 25);
+	hardWeights.emplace(eGameObjects::SniperEnemy, 25);
+	hardWeights.emplace(eGameObjects::MachineGunner, 25);
+	hardWeights.emplace(eGameObjects::Roach, 10);
+	hardWeights.emplace(eGameObjects::Rat, 25);
+	hardWeights.emplace(eGameObjects::Bird, 15);
+	hardWeights.emplace(eGameObjects::RadFrog, 20);
+
+	bossWeights.emplace(eGameObjects::SnakeEnemy, 25);
+	bossWeights.emplace(eGameObjects::MachineGunner, 10);
+	bossWeights.emplace(eGameObjects::Roach, 25);
+	bossWeights.emplace(eGameObjects::Rat, 25);
+	bossWeights.emplace(eGameObjects::RadFrog, 15);
 }
 
 eGameObjects WaveController::weightedRandomEnemy() {
@@ -45,7 +61,19 @@ eGameObjects WaveController::weightedRandomEnemy() {
 	int totalWeight = 0;
 
 	//Which weight map to use
-	const std::unordered_map<eGameObjects, int>& enemyWeights = level == difficultyLevel::EASY ? easyWeights : normalWeights;
+	std::unordered_map<eGameObjects, int> enemyWeights;
+	if (level == difficultyLevel::EASY) {
+		enemyWeights = easyWeights;
+	}
+	if (level == difficultyLevel::REGULAR) {
+		enemyWeights = normalWeights;
+	}
+	if (level == difficultyLevel::HARD) {
+		enemyWeights = hardWeights;
+	}
+	if (level == difficultyLevel::BOSSDIFFICULTY) {
+		enemyWeights = bossWeights;
+	}
 
 	for (const auto& [_, weight] : enemyWeights) {
 		totalWeight += weight;
@@ -69,10 +97,39 @@ eGameObjects WaveController::weightedRandomEnemy() {
 std::vector<eGameObjects> WaveController::enemiesToSpawn() {
 	//The first room will always just be some rats
 	if (numRoomsExplored == 1) {
-		return { eGameObjects::Roach, eGameObjects::Roach };
+		//If it happens to be a big room
+		if (waveCost == 30) {
+			return { eGameObjects::RadFrog, eGameObjects::Roach, eGameObjects::Roach, eGameObjects::Roach };
+		}
+		else {
+			return { eGameObjects::RadFrog, eGameObjects::Roach };
+		}
+		
 	}
 	int budget = waveCost;
 	std::vector<eGameObjects> enemies;
+
+	// Continue picking enemies until the budget is exhausted
+	while (budget > 0) {
+		eGameObjects chosenEnemy = weightedRandomEnemy();
+		int cost = enemyPriceMap.at(chosenEnemy);
+
+		// Add the chosen enemy if it fits the remaining budget
+		if (cost <= budget) {
+			enemies.push_back(chosenEnemy);
+			budget -= cost;
+		}
+	}
+
+	return enemies;
+}
+
+//This function is purely called by the tube boss, to get its minions based off of a budget
+std::vector<eGameObjects> WaveController::enemiesToSpawn(int cost) {
+	//The first room will always just be some rats
+	int budget = cost;
+	std::vector<eGameObjects> enemies;
+	level = difficultyLevel::BOSSDIFFICULTY;
 
 	// Continue picking enemies until the budget is exhausted
 	while (budget > 0) {
@@ -102,6 +159,9 @@ void WaveController::startWave(Room* room) {
 	//We want a ramping difficulty as the player goes through more rooms (so at first its quite a bit easier
 	//So we actually want to be a little more manual here. So actually
 	level = numRoomsExplored <= 4 ? difficultyLevel::EASY : difficultyLevel::REGULAR;
+	if (numRoomsExplored >= 15) {
+		level = difficultyLevel::HARD;
+	}
 	int largeRoomOffset = 0;
 	switch (level)
 	{
@@ -112,6 +172,10 @@ void WaveController::startWave(Room* room) {
 		case NORMAL:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 40 : 0;
 			waveCost = std::min(120, (numRoomsExplored * 15));
+			break;
+		case HARD:
+			largeRoomOffset = room->type == roomTypes::LARGE ? 60 : 0;
+			waveCost = std::min(180, (numRoomsExplored * 15));
 			break;
 		default:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 40 : 0;
@@ -139,7 +203,7 @@ void WaveController::startBoss(eGameObjects type, Vector2& pos) {
 	m_pPlayer->rechargeEnergy();
 
 
-	m_pObjectManager->create(eGameObjects::Rat_Boss, pos);
+	m_pObjectManager->create(type, pos);
 	bossCount++;
 	bossActive = true;
 }
@@ -150,6 +214,7 @@ void WaveController::waveSpawn() {
 		m_pRoomManager->OnRoomClear();
 	}
 	currWave--;
+	enemyCount = 0;	///<Do this incase some things get messed up
 	if (!waveActive) {
 		return;
 	}
@@ -179,6 +244,6 @@ void WaveController::enemyDeath() {
 void WaveController::bossDeath() {
 	bossCount--;
 	if (bossCount <= 0) {
-		SetGameState(GameState::Victory);
+		m_pRoomManager->OnRoomClear();
 	}
 }

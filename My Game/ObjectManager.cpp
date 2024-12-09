@@ -20,9 +20,12 @@
 #include "ParticleManager.h"
 #include "Roach.h"
 #include "BasicRat.h"
+#include "Bird.h"
 #include "Particle.h"
 #include "ParticleEngine.h"
 #include "BossTeleporter.h"
+#include "ExplosiveFrog.h"
+#include "TubeBoss.h"
 
 CObjectManager::CObjectManager() {
 
@@ -37,6 +40,17 @@ CObjectManager::~CObjectManager() {
     }
 
 } //destructor
+
+void CObjectManager::clearObjects() {
+    //Kill every object
+    for (auto const& obj : m_stdObjectList) {
+        if (obj == m_pPlayer) continue;
+        obj->kill();
+    }
+
+    //Set changed = true for later
+    changed = true;
+}
 
 CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
     CObject* obj = nullptr;
@@ -63,6 +77,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Rat_Boss:
             obj = new RatBoss(v);
             obj->createShape();
+            currBoss = (AbstractBoss*)obj;
             break;
         case eGameObjects::Scrap:
             obj = new CurrencyDrop(v);
@@ -85,6 +100,19 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::Rat:
             obj = new BasicRat(v);
             obj->createShape();
+            break;
+        case eGameObjects::RadFrog:
+            obj = new ExplosiveFrog(v);
+            obj->createShape();
+            break;
+        case eGameObjects::Bird:
+            obj = new Bird(v);
+            obj->createShape();
+            break;
+        case eGameObjects::TubeBoss:
+            obj = new TubeBoss(v);
+            obj->createShape();
+            currBoss = (AbstractBoss*)obj;
             break;
         case eGameObjects::BossTeleporter:
             obj = new BossTeleporter(v);
@@ -146,6 +174,9 @@ CObject* CObjectManager::createDecal(float lifeTime, Vector2& pos, eSprite type)
         case eSprite::Splat:
             obj = new Decal(lifeTime, type, pos);
             obj->m_nCurrentFrame = m_pRandom->randn(0, 2);
+            break;
+        case eSprite::Destroyed_tube:
+            obj = new Decal(lifeTime, type, pos);
             break;
     }
 
@@ -216,6 +247,25 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
             proj->m_fYScale = 1.5f;
             proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::Red);
             break;
+        case projectileTypes::Big:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_fXScale = 2;
+            proj->m_fYScale = 2;
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::DarkRed);
+            break;
+        case projectileTypes::KindaBigNonPiercing:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_fXScale = 1.5f;
+            proj->m_fYScale = 1.5f;
+            proj->m_f4Tint = source->team == SNAKE ? proj->m_f4Tint : XMFLOAT4(Colors::Red);
+            break;
+        case projectileTypes::TubeRadial:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_f4Tint = XMFLOAT4(Colors::Red);
+            proj->m_fXScale = 1.25f;
+            proj->m_fYScale = 1.25f;
+            proj->maxLife = 10.0f;
+            break;
         case projectileTypes::Small:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->m_fXScale = .75f;
@@ -224,6 +274,10 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
         case projectileTypes::Blue:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->m_nSpriteIndex = (UINT)eSprite::BlueShot;
+            break;
+        case projectileTypes::Feather:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_nSpriteIndex = (UINT)eSprite::Feather;
             break;
         default:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
@@ -271,13 +325,21 @@ void CObjectManager::CullDeadObjects() {
                 b2DestroyBody((*i)->bodyId);
             }
 
+            if (*i == currBoss) currBoss = nullptr;           ///<We want to check if the boss dies also
+
             delete* i; //delete object
 
             //Also remove it from the enemy list (we need to stop having so many lists)
             auto itEnemy = std::find(m_enemyList.begin(), m_enemyList.end(), *i);
             if (itEnemy != m_enemyList.end()) {
                 m_enemyList.erase(itEnemy);
-                m_pWaveController->enemyDeath();
+
+                if (currBoss != nullptr) {
+                    currBoss->onMinionDeath();     ///<Sometimes the boss also wants to know when something dies
+                }
+                else {
+                    m_pWaveController->enemyDeath();
+                }
             }
 
             //And finally delete the poiner
@@ -288,6 +350,31 @@ void CObjectManager::CullDeadObjects() {
     } //for
 
 } //CullDeadObjects
+
+//Destroys all terrain shapes
+void CObjectManager::clearTerrain() {
+    for (Hallway* hall : m_pRoomManager->GetAllHallways()) {
+        for (b2ShapeId& body : hall->getShapes()) {
+            b2DestroyShape(body, false);
+        }
+    }
+
+    for (Room* room : m_pRoomManager->GetAllRooms()) {
+        for (b2BodyId& body : room->wallIds) {
+            b2DestroyBody(body);
+        }
+    }
+
+    if (isBoss) {
+        m_pRoomManager->finalizeBoss();
+    }
+    else {
+        m_pRoomManager->finalizeFloor();
+    }
+    
+
+    changed = false;
+}
 
 void CObjectManager::clear() {
 
@@ -342,8 +429,9 @@ void CObjectManager::move() {
     }
 
     //Call move on all objects first to get changes in velocity and the like
-    for (auto const& p : m_stdObjectList)
+    for (auto const& p : m_stdObjectList) {
         p->move();
+    }
 
     //Check to see if the room changed
     for (Room* room : m_pRoomManager->GetAllRooms()) {
@@ -390,6 +478,12 @@ void CObjectManager::move() {
 
     //Clear dead objects after broad phases
     CullDeadObjects();
+
+    //Also be silly and destroy walls and hallways
+    if (changed) {
+        clearTerrain();
+    }
+
 } //move
 
 void CObjectManager::addEnemy(AbstractEnemy* enemy) {

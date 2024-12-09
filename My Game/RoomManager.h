@@ -39,9 +39,13 @@ public:
 	Hallway* activePath = nullptr;
 	Hallway* getPath(Vector2& pos);
 
+	int currFloor;
+
 	//Stuff to handle changing of floors
 	void startBoss();
+	void finalizeBoss();
 	void nextFloor();
+	void finalizeFloor();
 
 	void MakeGraph();
 	void printGraph(RoomNode* start);
@@ -57,7 +61,7 @@ private:
 	const float fitRoomDistance = 64.0f;
 	const float maxRoomDistance = 1800.0f;
 	int numRooms = 0;		///<Number of rooms on the map
-	int currFloor;
+	
 	float mapSize;
 	float m_fTileSize = 0.0f; ///< Tile width and height.
 	unordered_set<RoomNode*> placedRooms;	///<Stores all of the nodes from the graph that have already been placed
