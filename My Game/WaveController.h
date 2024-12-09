@@ -29,6 +29,8 @@ private:
 	std::unordered_map<eGameObjects, int> enemyPriceMap;
 	std::unordered_map<eGameObjects, int> easyWeights;
 	std::unordered_map<eGameObjects, int> normalWeights;
+	std::unordered_map<eGameObjects, int> hardWeights;
+	std::unordered_map<eGameObjects, int> bossWeights;
 
 	float getWaveChance();
 
@@ -46,6 +48,8 @@ public:
 	void startWave(Room* room);
 	void enemyDeath();
 	void bossDeath();
+
+	std::vector<eGameObjects> enemiesToSpawn(int budget);
 
 	void Reset() {
 		currWave = 0;    // Reset wave number to start from the beginning

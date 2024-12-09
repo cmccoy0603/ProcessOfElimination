@@ -12,7 +12,7 @@ public:
     ~AbstractEnemy();
 
     void move();
-    void onDeath();
+    virtual void onDeath();
     void dropScrap();
     void dropBattery();
     void dropstuff(int count);
@@ -27,14 +27,13 @@ protected:
     bool lockRotation = false;
     bool isMelee = false;
     int setcontents = 0;
+    virtual void CollisionResponse(CObject*);
 private:
     vector<eGameObjects> contents;
-
-
-    void CollisionResponse(CObject*);
     bool AIEnabled = true;
     //bool isMelee = false;
     float recuperateTime;
     LEventTimer * recuperateTimer = nullptr; ///< Frame event timer.
+    Vector2 randomNearbyPos();
 
 };

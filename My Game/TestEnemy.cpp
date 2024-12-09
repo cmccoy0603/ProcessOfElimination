@@ -3,7 +3,7 @@
 #include "Player.h"
 
 TestEnemy::TestEnemy(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::Enemy_Snake, 5) {
+    : AbstractEnemy(25, 5, 150, pos, eSprite::Enemy_Snake, 3) {
     m_fXScale = 0.6;
     m_fYScale = 0.6;
 
@@ -16,7 +16,7 @@ TestEnemy::TestEnemy(const Vector2& pos)
     */
 
     //Add radial shoot
-    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 400, 8, 6, this);
+    Behavior* radialBehavior = new RadialShoot(3.0, 1.0, 400, 8, 6, 0, this);
     //radialBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });
     //behaviors.push_back(radialBehavior);
 

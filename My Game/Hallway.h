@@ -15,6 +15,8 @@ public:
     Vector2 hallwayStart;
     Vector2 hallwayEnd;
 
+    vector<b2ShapeId> getShapes() { return hallwayShapes; }
+
     void Draw();
 private:
     Vector2 GetCenter(Vector2 original, roomEdges edge, bool isFirst = true);

@@ -10,3 +10,7 @@ void AbstractBoss::onDeath() {
     dropScrap();
     LivingEntity::onDeath();
 }
+
+void AbstractBoss::onMinionDeath() {
+    return;
+}

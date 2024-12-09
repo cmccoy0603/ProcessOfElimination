@@ -9,6 +9,6 @@ class CurrencyDrop :
     protected:
         void onPickup();
     private:
-        const int scrapConst = 5;
+        const int scrapConst = 1;
 };
 

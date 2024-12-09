@@ -53,10 +53,17 @@ void CRenderer::LoadImages() {
     Load(eSprite::BlueShot, "blue_shot");
     Load(eSprite::Splat, "splat");
     Load(eSprite::Splat_fragment, "splat_fragment");
+    Load(eSprite::Glass_fragment, "glass_fragment");
+    Load(eSprite::Liquid_fragment, "liquid_fragment");
     Load(eSprite::Frog, "frog");
     Load(eSprite::RadFrog, "rad_frog");
     Load(eSprite::Mucus, "mucus");
     Load(eSprite::TeleportTile, "teleport_tile");
+    Load(eSprite::HealthPotion, "health_potion");
+    Load(eSprite::Bird, "bird");
+    Load(eSprite::Feather, "feather");
+    Load(eSprite::Tube, "boss_tube");
+    Load(eSprite::Destroyed_tube, "destroyed_tube");
 
 	EndResourceUpload();
 } //LoadImages

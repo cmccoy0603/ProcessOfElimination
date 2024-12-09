@@ -210,14 +210,15 @@ void LinearShoot::BehaviorAction() {
 
 
 //Radiates from all directions from entity
-RadialShoot::RadialShoot(float period, float delay, float speed, float damage, int numShots, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, damage, self, type) {
+RadialShoot::RadialShoot(float period, float delay, float speed, float damage, int numShots, int offset, AbstractEnemy* self, projectileTypes type) : ShootBehavior(period, delay, speed, damage, self, type) {
 	this->numShots = numShots;
+	startOffset = offset;
 }
 
 void RadialShoot::BehaviorAction() {
 	//Suffer.
 	float degreeBetween = 360.0 / numShots;
-	float degs = 0;
+	float degs = startOffset;
 	Vector2 velocity;
 	for (int i = 0; i < numShots; i++) {
 		float rads = XMConvertToRadians(degs + (degreeBetween * i));

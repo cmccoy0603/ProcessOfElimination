@@ -4,8 +4,7 @@
 #include "ComponentIncludes.h"
 
 HealthPot::HealthPot(const Vector2& pos) :
-    PickupableObject(eSprite::Ball, pos, true, 100, 10) {
-    m_f4Tint = XMFLOAT4(Colors::DarkRed); // Make it green
+    PickupableObject(eSprite::HealthPotion, pos, true, 100, 10) {
     isPulled = false;
 }
 

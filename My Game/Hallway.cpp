@@ -47,7 +47,6 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 	Vector2 endPos = SnapToGrid(GetCenter(posTwo, roomTwo->edgeMap[posTwo]));
 
 	std::vector<Vector2> shortestPath = getShortestPath(startPos, endPos);
-	printf("Path size %i\n", shortestPath.size());
 
 	if (shortestPath.empty()) {
 		return;

@@ -50,6 +50,11 @@
     <ClCompile Include="Roach.cpp" />
     <ClCompile Include="BasicRat.cpp" />
     <ClCompile Include="BossTeleporter.cpp" />
+    <ClCompile Include="BossRoom.cpp" />
+    <ClCompile Include="Bird.cpp" />
+    <ClCompile Include="TubeBoss.cpp" />
+    <ClCompile Include="ExplosiveFrog.cpp" />
+    <ClCompile Include="RapidRifle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -102,8 +107,16 @@
     <ClInclude Include="Roach.h" />
     <ClInclude Include="BasicRat.h" />
     <ClInclude Include="BossTeleporter.h" />
+    <ClInclude Include="BossRoom.h" />
+    <ClInclude Include="Bird.h" />
+    <ClInclude Include="TubeBoss.h" />
+    <ClInclude Include="ExplosiveFrog.h" />
+    <ClInclude Include="RapidRifle.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Game.ico" />
   </ItemGroup>
 </Project>

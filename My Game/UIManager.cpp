@@ -158,12 +158,16 @@ void UIManager::drawEnergy() {
 
 void UIManager::drawPopup() {
     // Create the wide string we want to display
-    std::wstring wideString = L"Press 'E' to interact";
+    std::wstring wideString = converter.from_bytes(interactText);
     //Get how wide it'd be if we displayed it
-    float width = m_pRenderer->MeasureTextWidth(wideString.c_str());
+    float scale = m_pRenderer->GetTextScale(600, 400, wideString);
     //Calculate where we want to place it?
 
-    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), m_vWinCenter, 1.5f, Colors::White); // Draw to screen and set text color to white
+    //Start pos
+    Vector2 startPos = m_vWinCenter;
+    startPos.x -= 300;
+
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), startPos, scale, Colors::White); // Draw to screen and set text color to white
 }
 
 
