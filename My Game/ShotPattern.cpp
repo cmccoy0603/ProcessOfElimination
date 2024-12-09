@@ -176,6 +176,8 @@ void BurstPattern::shoot() {
 	}
 }
 
+//The class for the increasing innacuracy class. This just means that as you hold down shoot, the innacuracy of the shot increases
+
 
 ShotgunPattern::ShotgunPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type) : ShotPattern(cooldown, energyCost, projectileSpeed, projectileDamage, owner, type) {
 	this->spread = spread;

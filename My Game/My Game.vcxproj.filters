@@ -54,6 +54,7 @@
     <ClCompile Include="Bird.cpp" />
     <ClCompile Include="TubeBoss.cpp" />
     <ClCompile Include="ExplosiveFrog.cpp" />
+    <ClCompile Include="RapidRifle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -110,8 +111,12 @@
     <ClInclude Include="Bird.h" />
     <ClInclude Include="TubeBoss.h" />
     <ClInclude Include="ExplosiveFrog.h" />
+    <ClInclude Include="RapidRifle.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Game.ico" />
   </ItemGroup>
 </Project>

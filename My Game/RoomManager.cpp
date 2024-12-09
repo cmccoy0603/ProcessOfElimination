@@ -325,6 +325,7 @@ bool RoomManager::placeRoom(Room* source, RoomNode* destination) {
 		wasPlaced = true;
 	}
 	else if (attachedRooms.size() == 0 && placedRooms.size() != 0) {
+		return false;
 	}
 	else if (attachedRooms.size() == 1) {
 		//Basically like having a source
@@ -674,7 +675,6 @@ bool RoomManager::fitRoomBFS(Room* room, float& distance) {
 
         // Stop searching if the distance exceeds MaxDistance
         if (currentDist > maxRoomDistance) {
-			printf("we're too far\n");
             return false;
         }
 
@@ -698,7 +698,6 @@ bool RoomManager::fitRoomBFS(Room* room, float& distance) {
 
         //If a valid position is found, update the room and return true
         if (isValid) {
-			printf("Found valid location\n");
             distance = currentDist;
 			//Update the rooms center position
 			room->topLeft.x = bounds.Center.x - roomExtents.Extents.x;

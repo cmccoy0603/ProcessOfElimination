@@ -29,7 +29,7 @@ Player::Player(const Vector2& pos) :
     Shotgun* Sgun = new Shotgun(m_vPos);
     EquipWeapon(Sgun);
 
-    /*
+    
     
 
 	Sniper* Rgun = new Sniper(m_vPos);
@@ -40,7 +40,7 @@ Player::Player(const Vector2& pos) :
 
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
-    */
+    
     
 } //constructor
 

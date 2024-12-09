@@ -10,8 +10,8 @@ TubeBoss::TubeBoss(const Vector2& pos)
     lockRotation = true;
 
     //First phase shoot a bunch of shots with gaps
-    Behavior* radialShotOne = new RadialShoot(0, 0, 100, 10, 12, 0, this, projectileTypes::TubeRadial);
-    Behavior* radialShotTwo = new RadialShoot(0, 0, 100, 10, 12, 11.25f, this, projectileTypes::TubeRadial);
+    Behavior* radialShotOne = new RadialShoot(0, 0, 100, 10, 8, 0, this, projectileTypes::TubeRadial);
+    Behavior* radialShotTwo = new RadialShoot(0, 0, 100, 10, 8, 22.5f, this, projectileTypes::TubeRadial);
     Behavior* radialShotHard = new RadialShoot(3.0f, 1.0f, 350, 10, 28, 0, this, projectileTypes::KindaBigNonPiercing);
     radialShotHard->AddCondition([&]() { return currPhase == Phase::RADIAL; });
 

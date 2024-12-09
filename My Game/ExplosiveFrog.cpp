@@ -8,7 +8,7 @@ ExplosiveFrog::ExplosiveFrog(const Vector2& position) : AbstractEnemy(15,5,100,p
     m_fXScale = 1.25;
     m_fYScale = 1.25;
 
-    m_f4Tint = XMFLOAT4(3,3,3,1);
+    m_f4Tint = XMFLOAT4(3,1,1,1);
     defaultTint = m_f4Tint;
 
     isMelee = true;

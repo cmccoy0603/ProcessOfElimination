@@ -184,11 +184,11 @@ void CGame::RenderMenu() {
 
 
     // Display menu title
-    const std::wstring title1 = L"King Mecha-Cobra";
+    const std::wstring title1 = L"Process of Elimination";
     m_pRenderer->DrawScreenTextScaled(title1.c_str(), Vector2(m_nWinWidth / 2 - 247, m_nWinHeight / 4 + 2), 2, Colors::Black);
 
     // Display menu title
-    const std::wstring title = L"King Mecha-Cobra";
+    const std::wstring title = L"Process of Elimination";
     m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
 
 

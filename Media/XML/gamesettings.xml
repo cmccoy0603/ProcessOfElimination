@@ -2,7 +2,7 @@
 <!-- Game settings -->
 
 <settings>
-  <game name="Blank 2D Game" />
+  <game name="Process of Elimination" />
   <renderer width="1024  " height="768"/> 
    
   <font file="Media\Fonts\AverageSans_24.spritefont"/>
