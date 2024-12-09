@@ -99,10 +99,10 @@ std::vector<eGameObjects> WaveController::enemiesToSpawn() {
 	if (numRoomsExplored == 1) {
 		//If it happens to be a big room
 		if (waveCost == 30) {
-			return { eGameObjects::RadFrog, eGameObjects::Roach, eGameObjects::Roach, eGameObjects::Roach };
+			return { eGameObjects::Roach, eGameObjects::Roach, eGameObjects::Roach, eGameObjects::Roach };
 		}
 		else {
-			return { eGameObjects::RadFrog, eGameObjects::Roach };
+			return { eGameObjects::Roach, eGameObjects::Roach };
 		}
 		
 	}
@@ -223,7 +223,7 @@ void WaveController::waveSpawn() {
 	}
 
 	for (eGameObjects object : enemiesToSpawn()) {
-		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPos();
+		Vector2* pos = m_pRoomManager->GetCurrentRoom()->getFloorPosEnemy();
 		if (pos == nullptr) {
 			continue;
 		}

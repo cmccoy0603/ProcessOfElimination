@@ -34,5 +34,6 @@ private:
     //bool isMelee = false;
     float recuperateTime;
     LEventTimer * recuperateTimer = nullptr; ///< Frame event timer.
+    Vector2 randomNearbyPos();
 
 };

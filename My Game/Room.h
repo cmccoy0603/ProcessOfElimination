@@ -59,6 +59,7 @@ public:
 
 
 	Vector2* getFloorPos();    ///< Randomly gets a valid floor location
+	Vector2* getFloorPosEnemy();    ///< Randomly gets a valid floor location atleast 2 tiles away from the player
 	Vector2* getWorldCoord(int row, int column); ///<Convert map coodrdinate to world position
 
 	BoundingBox GetDirectXBounds() { return m_aAbb; }

@@ -3,7 +3,7 @@
 #include "Player.h"
 
 Bird::Bird(const Vector2& pos)
-    : AbstractEnemy(125.0f, 5, 150, pos, eSprite::Bird, 10) {
+    : AbstractEnemy(125.0f, 5, 150, pos, eSprite::Bird, 8) {
 
     m_fXScale = 1.25f;
     m_fYScale = 1.25f;

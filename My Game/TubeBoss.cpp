@@ -182,11 +182,9 @@ void TubeBoss::onDeath() {
 }
 
 Vector2 TubeBoss::getPosNearBoss() {
-    float randOffsetX = m_pRandom->randf() * 200.0f;  ///<Random float from [0-200]
-    randOffsetX -= 100.0f; ///<Now its from [-100,100];
+    float randOffsetX = (m_pRandom->randf() * 200.0f) - 100;  ///<Random float from [-100-100]
 
-    float randOffsetY = m_pRandom->randf() * 200.0f;  ///<Random float from [0-200]
-    randOffsetY -= 100.0f; ///<Now its from [-100,100];
+    float randOffsetY = (m_pRandom->randf() * 200.0f) - 100;  ///<Random float from [-100-100]
 
     Vector2 newPos = m_vPos + Vector2(randOffsetX, randOffsetY);
 

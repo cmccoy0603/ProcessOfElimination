@@ -894,6 +894,38 @@ Vector2* Room::getFloorPos() {
     return pos;
 }
 
+//Gets a random position in the tile map that is a floor position far enough away from the player (so enemies don't spawn ontop of them)
+Vector2* Room::getFloorPosEnemy() {
+    bool isValid = false;
+    int count = 100;
+    int randomRow;
+    int randomCol;
+    Vector2* pos = nullptr;
+    float distance = 0;
+    do {
+        do {
+            randomRow = m_pRandom->randn(0, m_rHeight - 1);
+            randomCol = m_pRandom->randn(0, m_rWidth - 1);
+            if (m_chMap[randomRow][randomCol] == 'F') {
+                isValid = true;
+            }
+            count--;
+
+        } while (!isValid && count > 0);
+
+        pos = isValid ? getWorldCoord(randomRow, randomCol) : nullptr;
+        if (pos == nullptr) {
+            return nullptr;
+        }
+        distance = pos->Distance(*pos, m_pPlayer->m_vPos);
+        isValid = false;
+        count = 100;
+    } while (distance < 64);
+    //Try to get a valid location for count number of times
+
+    return pos;
+}
+
 //Converts m_cMap coordinate to a world cordinate
 Vector2* Room::getWorldCoord(int row, int column) {
     if (row < 0 || row >= m_rHeight || column < 0 || column >= m_rWidth) {

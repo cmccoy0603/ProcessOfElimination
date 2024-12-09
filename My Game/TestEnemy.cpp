@@ -3,7 +3,7 @@
 #include "Player.h"
 
 TestEnemy::TestEnemy(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::Enemy_Snake, 5) {
+    : AbstractEnemy(25, 5, 150, pos, eSprite::Enemy_Snake, 3) {
     m_fXScale = 0.6;
     m_fYScale = 0.6;
 
