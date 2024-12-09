@@ -207,6 +207,7 @@ int Player::getrecharge() const {
 void Player::incrementrecharge() {
     if (energyrecharge < 3) {
         energyrecharge++;
+        //m_pUIManager->drawBattery();
     }
 }
 void Player::IncEnergycap() {

@@ -47,12 +47,14 @@ private:
  
     void drawEnergy();
     void drawHealth();
-    void drawBattery();
+    //void drawBattery();
     void drawPopup();
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
 
+
+    void drawBattery();
     bool showInteractPopup = false;
 
     float shakeTime;

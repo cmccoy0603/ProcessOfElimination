@@ -14,7 +14,7 @@
 
 enum class eSprite: UINT{
 	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
-	Splat, Splat_fragment, Frog, RadFrog, Mucus, TeleportTile,
+	Splat, Splat_fragment, Frog, RadFrog, Mucus, TeleportTile, Playerbarsheet, Playerhealthbarsheet, Playerenergybarsheet, Batterybarsheet, Playerbatterybarsheet, Page1, Page2, Page3, Page4, Page5,
 	Size  //MUST BE LAST
 }; //eSprite
 

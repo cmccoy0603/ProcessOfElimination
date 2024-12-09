@@ -64,7 +64,7 @@ void CGame::Initialize(){
   m_eGameState = GameState::Menu;
   CCommon::InitGameState(&m_eGameState); // Initialize the static pointer
 
-  volumeLevel = 0.5f; // Default to 50%
+  volumeLevel = 0.3f; // Default to 30%
 
   //m_eGameState = GameState::Menu; // Initialize game state to Menu
   //m_pGameState = &m_eGameState; // Set the pointer in CCommon

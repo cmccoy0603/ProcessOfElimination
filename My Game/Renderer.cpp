@@ -57,7 +57,16 @@ void CRenderer::LoadImages() {
     Load(eSprite::RadFrog, "rad_frog");
     Load(eSprite::Mucus, "mucus");
     Load(eSprite::TeleportTile, "teleport_tile");
-
+    Load(eSprite::Playerbarsheet, "playerbarsheet");
+    Load(eSprite::Playerhealthbarsheet, "playerhealthbarsheet");
+    Load(eSprite::Playerenergybarsheet, "playerenergybarsheet");
+    Load(eSprite::Batterybarsheet, "batterybarsheet");
+    Load(eSprite::Playerbatterybarsheet, "playerbatterybarsheet");
+    Load(eSprite::Page1, "page1");
+    Load(eSprite::Page2, "page2");
+    Load(eSprite::Page3, "page3");
+    Load(eSprite::Page4, "page4");
+    Load(eSprite::Page5, "page5");
 	EndResourceUpload();
 } //LoadImages
 void CRenderer::DrawBox(const Vector2& center, float length) {
