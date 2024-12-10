@@ -157,6 +157,7 @@ void CGame::KeyboardHandler(){
   m_mousePos->x = bottomLeft.x + pt.x;
   m_mousePos->y = bottomLeft.y + (m_nWinHeight - pt.y);
 
+  /*
   if (m_pKeyboard->TriggerDown('L'))
       m_pObjectManager->create(eGameObjects::MachineGunner, Vector2(m_pRandom->randn(0, m_nWinWidth), m_pRandom->randn(0, m_nWinHeight)));
       
@@ -174,6 +175,7 @@ void CGame::KeyboardHandler(){
 
   if (m_pKeyboard->TriggerDown('M'))
       m_pObjectManager->createPickup(eGameObjects::Shop, *m_mousePos);
+      */
   if (m_pKeyboard->TriggerDown('T'))
       m_pObjectManager->create(eGameObjects::Cage, *m_mousePos);
 
@@ -181,6 +183,7 @@ void CGame::KeyboardHandler(){
       m_pRoomManager->currFloor = 2;
       m_pRoomManager->startBoss();
   }
+
       
 
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game

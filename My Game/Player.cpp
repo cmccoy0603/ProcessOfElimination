@@ -45,8 +45,7 @@ Player::Player(const Vector2& pos) :
     RapidRifle* rapidGun = new RapidRifle(m_vPos);
     EquipWeapon(rapidGun);
 
-    RocketLauncher* rocketLauncher = new RocketLauncher(m_vPos);
-    EquipWeapon(rocketLauncher);
+    
 
 	BetterRifle* Brifle = new BetterRifle(m_vPos);
 	EquipWeapon(Brifle);
@@ -228,7 +227,7 @@ void Player::Healing() {
 	m_health += 10;
 }
 void Player::Energypot() {
-	energy += 10;
+	energy = std::min(energycap, energy + 10);
 }
 int Player::getrecharge() const {
 	return energyrecharge;

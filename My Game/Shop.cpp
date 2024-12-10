@@ -16,67 +16,72 @@ void Shop::setContents() {
 		
 		if (rand() % 7 <= 0) {
 			contents.push_back(eGameObjects::Shotgun);
-			lines.push_back(to_string(i + 1) + ": Shotgun, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Shotgun, 30 Scrap");
+			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 1) {
 			contents.push_back(eGameObjects::Sniper);
-			lines.push_back(to_string(i + 1) + ": Sniper Rifle, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Sniper Rifle, 30 Scrap");
+			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 2) {
 			contents.push_back(eGameObjects::PelletGun);
-			lines.push_back(to_string(i + 1) + ": Pellet Gun, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Pellet Gun, 30 Scrap");
+			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 3) {
 			contents.push_back(eGameObjects::BetterRifle);
-			lines.push_back(to_string(i + 1) + ": Assault Rifle, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Assault Rifle, 30 Scrap");
+			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 4) {
 			contents.push_back(eGameObjects::MachineGun);
-			lines.push_back(to_string(i + 1) + ": Machine Gun, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Machine Gun, 40 Scrap");
+			priceTable[i] = 40;
 		}
 		else if (rand() % 7 <= 5) {
 			contents.push_back(eGameObjects::RocketLauncher);
-			lines.push_back(to_string(i + 1) + ": Rocket Launcher, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Rocket Launcher, 50 Scrap");
+			priceTable[i] = 50;
 		}
 		else {
 			contents.push_back(eGameObjects::BurstRifle);
-			lines.push_back(to_string(i + 1) + ": Burst Rifle, 15 Scrap");
-			priceTable[i] = 15;
+			lines.push_back(to_string(i + 1) + ": Burst Rifle, 30 Scrap");
+			priceTable[i] = 30;
 		}
 	}
 
 	for (int i = 0; i < pickupCount; i++) {
 
-		if (rand() % 5 <= 0) {
+		if (rand() % 6 <= 0) {
 			contents.push_back(eGameObjects::SpeedUp);
-			lines.push_back(to_string(i + 1 + weaponCount) + ": Speed Upgrade, 4 Scrap");
-			priceTable[i + weaponCount] = 4;
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Speed Upgrade, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 5 <= 1) {
+		else if (rand() % 6 <= 1) {
 			contents.push_back(eGameObjects::Bigbattery);
-			lines.push_back(to_string(i + 1 + weaponCount) + ": Big Battery, 4 Scrap");
-			priceTable[i + weaponCount] = 4;
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Big Battery, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 5 <= 2) {
+		else if (rand() % 6 <= 2) {
 			contents.push_back(eGameObjects::HealthUp);
-			lines.push_back(to_string(i + 1 + weaponCount) + ": Health Upgrade, 4 Scrap");
-			priceTable[i + weaponCount] = 4;
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Health Upgrade, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 5 <= 3) {
+		else if (rand() % 6 <= 3) {
 			contents.push_back(eGameObjects::FireRateUp);
-			lines.push_back(to_string(i + 1 + weaponCount) + ": Fire Rate Upgrade, 4 Scrap");
-			priceTable[i + weaponCount] = 4;
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Fire Rate Upgrade, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
+		}
+		else if (rand() % 6 <= 4) {
+			contents.push_back(eGameObjects::RenewableBattery);
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Energy Reduction Upgrade, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
 		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);
-			lines.push_back(to_string(i + 1 + weaponCount) + ": Damage Upgrade, 4 Scrap");
-			priceTable[i + weaponCount] = 4;
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Damage Upgrade, 15 Scrap");
+			priceTable[i + weaponCount] = 15;
 		}
 	}
 }

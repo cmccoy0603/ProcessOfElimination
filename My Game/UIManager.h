@@ -53,6 +53,8 @@ private:
     //void drawBattery();
     void drawPopup();
 
+    void drawCurrentWeapon();
+
     std::wstring currentUpgradeNotification;
     float upgradeNotificationTimer = 0.0f;
     const float UPGRADE_NOTIFICATION_DURATION = 2.0f; // 2 seconds display time

@@ -66,6 +66,7 @@ public:
     float gethealth() const;
 	int getrecharge() const;
     void decrementRecharge() { energyrecharge = std::clamp(energyrecharge - 1, 0, 3); }
+    AbstractWeapon* getHeldWeapon() { return heldItem; }
 	void incrementrecharge();
     void IncEnergycap();
 	void Healing();

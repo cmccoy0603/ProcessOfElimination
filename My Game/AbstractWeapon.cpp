@@ -5,8 +5,9 @@
 #include "Particle.h"
 #include "ParticleEngine.h"
 
-AbstractWeapon::AbstractWeapon(eSprite t, const Vector2& pos) : CObject(t, pos) {
+AbstractWeapon::AbstractWeapon(eGameObjects type, eSprite t, const Vector2& pos) : CObject(t, pos) {
     bodyId = m_pPlayer->bodyId;
+    weaponType = type;
 }
 
 void AbstractWeapon::move() {

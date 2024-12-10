@@ -16,6 +16,7 @@ void UIManager::draw() {
     drawEnergy();
 	drawHealth();
 	drawBattery();
+    drawCurrentWeapon();
 
     if (showInteractPopup) {
         drawPopup();
@@ -317,6 +318,50 @@ void UIManager::drawShop() {
         m_pRenderer->DrawScreenTextScaled(wideString.c_str(), startPos, 2.0, Colors::White); // Draw to screen and set text color to white
         lineNum++;
     }
+}
+
+//Display what weapon is currently equipped
+void UIManager::drawCurrentWeapon() {
+    //Get the width
+    // Create the wide string we want to display
+    std::wstring wideString = L"Weapon";
+
+    switch (m_pPlayer->getHeldWeapon()->weaponType) {
+        case eGameObjects::Rifle:
+            wideString = L"Pistol";
+            break;
+        case eGameObjects::Shotgun:
+            wideString = L"Shotgun";
+            break;
+        case eGameObjects::Sniper:
+            wideString = L"Sniper";
+            break;
+        case eGameObjects::PelletGun:
+            wideString = L"Pellet Gun";
+            break;
+        case eGameObjects::BurstRifle:
+            wideString = L"Burst Rifle";
+            break;
+        case eGameObjects::BetterRifle:
+            wideString = L"Assault Rifle";
+            break;
+        case eGameObjects::MachineGun:
+            wideString = L"Machine Gun";
+            break;
+        case eGameObjects::RocketLauncher:
+            wideString = L"Rocket Launcher";
+            break;
+    }
+    //Get how wide it'd be if we displayed it
+    float scale = 1.03;
+    //Calculate where we want to place it?
+
+    //Start pos
+    Vector2 startPos = m_vWinCenter;
+    startPos.x -= 35;
+    startPos.y += 300;
+
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), startPos, scale, Colors::White); // Draw to screen and set text color to white
 }
 
 

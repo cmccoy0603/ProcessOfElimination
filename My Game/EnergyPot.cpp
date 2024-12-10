@@ -5,7 +5,7 @@
 
 EnergyPot::EnergyPot(const Vector2& pos) :
     PickupableObject(eSprite::EnergyPotion, pos, true, 100, 10) {
-    isPulled = false;
+    isPulled = true;
     
 }
 
