@@ -14,19 +14,34 @@ Shop::Shop(const Vector2& pos) :
 void Shop::setContents() {
 	for (int i = 0; i < weaponCount; i++) {
 		
-		if (rand() % 4 <= 0) {
+		if (rand() % 7 <= 0) {
 			contents.push_back(eGameObjects::Shotgun);
 			lines.push_back(to_string(i + 1) + ": Shotgun, 15 Scrap");
 			priceTable[i] = 15;
 		}
-		else if (rand() % 4 <= 1) {
+		else if (rand() % 7 <= 1) {
 			contents.push_back(eGameObjects::Sniper);
 			lines.push_back(to_string(i + 1) + ": Sniper Rifle, 15 Scrap");
 			priceTable[i] = 15;
 		}
-		else if (rand() % 4 <= 2) {
+		else if (rand() % 7 <= 2) {
 			contents.push_back(eGameObjects::PelletGun);
 			lines.push_back(to_string(i + 1) + ": Pellet Gun, 15 Scrap");
+			priceTable[i] = 15;
+		}
+		else if (rand() % 7 <= 3) {
+			contents.push_back(eGameObjects::BetterRifle);
+			lines.push_back(to_string(i + 1) + ": Assault Rifle, 15 Scrap");
+			priceTable[i] = 15;
+		}
+		else if (rand() % 7 <= 4) {
+			contents.push_back(eGameObjects::MachineGun);
+			lines.push_back(to_string(i + 1) + ": Machine Gun, 15 Scrap");
+			priceTable[i] = 15;
+		}
+		else if (rand() % 7 <= 5) {
+			contents.push_back(eGameObjects::RocketLauncher);
+			lines.push_back(to_string(i + 1) + ": Rocket Launcher, 15 Scrap");
 			priceTable[i] = 15;
 		}
 		else {
@@ -38,19 +53,24 @@ void Shop::setContents() {
 
 	for (int i = 0; i < pickupCount; i++) {
 
-		if (rand() % 4 <= 0) {
+		if (rand() % 5 <= 0) {
 			contents.push_back(eGameObjects::SpeedUp);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Speed Upgrade, 4 Scrap");
 			priceTable[i + weaponCount] = 4;
 		}
-		else if (rand() % 4 <= 1) {
+		else if (rand() % 5 <= 1) {
 			contents.push_back(eGameObjects::Bigbattery);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Big Battery, 4 Scrap");
 			priceTable[i + weaponCount] = 4;
 		}
-		else if (rand() % 4 <= 2) {
+		else if (rand() % 5 <= 2) {
 			contents.push_back(eGameObjects::HealthUp);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Health Upgrade, 4 Scrap");
+			priceTable[i + weaponCount] = 4;
+		}
+		else if (rand() % 5 <= 3) {
+			contents.push_back(eGameObjects::FireRateUp);
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Fire Rate Upgrade, 4 Scrap");
 			priceTable[i + weaponCount] = 4;
 		}
 		else {

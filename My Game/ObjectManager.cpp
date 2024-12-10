@@ -35,6 +35,9 @@
 #include "Sniper.h"
 #include "PelletGun.h"
 #include "BurstRifle.h"
+#include "BetterRifle.h"
+#include "RocketLauncher.h"
+#include "RapidRifle.h"
 
 CObjectManager::CObjectManager() {
 
@@ -206,6 +209,18 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
         return gun;
     case eGameObjects::BurstRifle:
         gun = new BurstRifle(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::BetterRifle:
+        gun = new BetterRifle(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::MachineGun:
+        gun = new RapidRifle(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::RocketLauncher:
+        gun = new RocketLauncher(m_pPlayer->m_vPos);
         m_pPlayer->EquipWeapon(gun);
         return gun;
 
