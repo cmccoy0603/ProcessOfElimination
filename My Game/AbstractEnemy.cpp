@@ -101,25 +101,27 @@ void AbstractEnemy::dropBattery() {
     CObject* object = m_pObjectManager->createPickup(eGameObjects::Battery, m_vPos);
     BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
 }
-
+void AbstractEnemy::dropEnergy() {
+    //Drop battery at position
+    CObject* object = m_pObjectManager->createPickup(eGameObjects::EnergyPotion, m_vPos);
+  
+}
 void AbstractEnemy::dropstuff(int count) {
     for (int i = 0; i < count; i++) {
-
-        int rand = m_pRandom->randn(1, 100);
-
-        if (rand <= 2) {
-            contents.push_back(eGameObjects::SpeedUp);
-        }
-        //~8 percent chance of an enemy dropping a battery
-        else if (rand <= 10) {
-            dropBattery();
-        }
-        //~10% change of an enemy dropping a health pickup
-        else if (rand <= 20){
-			dropHealth();
+        if (m_pRandom->randn(1, 100) <= 50) { // 50% chance to drop an item
+            int itemChance = m_pRandom->randn(1, 100);
+            if (itemChance <= 40) { // 40% chance for HealingPot
+                dropHealth();
+            }
+            else if (itemChance <= 80) { // 40% chance for EnergyPotion
+                dropEnergy();
+            }
+            else if (itemChance <= 100) { // 20% chance for Battery
+                dropBattery();
+            }
         }
     }
-    dropScrap();
+    dropScrap(); // Always drop scrap
 }
 void AbstractEnemy::dropHealth() {
     //Drop battery at position

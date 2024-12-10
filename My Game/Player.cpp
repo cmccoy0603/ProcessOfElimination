@@ -201,6 +201,9 @@ float Player::gethealth() const {
 void Player::Healing() {
 	m_health += 10;
 }
+void Player::Energypot() {
+	energy += 10;
+}
 int Player::getrecharge() const {
 	return energyrecharge;
 }

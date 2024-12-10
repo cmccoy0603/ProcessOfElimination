@@ -60,6 +60,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Mucus, "mucus");
     Load(eSprite::TeleportTile, "teleport_tile");
     Load(eSprite::HealthPotion, "health_potion");
+	Load(eSprite::EnergyPotion, "Energy_potion");
     Load(eSprite::Bird, "bird");
     Load(eSprite::Feather, "feather");
     Load(eSprite::Tube, "boss_tube");

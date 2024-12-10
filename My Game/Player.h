@@ -67,6 +67,7 @@ public:
 	void incrementrecharge();
     void IncEnergycap();
 	void Healing();
+    void Energypot();
     void Speedup(float amount);
     float getMaxHealth() const;
     float getMaxEnergy() const;

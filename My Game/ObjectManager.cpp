@@ -26,7 +26,7 @@
 #include "BossTeleporter.h"
 #include "ExplosiveFrog.h"
 #include "TubeBoss.h"
-
+#include "EnergyPot.h"
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -161,6 +161,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     case eGameObjects::SpeedUp:
         obj = new SpeedUp(v);
         break;
+	case eGameObjects::EnergyPotion:
+		obj = new EnergyPot(v);
+		break;
     default:
         break;
     }
