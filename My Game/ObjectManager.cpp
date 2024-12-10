@@ -27,6 +27,7 @@
 #include "ExplosiveFrog.h"
 #include "TubeBoss.h"
 #include "EnergyPot.h"
+#include "FireRate.h"
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -164,6 +165,9 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
 	case eGameObjects::EnergyPotion:
 		obj = new EnergyPot(v);
 		break;
+    case eGameObjects::FireRateUp:
+        obj = new FireRateUpgrade(v);
+        break;
     default:
         break;
     }

@@ -30,7 +30,7 @@ enum class eSound {
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
-	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, EnergyPotion,
+	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, EnergyPotion, FireRateUp,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 

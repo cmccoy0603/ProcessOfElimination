@@ -182,6 +182,7 @@
     <ClCompile Include="DamageUp.cpp" />
     <ClCompile Include="EnergyPot.cpp" />
     <ClCompile Include="ExplosiveFrog.cpp" />
+    <ClCompile Include="FireRate.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="DamageUp.h" />
     <ClInclude Include="EnergyPot.h" />
     <ClInclude Include="ExplosiveFrog.h" />
+    <ClInclude Include="FireRate.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="Hallway.h" />
     <ClInclude Include="ExplosiveBarrel.h" />

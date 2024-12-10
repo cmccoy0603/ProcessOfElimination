@@ -234,7 +234,12 @@ void Player::setDamageModifier(float modifier) {
 float Player::getDamageModifier() const {
     return damageModifier;
 }
-
+void Player::setCoolDownModifier(float modifier) {
+    CooldownModifier = std::max(0.1f, modifier); // Ensure the cooldown modifier is at least 0.1f
+}
+float Player::getCoolDownModifier() const {
+    return CooldownModifier;
+}
 //Teleports the player to a certain position
 //Should be used rarely (if at all (DONT DO IT))
 void Player::Teleport(Vector2 pos) {
