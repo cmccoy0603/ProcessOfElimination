@@ -50,6 +50,7 @@
     <ClCompile Include="Roach.cpp" />
     <ClCompile Include="BasicRat.cpp" />
     <ClCompile Include="BossTeleporter.cpp" />
+    <ClCompile Include="Shop.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -102,6 +103,7 @@
     <ClInclude Include="Roach.h" />
     <ClInclude Include="BasicRat.h" />
     <ClInclude Include="BossTeleporter.h" />
+    <ClInclude Include="Shop.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
