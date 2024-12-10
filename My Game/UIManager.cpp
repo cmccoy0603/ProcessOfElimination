@@ -5,6 +5,9 @@
 UIManager::UIManager() {
     bottomOfScreen = Vector2(0, m_nWinHeight);
     calcShop();
+
+    // Debug: Force a test notification
+    showUpgradeNotification(L"Test Notification");
 } //constructor
 
 UIManager::~UIManager() {
@@ -23,6 +26,48 @@ void UIManager::draw() {
     }
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
     //drawShop();
+
+    if (!currentUpgradeNotification.empty()) {
+        drawUpgradeNotification();
+    }
+
+
+}
+
+void UIManager::drawUpgradeNotification() {
+    // Decrement timer
+    upgradeNotificationTimer -= m_pTimer->GetFrameTime();
+
+    // Clear notification if timer expires
+    if (upgradeNotificationTimer <= 0.0f) {
+        currentUpgradeNotification.clear();
+        return;
+    }
+
+    // Draw the notification at the center of the screen, slightly below the center
+    Vector2 notificationPos = m_vWinCenter;
+    notificationPos.y += -150.0f; // Move it down a bit
+    notificationPos.x += -170.0f;
+
+    // Draw with a fading effect as timer approaches 0
+    float alpha = std::min(1.0f, upgradeNotificationTimer / (UPGRADE_NOTIFICATION_DURATION / 2.0f));
+
+    m_pRenderer->DrawScreenTextScaled(currentUpgradeNotification.c_str(), notificationPos, 1.5f, Colors::Yellow);
+
+    float topPadding = 65;   ///< Just some arbitrary number for how far from the top it should be
+    float rightPadding = 100;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
+    //m_pRenderer->DrawScreenTextScaled(currentUpgradeNotification.c_str(), Vector2(rightPadding, topPadding), 1.5f, Colors::Yellow);
+ 
+
+    }
+
+
+
+void UIManager::showUpgradeNotification(const std::wstring& upgradeText) {
+    currentUpgradeNotification = upgradeText;
+    upgradeNotificationTimer = UPGRADE_NOTIFICATION_DURATION;
+
+    std::wcout << L"Upgrade Notification: " << upgradeText << std::endl;
 }
 
 void UIManager::drawScrap() {
@@ -178,8 +223,8 @@ void UIManager::drawHealth() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
 }
-*/
-/*
+
+
 void UIManager::drawBattery() {
     // Position the battery bar below the energy bar in the top left corner
     float batteryBarX = -470.0f;  // Same left margin as health and energy bars
@@ -213,8 +258,8 @@ void UIManager::drawBattery() {
     // Restore camera position
     m_pRenderer->SetCameraPos(oldCameraPos);
 }
-*/
 
+*/
 void UIManager::drawBattery() {
 
     //m_pRenderer->DrawSprite(eSprite::Battery_Icon, Vector2(batteryIconX, batteryIconY), 0.5f);

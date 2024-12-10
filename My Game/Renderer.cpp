@@ -67,6 +67,8 @@ void CRenderer::LoadImages() {
     Load(eSprite::Page3, "page3");
     Load(eSprite::Page4, "page4");
     Load(eSprite::Page5, "page5");
+    Load(eSprite::Pausemenu, "pausemenu");
+
 	EndResourceUpload();
 } //LoadImages
 void CRenderer::DrawBox(const Vector2& center, float length) {

@@ -212,13 +212,16 @@ void Player::incrementrecharge() {
 }
 void Player::IncEnergycap() {
     energycap += 10;
+    m_pUIManager->showUpgradeNotification(L"Energy Capacity Increased!");
     
 }
 void Player::upgradeHealthCap(float amount) {
     increaseHealthCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Max Health Increased!");
 }
 void Player::Speedup(float amount) {
     increaseSpeedCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Movement Speed Increased!");
 }
 float Player::getMaxHealth() const {
     return m_maxHealth;
@@ -231,6 +234,7 @@ void Player::setDamageModifier(float modifier) {
 }
 float Player::getDamageModifier() const {
     return damageModifier;
+    m_pUIManager->showUpgradeNotification(L"Damage Increased!");
 }
 
 //Teleports the player to a certain position

@@ -81,6 +81,7 @@
 	<sprite name="page3" file="page3.png"/>
 	<sprite name="page4" file="page4.png"/>
 	<sprite name="page5" file="page5.png"/>
+	<sprite name="pausemenu" file="pausemenu.png"/>
 		
 	</sprites>
 
