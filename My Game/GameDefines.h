@@ -13,7 +13,8 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot, Splat, Splat_fragment, Frog, RadFrog, Mucus, TeleportTile, Playerbarsheet, Playerhealthbarsheet, Playerenergybarsheet, Batterybarsheet, Playerbatterybarsheet, Page1, Page2, Page3, Page4, Page5, Pausemenu, HealthPotion, Bird, Feather, Tube, Destroyed_tube,EnergyPotion, Glass_fragment, Liquid_fragment,
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
+	Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube, Shop,
 	Size  //MUST BE LAST
 }; //eSprite
 
@@ -29,7 +30,8 @@ enum class eSound {
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
-	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, EnergyPotion, FireRateUp,
+	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, Shop,
+	Shotgun, Sniper, PelletGun, BurstRifle,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 

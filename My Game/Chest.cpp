@@ -59,6 +59,7 @@ void Chest::move() {
 	float distance = m_vPos.Distance(m_vPos, m_pPlayer->m_vPos);
 
 	if (distance < openRadius && m_pPlayer->energy > openCost) {
+		m_pUIManager->interactText = "Press 'E' to open chest";
 		//Display little popup
 		m_pUIManager->showInteractPopup = true;
 

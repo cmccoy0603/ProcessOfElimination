@@ -6,6 +6,7 @@
 #include <map>
 #include <tuple>
 #include "Chest.h"
+#include "Shop.h"
 #include "PathSensor.h"
 
 class Room :
@@ -36,6 +37,7 @@ private:
 	vector<PathSensor*> roomSensors;
 
 	Chest* roomChest;
+	Shop* roomShop;
 	bool firstPass = true;
 
 	std::vector<BoundingBox> m_vecWalls; ///< Bounding boxes for the walls
