@@ -18,7 +18,7 @@ void DogCage::move() {
 	if (distance < 75) {
 		//Display little popup
 		m_pUIManager->showInteractPopup = true;
-		m_pUIManager->interactText = "Press 'E' to go to interact";
+		m_pUIManager->interactText = "Press 'E' to interact";
 
 		//See if the user pressed the key to teleport
 		if (m_pKeyboard->TriggerDown('E')) {

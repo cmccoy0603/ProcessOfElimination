@@ -1,5 +1,6 @@
 #pragma once
 #include "Object.h"
+#include "UIManager.h"
 
 class PickupableObject :
     public CObject
