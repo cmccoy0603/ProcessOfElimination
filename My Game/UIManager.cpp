@@ -4,7 +4,7 @@
 
 UIManager::UIManager() {
     bottomOfScreen = Vector2(0, m_nWinHeight);
-    calcShop();
+    //calcShop();
 } //constructor
 
 UIManager::~UIManager() {

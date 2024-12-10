@@ -176,6 +176,8 @@ void TubeBoss::onDeath() {
     //Play a shattering particle effect
     m_pParticleManager->PlayTubeExplode(m_vPos);
 
+    m_pAudio->stop();
+
     m_pAudio->play(eSound::Crash, .75f);
 
     LivingEntity::onDeath();
