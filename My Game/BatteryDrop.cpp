@@ -1,5 +1,5 @@
 #include "BatteryDrop.h"
-
+#include "UIManager.h"
 #include "PickupableObject.h"
 #include "ObjectManager.h"
 #include "ComponentIncludes.h"
@@ -15,6 +15,7 @@ BatteryDrop::BatteryDrop(const Vector2& pos) :
 void BatteryDrop::onPickup() {
     if (m_pPlayer->getrecharge() < 3) {
         m_pPlayer->incrementrecharge();
+        //m_pUIManager->drawBattery();
         PickupableObject::onPickup();
     }
     //Play a fun noise

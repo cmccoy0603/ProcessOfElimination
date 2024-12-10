@@ -5,6 +5,9 @@
 UIManager::UIManager() {
     bottomOfScreen = Vector2(0, m_nWinHeight);
     calcShop();
+
+    // Debug: Force a test notification
+    showUpgradeNotification(L"Test Notification");
 } //constructor
 
 UIManager::~UIManager() {
@@ -23,6 +26,48 @@ void UIManager::draw() {
     }
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
     //drawShop();
+
+    if (!currentUpgradeNotification.empty()) {
+        drawUpgradeNotification();
+    }
+
+
+}
+
+void UIManager::drawUpgradeNotification() {
+    // Decrement timer
+    upgradeNotificationTimer -= m_pTimer->GetFrameTime();
+
+    // Clear notification if timer expires
+    if (upgradeNotificationTimer <= 0.0f) {
+        currentUpgradeNotification.clear();
+        return;
+    }
+
+    // Draw the notification at the center of the screen, slightly below the center
+    Vector2 notificationPos = m_vWinCenter;
+    notificationPos.y += -150.0f; // Move it down a bit
+    notificationPos.x += -170.0f;
+
+    // Draw with a fading effect as timer approaches 0
+    float alpha = std::min(1.0f, upgradeNotificationTimer / (UPGRADE_NOTIFICATION_DURATION / 2.0f));
+
+    m_pRenderer->DrawScreenTextScaled(currentUpgradeNotification.c_str(), notificationPos, 1.5f, Colors::Yellow);
+
+    float topPadding = 65;   ///< Just some arbitrary number for how far from the top it should be
+    float rightPadding = 100;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
+    //m_pRenderer->DrawScreenTextScaled(currentUpgradeNotification.c_str(), Vector2(rightPadding, topPadding), 1.5f, Colors::Yellow);
+ 
+
+    }
+
+
+
+void UIManager::showUpgradeNotification(const std::wstring& upgradeText) {
+    currentUpgradeNotification = upgradeText;
+    upgradeNotificationTimer = UPGRADE_NOTIFICATION_DURATION;
+
+    std::wcout << L"Upgrade Notification: " << upgradeText << std::endl;
 }
 
 void UIManager::drawScrap() {
@@ -43,75 +88,62 @@ void UIManager::drawScrap() {
 
 
 void UIManager::drawHealth() {
-    // Constants for health bar appearance
-    float healthBarHeight = 20.0f;
-
-    // Position the health bar in the top left corner
-    float healthBarX = -500.0f;  // Left margin
-    float healthBarY = 350.0f;  // Top margin
+    // Position the health bar in the top left corner of the screen
+    float healthBarX = -400.0f;  // Left margin from screen edge
+    float healthBarY = 365.0f;  // Top margin from screen edge
 
     // Get the player's maximum health
     float maxHealth = m_pPlayer->getMaxHealth();
 
-    // Calculate the width of the health bar based on the maximum health
-    float healthBarWidth = 200.0f * (maxHealth / 100.0f);  // Assuming 200.0f is the width for 100 max health
-
-    // Draw the background bar outline (black)
-    m_pRenderer->DrawScreenRectangle(
-        Vector2(healthBarX + (healthBarWidth / 2), healthBarY + (healthBarHeight / 2)),
-        healthBarWidth,
-        healthBarHeight,
-        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
-    );
-
-    // Calculate filled portion of health bar
+    // Calculate the percentage of current health
     float healthPercentage = m_pPlayer->gethealth() / maxHealth;
-    currHealthPercentage = lerp(currHealthPercentage, healthPercentage, .125f);
-    float filledHealthWidth = healthBarWidth * currHealthPercentage;
 
-    // Fill the bar with red
-    if (healthPercentage > 0) {
-        m_pRenderer->DrawHealth(
-            Vector2(healthBarX + (filledHealthWidth / 2), healthBarY + (healthBarHeight / 2)),
-            filledHealthWidth,
-            healthBarHeight,
-            Vector4(1.0f, 0.0f, 0.0f, 1.0f)  // Bright red
-        );
-    }
+    // Determine which frame to use based on health percentage
+    int frameIndex = static_cast<int>((1.0f - healthPercentage) * 6); // 0-6 frames
+    frameIndex = std::min(frameIndex, 6); // Ensure we don't go out of bounds
 
-    //// Draw health text
-    //std::wstring healthText = L"Health: " + std::to_wstring((int)m_pPlayer->gethealth());
-    //m_pRenderer->DrawScreenTextScaled(
-    //    healthText.c_str(),
-    //    Vector2(healthBarX + healthBarWidth + 10, healthBarY),
-    //    1.0f,
-    //    Colors::White
-    //);
+    // Store current camera position
+    Vector3 oldCameraPos = m_pRenderer->GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    m_pRenderer->SetCameraPos(Vector3::Zero);
+
+    // Sprite descriptor for health bar
+    LSpriteDesc2D healthSprite;
+    healthSprite.m_nSpriteIndex = (UINT)eSprite::Playerhealthbarsheet;
+    healthSprite.m_vPos = Vector2(healthBarX, healthBarY);
+    healthSprite.m_fXScale = 0.5f;  // Adjust scale as needed
+    healthSprite.m_fYScale = 0.5f;
+
+    // Set the specific frame for the current health percentage
+    healthSprite.m_nCurrentFrame = frameIndex;
+
+    // Draw the health bar sprite
+    m_pRenderer->Draw(&healthSprite);
+
+    // Restore camera position
+    m_pRenderer->SetCameraPos(oldCameraPos);
 }
 
+
 void UIManager::drawEnergy() {
-    // Constants for energy bar appearance
-    float energyBarHeight = 20.0f;
-
     // Position the energy bar below the health bar in the top left corner
-    float energyBarX = -500.0f;  // Same left margin as health bar
-    float energyBarBaseY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+    float energyBarX = -400.0f;  // Same left margin as health bar
+    float energyBarBaseY = 335.0f;  // Below health bar (20 + 20 + 10 padding)
 
-    //Handle shake logic
+    // Handle shake logic
     if (isShaking) {
         shakeTime -= m_pTimer->GetFrameTime();
-        //Stop shaking man
         if (shakeTime <= 0.0f) {
             isShaking = false;
             shakeAmplitude = 0.0f;
         }
     }
 
-    //Calculate the y-offset
+    // Calculate the y-offset
     float shakeOffsetY = 0.0f;
     if (isShaking) {
         float frequency = 75.0f;
-        //We love waves here
         shakeOffsetY = sinf(shakeTime * frequency) * shakeAmplitude;
     }
 
@@ -120,40 +152,34 @@ void UIManager::drawEnergy() {
     // Get the player's maximum energy
     float maxEnergy = m_pPlayer->getMaxEnergy();
 
-    // Calculate the width of the energy bar based on the maximum energy
-    float energyBarWidth = 200.0f * (maxEnergy / 100.0f);  // Assuming 200.0f is the width for 100 max energy
-
-    // Draw the background bar outline (black)
-    m_pRenderer->DrawScreenRectangle(
-        Vector2(energyBarX + (energyBarWidth / 2), energyBarY + (energyBarHeight / 2)),
-        energyBarWidth,
-        energyBarHeight,
-        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
-    );
-
-    // Calculate filled portion of energy bar
+    // Calculate the percentage of current energy
     float energyPercentage = m_pPlayer->energy / maxEnergy;
-    currEnergyPercentage = lerp(currEnergyPercentage, energyPercentage, .5f);
-    float filledEnergyWidth = energyBarWidth * currEnergyPercentage;
 
-    // Fill the bar with blue
-    if (energyPercentage > 0) {
-        m_pRenderer->DrawEnergy(
-            Vector2(energyBarX + (filledEnergyWidth / 2), energyBarY + (energyBarHeight / 2)),
-            filledEnergyWidth,
-            energyBarHeight,
-            Vector4(0.0f, 0.0f, 1.0f, 1.0f)  // Bright blue
-        );
-    }
+    // Determine which frame to use based on energy percentage
+    int frameIndex = static_cast<int>((1.0f - energyPercentage) * 6); // 0-6 frames
+    frameIndex = std::min(frameIndex, 6); // Ensure we don't go out of bounds
 
-    //// Draw energy text
-    //std::wstring energyText = L"Energy: " + std::to_wstring(m_pPlayer->energy);
-    //m_pRenderer->DrawScreenTextScaled(
-    //    energyText.c_str(),
-    //    Vector2(energyBarX + energyBarWidth + 10, energyBarY),
-    //    1.0f,
-    //    Colors::White
-    //);
+    // Store current camera position
+    Vector3 oldCameraPos = m_pRenderer->GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    m_pRenderer->SetCameraPos(Vector3::Zero);
+
+    // Sprite descriptor for energy bar
+    LSpriteDesc2D energySprite;
+    energySprite.m_nSpriteIndex = (UINT)eSprite::Playerenergybarsheet;
+    energySprite.m_vPos = Vector2(energyBarX, energyBarY);
+    energySprite.m_fXScale = 0.5f;  // Adjust scale as needed
+    energySprite.m_fYScale = 0.5f;
+
+    // Set the specific frame for the current energy percentage
+    energySprite.m_nCurrentFrame = frameIndex;
+
+    // Draw the energy bar sprite
+    m_pRenderer->Draw(&energySprite);
+
+    // Restore camera position
+    m_pRenderer->SetCameraPos(oldCameraPos);
 }
 
 void UIManager::drawPopup() {
@@ -201,8 +227,43 @@ void UIManager::drawHealth() {
 
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); // Draw to screen and set text color to white
 }
-*/
 
+
+void UIManager::drawBattery() {
+    // Position the battery bar below the energy bar in the top left corner
+    float batteryBarX = -470.0f;  // Same left margin as health and energy bars
+    float batteryBarBaseY = 295.0f;  // Below energy bar (20 + 20 + 10 padding)
+
+    // Get the player's current battery count
+    int batteryCount = m_pPlayer->getrecharge();
+
+    // Determine which frame to use based on battery count
+    int frameIndex = (std::min(batteryCount, 3)) - 1; // Ensure we don't go out of bounds
+
+    // Store current camera position
+    Vector3 oldCameraPos = m_pRenderer->GetCameraPos();
+
+    // Temporarily move camera to origin for screen space drawing
+    m_pRenderer->SetCameraPos(Vector3::Zero);
+
+    // Sprite descriptor for battery bar
+    LSpriteDesc2D batterySprite;
+    batterySprite.m_nSpriteIndex = (UINT)eSprite::Playerbatterybarsheet;
+    batterySprite.m_vPos = Vector2(batteryBarX, batteryBarBaseY);
+    batterySprite.m_fXScale = 0.04f;  // Adjust scale as needed
+    batterySprite.m_fYScale = 0.04f;
+
+    // Set the specific frame for the current battery count
+    batterySprite.m_nCurrentFrame = frameIndex;
+
+    // Draw the battery bar sprite
+    m_pRenderer->Draw(&batterySprite);
+
+    // Restore camera position
+    m_pRenderer->SetCameraPos(oldCameraPos);
+}
+
+*/
 void UIManager::drawBattery() {
 
     //m_pRenderer->DrawSprite(eSprite::Battery_Icon, Vector2(batteryIconX, batteryIconY), 0.5f);

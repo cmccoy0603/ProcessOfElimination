@@ -51,12 +51,18 @@ private:
  
     void drawEnergy();
     void drawHealth();
-    void drawBattery();
+    //void drawBattery();
     void drawPopup();
+
+    std::wstring currentUpgradeNotification;
+    float upgradeNotificationTimer = 0.0f;
+    const float UPGRADE_NOTIFICATION_DURATION = 2.0f; // 2 seconds display time
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
 
+
+    void drawBattery();
     bool showInteractPopup = false;
     string interactText = "";
 
@@ -65,6 +71,9 @@ public:
     bool isShaking = false;
     
     void draw(); ///< Draw all UI Elements.
+	void showUpgradeNotification(const std::wstring& upgradeText);///< Show an upgrade notification on the screen
+	void UIManager::drawUpgradeNotification(); ///< Draw the upgrade notification on the screen
+
 }; //CObjectManager
 
 class ShopItem :

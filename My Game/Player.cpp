@@ -215,17 +215,21 @@ int Player::getrecharge() const {
 void Player::incrementrecharge() {
     if (energyrecharge < 3) {
         energyrecharge++;
+        //m_pUIManager->drawBattery();
     }
 }
 void Player::IncEnergycap() {
     energycap += 10;
+    m_pUIManager->showUpgradeNotification(L"Energy Capacity Increased!");
     
 }
 void Player::upgradeHealthCap(float amount) {
     increaseHealthCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Max Health Increased!");
 }
 void Player::Speedup(float amount) {
     increaseSpeedCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Movement Speed Increased!");
 }
 float Player::getMaxHealth() const {
     return m_maxHealth;
@@ -238,6 +242,7 @@ void Player::setDamageModifier(float modifier) {
 }
 float Player::getDamageModifier() const {
     return damageModifier;
+    m_pUIManager->showUpgradeNotification(L"Damage Increased!");
 }
 void Player::setCoolDownModifier(float modifier) {
     CooldownModifier = std::max(0.1f, modifier); // Ensure the cooldown modifier is at least 0.1f
