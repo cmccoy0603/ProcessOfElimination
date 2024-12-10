@@ -6,7 +6,7 @@ class Bird :
 public:
     Bird(const Vector2& position);
 private:
-    bool isBursting = false;
+    bool isBursting = true;
     bool firstShot = true;
     float maxFloat;
     int i = 0;

@@ -11,6 +11,7 @@
 #include "TileManager.h"
 #include "RoomManager.h"
 #include "Room.h"
+#include <Sound.h>
 
 WaveController::WaveController() {
 	enemyCount = 0;
@@ -147,7 +148,7 @@ std::vector<eGameObjects> WaveController::enemiesToSpawn(int cost) {
 }
 
 float WaveController::getWaveChance() {
-	return std::min(1.0f, 0.2f + (0.02f * numRoomsExplored));
+	return std::min(1.0f, 0.2f + (0.01f * numRoomsExplored));
 }
 
 //Should get called by each room. Spawns a number of waves in the room for the player to fight
@@ -159,7 +160,7 @@ void WaveController::startWave(Room* room) {
 	//We want a ramping difficulty as the player goes through more rooms (so at first its quite a bit easier
 	//So we actually want to be a little more manual here. So actually
 	level = numRoomsExplored <= 4 ? difficultyLevel::EASY : difficultyLevel::REGULAR;
-	if (numRoomsExplored >= 15) {
+	if (m_pRoomManager->currFloor == 2) {
 		level = difficultyLevel::HARD;
 	}
 	int largeRoomOffset = 0;
@@ -186,8 +187,12 @@ void WaveController::startWave(Room* room) {
 
 	//We also want a higher chance for more waves to spawn as the amount of rooms progresses aswell
 	int numWaves = 1;
-	while (rand() / float(RAND_MAX) < getWaveChance()) {
+	while (m_pRandom->randf() < getWaveChance()) {
 		++numWaves;
+		//We only want max 3 waves
+		if (numWaves == 3) {
+			break;
+		}
 	}
 
 
@@ -201,6 +206,13 @@ void WaveController::startWave(Room* room) {
 void WaveController::startBoss(eGameObjects type, Vector2& pos) {
 	//If a wave starts, the players energy needs to go to max. Surely
 	m_pPlayer->rechargeEnergy();
+
+	if (type == eGameObjects::Rat_Boss) {
+		m_pAudio->loop(eSound::Blueshift);
+	}
+	else {
+		m_pAudio->loop(eSound::Necromancer);
+	}
 
 
 	m_pObjectManager->create(type, pos);

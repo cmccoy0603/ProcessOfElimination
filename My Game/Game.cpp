@@ -78,7 +78,12 @@ void CGame::LoadSounds() {
     m_pAudio->Load(eSound::Damage, "Damage");
     m_pAudio->Load(eSound::Shoot, "Shoot");
     m_pAudio->Load(eSound::Dash, "Dash");
+
     m_pAudio->Load(eSound::Background_music, "Background_music");
+    m_pAudio->Load(eSound::Redshift, "Redshift");
+    m_pAudio->Load(eSound::Blueshift, "Blueshift");
+    m_pAudio->Load(eSound::Necromancer, "Necromancer");
+
     m_pAudio->Load(eSound::Burst, "Burst");
     m_pAudio->Load(eSound::Explosion, "Explosion");
     m_pAudio->Load(eSound::RoomClear, "Room_clear");
@@ -510,6 +515,7 @@ void CGame::ProcessFrame() {
         RenderGameOver();
         if (m_pKeyboard->TriggerDown(VK_RETURN)) {
             m_eGameState = GameState::Playing;
+            m_pAudio->stop();
             BeginGame();
 
             // Restart music

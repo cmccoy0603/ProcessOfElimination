@@ -103,7 +103,12 @@
 		<sound name="Damage" file="Damage.wav" instances="8"/>
 		<sound name="Shoot" file="Shoot.wav" instances="8"/>
 		<sound name="Dash" file="Dash.wav" instances="1"/>
+		
 		<sound name="Background_music" file="background_music.wav" instances="8"/>
+		<sound name="Blueshift" file="Blueshift.wav" instances="1"/>
+		<sound name="Redshift" file="Redshift.wav" instances="1"/>
+		<sound name="Necromancer" file="NECROMANCER.wav" instances="1"/>
+		
 		<sound name="Burst" file="burst.wav" instances="1"/>
 		<sound name="Explosion" file="explosion.wav" instances="4"/>
 		<sound name="Room_clear" file="room_clear.wav" instances="1"/>

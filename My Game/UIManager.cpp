@@ -5,9 +5,6 @@
 UIManager::UIManager() {
     bottomOfScreen = Vector2(0, m_nWinHeight);
     calcShop();
-
-    // Debug: Force a test notification
-    showUpgradeNotification(L"Test Notification");
 } //constructor
 
 UIManager::~UIManager() {
@@ -88,6 +85,46 @@ void UIManager::drawScrap() {
 
 
 void UIManager::drawHealth() {
+    // Constants for health bar appearance
+    float healthBarHeight = 20.0f;
+
+    // Position the health bar in the top left corner
+    float healthBarX = -500.0f;  // Left margin
+    float healthBarY = 350.0f;  // Top margin
+
+    // Get the player's maximum health
+    float maxHealth = m_pPlayer->getMaxHealth();
+
+    // Calculate the width of the health bar based on the maximum health
+    float healthBarWidth = 200.0f * (maxHealth / 100.0f);  // Assuming 200.0f is the width for 100 max health
+
+    // Draw the background bar outline (black)
+    m_pRenderer->DrawScreenRectangle(
+        Vector2(healthBarX + (healthBarWidth / 2), healthBarY + (healthBarHeight / 2)),
+        healthBarWidth,
+        healthBarHeight,
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
+    );
+
+    // Calculate filled portion of health bar
+    float healthPercentage = m_pPlayer->gethealth() / maxHealth;
+    currHealthPercentage = lerp(currHealthPercentage, healthPercentage, .125f);
+    float filledHealthWidth = healthBarWidth * currHealthPercentage;
+
+    // Fill the bar with red
+    if (healthPercentage > 0) {
+        m_pRenderer->DrawHealth(
+            Vector2(healthBarX + (filledHealthWidth / 2), healthBarY + (healthBarHeight / 2)),
+            filledHealthWidth,
+            healthBarHeight,
+            Vector4(1.0f, 0.0f, 0.0f, 1.0f)  // Bright red
+        );
+    }
+
+
+
+    //The new health bar sprite code. Looks a little weird though
+    /*
     // Position the health bar in the top left corner of the screen
     float healthBarX = -400.0f;  // Left margin from screen edge
     float healthBarY = 365.0f;  // Top margin from screen edge
@@ -123,10 +160,71 @@ void UIManager::drawHealth() {
 
     // Restore camera position
     m_pRenderer->SetCameraPos(oldCameraPos);
+    */
 }
 
 
 void UIManager::drawEnergy() {
+    // Constants for energy bar appearance
+    float energyBarHeight = 20.0f;
+
+    // Position the energy bar below the health bar in the top left corner
+    float energyBarX = -500.0f;  // Same left margin as health bar
+    float energyBarBaseY = 320.0f;  // Below health bar (20 + 20 + 10 padding)
+
+    //Handle shake logic
+    if (isShaking) {
+        shakeTime -= m_pTimer->GetFrameTime();
+        //Stop shaking man
+        if (shakeTime <= 0.0f) {
+            isShaking = false;
+            shakeAmplitude = 0.0f;
+        }
+    }
+
+    //Calculate the y-offset
+    float shakeOffsetY = 0.0f;
+    if (isShaking) {
+        float frequency = 75.0f;
+        //We love waves here
+        shakeOffsetY = sinf(shakeTime * frequency) * shakeAmplitude;
+    }
+
+    float energyBarY = energyBarBaseY + shakeOffsetY;
+
+    // Get the player's maximum energy
+    float maxEnergy = m_pPlayer->getMaxEnergy();
+
+    // Calculate the width of the energy bar based on the maximum energy
+    float energyBarWidth = 200.0f * (maxEnergy / 100.0f);  // Assuming 200.0f is the width for 100 max energy
+
+    // Draw the background bar outline (black)
+    m_pRenderer->DrawScreenRectangle(
+        Vector2(energyBarX + (energyBarWidth / 2), energyBarY + (energyBarHeight / 2)),
+        energyBarWidth,
+        energyBarHeight,
+        Vector4(0.0f, 0.0f, 0.0f, 1.0f)
+    );
+
+    // Calculate filled portion of energy bar
+    float energyPercentage = m_pPlayer->energy / maxEnergy;
+    currEnergyPercentage = lerp(currEnergyPercentage, energyPercentage, .5f);
+    float filledEnergyWidth = energyBarWidth * currEnergyPercentage;
+
+    // Fill the bar with blue
+    if (energyPercentage > 0) {
+        m_pRenderer->DrawEnergy(
+            Vector2(energyBarX + (filledEnergyWidth / 2), energyBarY + (energyBarHeight / 2)),
+            filledEnergyWidth,
+            energyBarHeight,
+            Vector4(0.0f, 0.0f, 1.0f, 1.0f)  // Bright blue
+        );
+    }
+
+
+
+    //The energy code with the sprites. But it looks a little wack
+    /*
     // Position the energy bar below the health bar in the top left corner
     float energyBarX = -400.0f;  // Same left margin as health bar
     float energyBarBaseY = 335.0f;  // Below health bar (20 + 20 + 10 padding)
@@ -180,6 +278,7 @@ void UIManager::drawEnergy() {
 
     // Restore camera position
     m_pRenderer->SetCameraPos(oldCameraPos);
+    */
 }
 
 void UIManager::drawPopup() {

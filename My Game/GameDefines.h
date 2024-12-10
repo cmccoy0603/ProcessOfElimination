@@ -20,7 +20,7 @@ enum class eSprite: UINT{
 enum class eSound {
 	Shoot, Damage, Dash, 
 	Clang, Grunt,
-	Background_music,
+	Background_music, Redshift, Blueshift, Necromancer,
 	Burst, Explosion,
 	RoomClear, Block, Crash,
 	DogBark0, DogBark1, DogBark2,

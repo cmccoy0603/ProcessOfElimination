@@ -14,7 +14,7 @@ Bird::Bird(const Vector2& pos)
 
     //Add linear shoot
     Behavior* newBehavior = new ShotgunShoot(.5f, 0, 425, 15, 6, 25, this, projectileTypes::Feather);
-    newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 600 && isBursting; });
+    newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700 && isBursting; });
     //Set the target so its directions (top, left, right, bottom) of the enemy
     newBehavior->SetTarget([&]() { 
         if (true) {

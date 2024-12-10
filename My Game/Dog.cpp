@@ -52,7 +52,8 @@ Dog::Dog(const Vector2& pos) : LivingEntity(50, 2.5f, 200, pos, eSprite::Dog) {
 
     //Update set target (for where it moves and attacks)
     Behavior* targetEnemy = new OperationBehavior(1.0f, 1.0f, this, ([&]() {
-        facingTarget = m_pObjectManager->getClosestEnemy(m_vPos)->m_vPos;
+        AbstractEnemy* closestEnemy = m_pObjectManager->getClosestEnemy(m_vPos);
+        facingTarget = closestEnemy == nullptr ? m_pPlayer->m_vPos : closestEnemy->m_vPos;
         }));
     targetEnemy->AddCondition([&]() { return phase == currBehavior::ATTACK; });
 

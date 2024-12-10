@@ -22,6 +22,7 @@ void BossTeleporter::move() {
 			else {
 				m_pRoomManager->nextFloor();
 			}
+			kill();
 		}
 	}
 }

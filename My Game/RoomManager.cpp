@@ -971,6 +971,8 @@ void RoomManager::finalizeBoss() {
 		bossRoom = new BossRoom("Media\\Maps\\rooms\\rat_boss_room.txt", eGameObjects::Rat_Boss);
 	}
 
+	m_pAudio->stop();
+
 	//We have the room so we have to do all of the silly room stuff
 	bossRoom->topLeft = m_vWinCenter;
 	bossRoom->UpdateBoundingBox();
@@ -1016,8 +1018,12 @@ void RoomManager::finalizeFloor() {
 	//Increment the floor we're on
 	int tempFloor = currFloor + 1;
 
+	m_pAudio->stop();
+
 	//And make a new floor
 	GenerateFloor();
+
+	m_pAudio->loop(eSound::Redshift);
 
 	currFloor = tempFloor;
 

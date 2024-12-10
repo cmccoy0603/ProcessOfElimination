@@ -29,6 +29,8 @@ void DogCage::move() {
 			m_pPlayer->decrementRecharge();	///<Get rid of a battery
 			//Spawn a dog
 			m_pObjectManager->create(eGameObjects::Dog, m_vPos);
+			//Give a little notification
+			m_pUIManager->showUpgradeNotification(L"You got a dog");
 			//Delete yourself
 			kill();
 		}
