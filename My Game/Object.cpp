@@ -47,6 +47,7 @@ void CObject::move() {
         m_vPos = { b2Pos.x, b2Pos.y };
         b2Vec2 b2Vel = { m_pVelocity.x, m_pVelocity.y };
         b2Body_SetLinearVelocity(bodyId, b2Vel);
+            
     }
 
     m_aAbb.Center = Vector3(m_vPos);

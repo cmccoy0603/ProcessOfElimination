@@ -2,6 +2,7 @@
 #include "Room.h"
 #include "BossRoom.h"
 #include "Player.h"
+#include "Dog.h"
 #include "TileManager.h"
 #include <queue>
 #include <stack>
@@ -648,7 +649,6 @@ bool RoomManager::fitRoom(Room* room, float& distance) {
 //So I'll use the BFS from hallways to make this, and hopefully it'll work
 //One thing to note is that this function is less performant, (time and memory wise), but it shouldn't matter too much... probably
 bool RoomManager::fitRoomBFS(Room* room, float& distance) {
-	printf("Starting fit room. Max distance: %f\n", maxRoomDistance);
 	//BFS setup
 	//We want to keep track of the positions already visited (and the distance). The first thing put will always be at a smaller distance then if another thing also visits (just how BFS works)
     std::queue<std::pair<Vector2, float>> queue;
@@ -928,6 +928,10 @@ Vector2 RoomManager::GetRandomDoor(Room* room) {
 void RoomManager::OnRoomClear() {
 	//Play a fun jingle
 	m_pAudio->play(eSound::RoomClear);
+	//Also revive the dog
+	if (m_pDog != nullptr) {
+		m_pDog->Enable();
+	}
 	currentRoom->OpenUpFBI();
 }
 
@@ -944,7 +948,6 @@ Hallway* RoomManager::getPath(Vector2& pos) {
 
 //Start the boss and teleport the player... maybe
 void RoomManager::startBoss() {
-	printf("start boss!\n");
 	//We also need to delete every physics object (and goop and barrels) except for the player. This is uh... wack
 	m_pObjectManager->isBoss = true;
 	m_pObjectManager->clearObjects();
@@ -952,7 +955,6 @@ void RoomManager::startBoss() {
 
 //This is to make sure things are synced up. This finishes making the boss
 void RoomManager::finalizeBoss() {
-	printf("Finalizing bosses!\n");
 	//So we want to clear the current map (maybe go to a loading screen but idk)
 	clear();
 
@@ -990,7 +992,7 @@ void RoomManager::finalizeBoss() {
 
 	//Also teleport the player to the room
 	m_pPlayer->Teleport(bossRoom->playerSpawnPos);
-	//Spawn the boss
+	//Spawn the boss 
 	m_pWaveController->startBoss(bossRoom->bossType, bossRoom->bossSpawnPos);
 }
 
@@ -1002,9 +1004,9 @@ void RoomManager::nextFloor() {
 	//If we're on floor three, end the game instead
 	if (tempFloor == 3) {
 		SetGameState(GameState::Victory);
+		return;
 	}
 
-	printf("start floor gen!\n");
 	//We also need to delete every physics object (and goop and barrels) except for the player. This is uh... wack
 	m_pObjectManager->isBoss = false;
 	m_pObjectManager->clearObjects();

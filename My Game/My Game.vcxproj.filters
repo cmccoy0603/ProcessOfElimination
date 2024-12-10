@@ -56,6 +56,9 @@
     <ClCompile Include="TubeBoss.cpp" />
     <ClCompile Include="ExplosiveFrog.cpp" />
     <ClCompile Include="RapidRifle.cpp" />
+    <ClCompile Include="RocketLauncher.cpp" />
+    <ClCompile Include="DogCage.cpp" />
+    <ClCompile Include="Dog.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -114,6 +117,9 @@
     <ClInclude Include="TubeBoss.h" />
     <ClInclude Include="ExplosiveFrog.h" />
     <ClInclude Include="RapidRifle.h" />
+    <ClInclude Include="RocketLauncher.h" />
+    <ClInclude Include="DogCage.h" />
+    <ClInclude Include="Dog.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />

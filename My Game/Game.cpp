@@ -85,6 +85,14 @@ void CGame::LoadSounds() {
     m_pAudio->Load(eSound::Block, "Block");
     m_pAudio->Load(eSound::Crash, "Crash");
     m_pAudio->Load(eSound::Door_close, "Door_close");
+
+    //Dog
+    m_pAudio->Load(eSound::DogBark0, "Dog_bark0");
+    m_pAudio->Load(eSound::DogBark1, "Dog_bark1");
+    m_pAudio->Load(eSound::DogBark2, "Dog_bark2");
+    m_pAudio->Load(eSound::DogGroan, "Dog_groan");
+    m_pAudio->Load(eSound::DogGrowl, "Dog_growl");
+    m_pAudio->Load(eSound::DogWhine, "Dog_whine");
 } //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -118,6 +126,8 @@ void CGame::BeginGame(){
   m_pRoomManager->GenerateFloor();
 
   m_pObjectManager->create(eGameObjects::Player, m_pRoomManager->GetCurrentRoom()->centerPos);
+
+  m_pDog = nullptr;
 
   m_pAudio->loop(eSound::Background_music);
 
@@ -159,6 +169,8 @@ void CGame::KeyboardHandler(){
 
   if (m_pKeyboard->TriggerDown('M'))
       m_pObjectManager->createPickup(eGameObjects::Shop, *m_mousePos);
+  if (m_pKeyboard->TriggerDown('T'))
+      m_pObjectManager->create(eGameObjects::Cage, *m_mousePos);
 
   if (m_pKeyboard->TriggerDown('H')) {
       m_pRoomManager->currFloor = 2;

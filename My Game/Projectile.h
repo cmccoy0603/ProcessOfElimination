@@ -17,6 +17,9 @@ public:
     bool isPiercing = false;
 
     std::function<void(Projectile*)> particleEmitter = nullptr;
+    
+    void addHitEffect(std::function<void(CObject*, Vector2)> effect) { onHitEffects.push_back(effect); }
+
     float emitTime = 0;
 
     void SetVelocity(Vector2 vel);
@@ -26,4 +29,5 @@ public:
     void createShape();
 protected:
    void CollisionResponse(CObject*);
+   std::vector<std::function<void(CObject*, Vector2)>> onHitEffects;
 };

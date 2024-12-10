@@ -180,6 +180,54 @@ void BurstPattern::shoot() {
 }
 
 //The class for the increasing innacuracy class. This just means that as you hold down shoot, the innacuracy of the shot increases
+IncreasingSpreadPattern::IncreasingSpreadPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, float spreadFactor, AbstractWeapon* owner, projectileTypes type) : RiflePattern(cooldown, energyCost, projectileSpeed, projectileDamage, inaccuracy, owner, type) {
+	this->spreadFactor = spreadFactor;
+}
+
+void IncreasingSpreadPattern::move() {
+	float time = m_pTimer->GetTime();
+
+	//Lerp the start time down to zero so 
+	if ((m_pKeyboard->Down(VK_LBUTTON) && shotTime + (cooldown) <= time)) {
+		heldDownTime += cooldown;	///<Increase the amount of "time" held down based off of the cooldown
+		printf("Held down time: %f\n", heldDownTime);
+		shoot();
+		lastShotTime = time;
+	}
+	
+	//Decrease the held down time if the adequate cooldown has passed
+	if (lastShotTime + coolDownPeriod <= time) {
+		heldDownTime = lerp(heldDownTime, 0, .05);
+	}
+	
+}
+
+void IncreasingSpreadPattern::onShoot(float rad) {
+	//Get the direction in degrees
+	float degrees = XMConvertToDegrees(rad);
+	//Apply the innacuracy (So there is a slight difference between the mouse pos and where the shot goes
+	float randomFloat = m_pRandom->randf();
+
+	//Shift to be from -innacuracy to +innacuracy
+	float tempInnacuracy = innacuracy + (spreadFactor * heldDownTime);		///<Effect innacuracy by the amount of time held down
+	randomFloat = (randomFloat * 2.0f * tempInnacuracy) - tempInnacuracy;
+	degrees += randomFloat;
+	//Convert back to radians
+	float rads = XMConvertToRadians(degrees);
+	//Get the direction vector
+	Vector2 direction = Vector2(cosf(rads), sinf(rads));
+	direction.Normalize();
+
+	//Get the projectile type to spawn
+	projectileTypes shot = getProjectileFunc == nullptr ? type : getProjectileFunc();
+	float modifiedDamage = damage * source->m_pPlayer->getDamageModifier();
+
+	//Spawn the projectile and shoot it
+	Projectile* proj = m_pObjectManager->spawnProjectile(shot, source->m_vPos, m_pPlayer, (direction * speed), modifiedDamage);
+}
+
+
+
 
 
 ShotgunPattern::ShotgunPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type)

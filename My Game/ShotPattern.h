@@ -28,7 +28,7 @@ class ShotPattern : public LComponent,
 class RiflePattern : public ShotPattern {
 	public:
 		RiflePattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, AbstractWeapon* owner, projectileTypes type = projectileTypes::Basic);
-		void onShoot(float rads);
+		virtual void onShoot(float rads);
 	protected:
 		float innacuracy;
 };
@@ -50,9 +50,12 @@ class IncreasingSpreadPattern : public RiflePattern {
 public:
 	IncreasingSpreadPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, float spreadFactor, AbstractWeapon* owner, projectileTypes type = projectileTypes::Basic);
 	void move();
+	void onShoot(float rads);
 protected:
-	float heldDownStartTime;
-	void shoot();
+	float spreadFactor;
+	float heldDownTime = 0;
+	float lastShotTime = 0;
+	float coolDownPeriod = 1.25f;
 };
 
 class ShotgunPattern : public ShotPattern {

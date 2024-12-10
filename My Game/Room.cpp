@@ -804,6 +804,15 @@ void Room::EnterRoom() {
         //Lock doors
         //Spawn enemies
         if (type == roomTypes::NORMAL || type == roomTypes::LARGE) {
+            //Actually sometimes we want to spawn a dog?
+            if (type == roomTypes::NORMAL && m_pDog == nullptr) {
+                if (m_pRandom->randn(0, 25) <= 1) {
+                    //This is a dog crate room (so spawn a dog crate
+                    m_pObjectManager->create(eGameObjects::Cage, *getFloorPos());
+                    return;
+                }
+            }
+
             //Spawn the enemies
             m_pWaveController->startWave(this);
 
