@@ -29,32 +29,34 @@
 	<sprite name="enemy_roach" file="enemy_roach.png"/>
 	<sprite name="player" file="player.png"/>
 	<sprite name="battery_icon" file="battery_icon.png"/>
-	<sprite name="tile" file="tile" ext ="png" frames="4"/>
-	<sprite name="smoke" file="graysmoke.png"/>
-	<sprite name="spark" file="spark.png"/>
-	<sprite name="greenline" file="greenline.png"/>
-	<sprite name="blueline" file="blueline.png"/>
-	<sprite name="redline" file="redline.png"/>
-	<sprite name="chest" file="chest.png"/>
-	<sprite name="goop" file="goop.png"/>
-	<sprite name="hallway_tile" file="hallway_tile.png"/>
-	<sprite name="Fragment" file="Fragment.png"/>
-	<sprite name="barrel" file="explosive_barrel.png"/>
-	<sprite name="blue_shot" file="blue_shot.png"/>
-	<sprite name="splat" file="splat" ext ="png" frames="3"/>
-	<sprite name="splat_fragment" file="splat_fragment" ext ="png" frames="3"/>
-	<sprite name="frog" file="frog.png"/>
-	<sprite name="rad_frog" file="radioactiveFrog.png"/>
-	<sprite name="mucus" file="mucus.png"/>
-	<sprite name="teleport_tile" file="teleporter.png"/>
-	<sprite name="health_potion" file="health_potion.png"/>
-	<sprite name="Energy_potion" file="energy-potion.png"/>
-	<sprite name="bird" file="bird.png"/>
-	<sprite name="feather" file="feather_proj.png"/>
-	<sprite name="boss_tube" file="mewtwo" ext ="png" frames="2"/>
-	<sprite name="destroyed_tube" file="tube.png"/>
-	<sprite name="glass_fragment" file="glass_fragment" ext ="png" frames="3"/>
-	<sprite name="liquid_fragment" file="liquid_fragment" ext ="png" frames="3"/>
+  <sprite name="tile" file="tile" ext ="png" frames="4"/>
+  <sprite name="smoke" file="graysmoke.png"/>
+  <sprite name="spark" file="spark.png"/>
+  <sprite name="greenline" file="greenline.png"/>
+  <sprite name="blueline" file="blueline.png"/>
+  <sprite name="redline" file="redline.png"/>
+  <sprite name="chest" file="chest.png"/>
+  <sprite name="goop" file="goop.png"/>
+  <sprite name="hallway_tile" file="hallway_tile.png"/>
+  <sprite name="Fragment" file="Fragment.png"/>
+  <sprite name="barrel" file="explosive_barrel.png"/>
+  <sprite name="blue_shot" file="blue_shot.png"/>
+  <sprite name="splat" file="splat" ext ="png" frames="3"/>
+  <sprite name="splat_fragment" file="splat_fragment" ext ="png" frames="3"/>
+  <sprite name="frog" file="frog.png"/>
+  <sprite name="rad_frog" file="radioactiveFrog.png"/>
+  <sprite name="mucus" file="mucus.png"/>
+  <sprite name="teleport_tile" file="teleporter.png"/>
+  <sprite name="health_potion" file="health_potion.png"/>
+  <sprite name="bird" file="bird.png"/>
+  <sprite name="feather" file="feather_proj.png"/>
+  <sprite name="boss_tube" file="mewtwo" ext ="png" frames="2"/>
+  <sprite name="destroyed_tube" file="tube.png"/>
+  <sprite name="glass_fragment" file="glass_fragment" ext ="png" frames="3"/>
+  <sprite name="liquid_fragment" file="liquid_fragment" ext ="png" frames="3"/>
+  <sprite name="rocket" file="rocket.png"/>
+  <sprite name="dog" file="dog.png"/>
+  <sprite name="dog_cage" file="dog_cage.png"/>
 
 	<sprite name="playerbarsheet" file="playerbars.png"/>
 	<sprite name="playerhealthbarsheet" sheet="playerbarsheet" frames="7">
@@ -93,7 +95,6 @@
 		
 	</sprites>
 
-	
 
 	<!-- sound -->
 
@@ -108,5 +109,12 @@
 		<sound name="Block" file="block.wav" instances="1"/>
 		<sound name="Crash" file="crash.wav" instances="1"/>
 		<sound name="Door_close" file="door_close.wav" instances="1"/>
+		
+		<sound name="Dog_bark0" file="dog_bark0.wav" instances="1"/>
+		<sound name="Dog_bark1" file="dog_bark1.wav" instances="1"/>
+		<sound name="Dog_bark2" file="dog_bark2.wav" instances="1"/>
+		<sound name="Dog_groan" file="dog_groan.wav" instances="1"/>
+		<sound name="Dog_growl" file="dog_growl.wav" instances="1"/>
+		<sound name="Dog_whine" file="dog_whine.wav" instances="1"/>
 	</sounds>
 </settings>

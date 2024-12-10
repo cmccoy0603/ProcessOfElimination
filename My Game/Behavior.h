@@ -21,13 +21,13 @@ class Behavior :
     public CCommon,
     public LSettings {
 
-    friend class AbstractEnemy;
+    friend class LivingEntity;
 
 private:
     float period;
 
 protected:
-    AbstractEnemy* enemy;
+    LivingEntity* enemy;
     list <std::function<bool()>> conditions;
     std::function<Vector2()> targetFunc;
     Vector2 target;
@@ -37,7 +37,7 @@ protected:
     bool start = false;
 
 public:
-    Behavior(float period, float delay, AbstractEnemy* self); ///< Constructor.
+    Behavior(float period, float delay, LivingEntity* self); ///< Constructor.
     void AddCondition(std::function<bool()> condition);    ///<Add a condition to the Behavior. So it only triggers when the condition is true (kind of terrible)
     void SetTarget(std::function<Vector2()> targetFunc);
     virtual void BehaviorTrigger(); ///<Should be called every move update. Checks period to see if the action should be triggered
@@ -54,7 +54,7 @@ class SeriesBehavior :
     public Behavior {
 
 public:
-    SeriesBehavior(float delay, AbstractEnemy* self); ///< Constructor.
+    SeriesBehavior(float delay, LivingEntity* self); ///< Constructor.
     ~SeriesBehavior();
     void BehaviorAction();  ///<What the behavior makes them do
     void BehaviorTrigger();
@@ -79,7 +79,7 @@ class OperationBehavior :
     public Behavior {
 
 public:
-    OperationBehavior(float period, float delay, AbstractEnemy* self, std::function<void()> op); ///< Constructor.
+    OperationBehavior(float period, float delay, LivingEntity* self, std::function<void()> op); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 
 private:
@@ -93,7 +93,7 @@ class FollowBehavior :
     public Behavior {
 
 public:
-    FollowBehavior(float speed, AbstractEnemy* self); ///< Constructor.
+    FollowBehavior(float speed, LivingEntity* self); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 
 protected:
@@ -104,7 +104,7 @@ class StayInRangeBehavior :
     public Behavior {
 
 public:
-    StayInRangeBehavior(float speed, float innerRadius, float outerRadius, AbstractEnemy* self); ///< Constructor.
+    StayInRangeBehavior(float speed, float innerRadius, float outerRadius, LivingEntity* self); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 
 protected:
@@ -118,7 +118,7 @@ class RunAwayBehavior :
     public Behavior {
 
 public:
-    RunAwayBehavior(float speed, AbstractEnemy* self); ///< Constructor.
+    RunAwayBehavior(float speed, LivingEntity* self); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 
 protected:
@@ -129,7 +129,7 @@ class ShootBehavior :
     public Behavior {
 
 public:
-    ShootBehavior(float period, float delay, float projectileSpeed, float projectileDamage, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    ShootBehavior(float period, float delay, float projectileSpeed, float projectileDamage, LivingEntity* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     virtual void BehaviorAction();  ///<What the behavior makes them do
     void GetProjectile(std::function<projectileTypes()> projFunc);
 protected:
@@ -144,7 +144,7 @@ class LinearShoot :
     public ShootBehavior {
 
 public:
-    LinearShoot(float period, float delay, float projectileSpeed, float projectileDamage, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    LinearShoot(float period, float delay, float projectileSpeed, float projectileDamage, LivingEntity* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
 }; //Linear Shoot Behavior
@@ -153,7 +153,7 @@ class RadialShoot :
     public ShootBehavior {
 
 public:
-    RadialShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, int offset, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    RadialShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, int offset, LivingEntity* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
     int numShots;
@@ -165,7 +165,7 @@ class ShotgunShoot :
     public ShootBehavior {
 
 public:
-    ShotgunShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, float spread, AbstractEnemy* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
+    ShotgunShoot(float period, float delay, float projectileSpeed, float projectileDamage, int numShots, float spread, LivingEntity* self, projectileTypes type = projectileTypes::Basic); ///< Constructor.
     void BehaviorAction();  ///<What the behavior makes them do
 protected:
     int numShots;
@@ -174,7 +174,7 @@ protected:
 
 class SpiralShoot : public ShootBehavior {
 public:
-    SpiralShoot(float period, float delay, float speed, float damage, AbstractEnemy* self, projectileTypes type, float angleIncrement);
+    SpiralShoot(float period, float delay, float speed, float damage, LivingEntity* self, projectileTypes type, float angleIncrement);
     void BehaviorAction() override;
 
 private:

@@ -15,6 +15,7 @@ class LParticleEngine2D;
 class UIManager;
 class CRenderer;
 class Player;
+class Dog;
 class WaveController;
 class LParticleEngine2D;
 class CTileManager;
@@ -38,6 +39,7 @@ protected:
     static CObjectManager* m_pObjectManager; ///< Pointer to the object manager.
     static UIManager* m_pUIManager;
     static Player* m_pPlayer; ///< Pointer to the player.
+    static Dog* m_pDog; ///< Pointer to the dog (may get populated).
     static Vector2* m_mousePos;
     static int* m_scrapAmt;
     static int* m_waveNumber;

@@ -26,8 +26,11 @@
 #include "BossTeleporter.h"
 #include "ExplosiveFrog.h"
 #include "TubeBoss.h"
+#include "Dog.h"
+#include "DogCage.h"
 #include "EnergyPot.h"
 #include "FireRate.h"
+
 CObjectManager::CObjectManager() {
 
 } //constructor
@@ -45,7 +48,9 @@ CObjectManager::~CObjectManager() {
 void CObjectManager::clearObjects() {
     //Kill every object
     for (auto const& obj : m_stdObjectList) {
+        //But don't kill the player or the dog (that would be bad and sad)
         if (obj == m_pPlayer) continue;
+        if (obj == m_pDog) continue;
         obj->kill();
     }
 
@@ -121,6 +126,15 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
         case eGameObjects::FloorTeleporter:
             obj = new BossTeleporter(v);
             static_cast<BossTeleporter*>(obj)->isBoss = false;
+            break;
+        case eGameObjects::Dog:
+            obj = new Dog(v);
+            obj->createShape();
+            m_pDog = static_cast<Dog*>(obj);
+            break;
+        case eGameObjects::Cage:
+            obj = new DogCage(v);
+            obj->createShape();
             break;
        /* case eGameObjects::Chest:
             obj = new Chest(v);
@@ -285,6 +299,23 @@ Projectile* CObjectManager::spawnProjectile(projectileTypes t, Vector2& v, CObje
         case projectileTypes::Feather:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
             proj->m_nSpriteIndex = (UINT)eSprite::Feather;
+            break;
+        case projectileTypes::Rocket:
+            proj = (Projectile*)create(eGameObjects::Projectile, v);
+            proj->m_nSpriteIndex = (UINT)eSprite::Rocket;
+            proj->m_fXScale = 1.25f;
+            proj->m_fYScale = 1.25f;
+            proj->addHitEffect([&](CObject* obj, Vector2 pos) {
+                //Get all entities in range
+                vector<LivingEntity*> entitiesInRange = getLivingEntitiesInRange(pos, 150);
+                m_pAudio->play(eSound::Explosion, Vector2::Zero, .5f);
+                m_pParticleManager->PlayExplosion(pos, 150);
+                //Damage them
+                for (LivingEntity* entity : entitiesInRange) {
+                    //Deal some amount of damage to every entity
+                    entity->takeDamage(20);
+                }
+                });
             break;
         default:
             proj = (Projectile*)create(eGameObjects::Projectile, v);
@@ -525,6 +556,26 @@ vector<AbstractEnemy*> CObjectManager::getEnemiesInRange(Vector2 pos, float rang
     }
     return temp;
 } //Gets all enemies in a certain range from a point from the enemy list
+
+
+AbstractEnemy* CObjectManager::getClosestEnemy(Vector2 pos) {
+    if (m_enemyList.size() == 0) {
+        return nullptr;
+    }
+
+    AbstractEnemy* temp = nullptr;
+    float distance = std::numeric_limits<float>::max();
+
+    for (auto i = m_enemyList.begin(); i != m_enemyList.end(); i++) {
+        AbstractEnemy* curr = (*i);
+        float currDistance = curr->m_vPos.Distance(curr->m_vPos, pos);
+        if (currDistance < distance) {
+            distance = currDistance;
+            temp = curr;
+        } //If the distance is closer to the distance
+    }
+    return temp;
+} //Gets the closest enemy to a point
 
 
 //Gets all living entities within a certain range
