@@ -70,6 +70,8 @@ public:
     void Speedup(float amount);
     float getMaxHealth() const;
     float getMaxEnergy() const;
+    void consumeBattery();
+    bool hasBatteries() const;
     //void Shoot();
     void upgradeHealthCap(float amount);
     void EquipWeapon(AbstractWeapon* weapon) { equippedWeapons.push_back(weapon); }

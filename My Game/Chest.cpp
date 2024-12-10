@@ -61,8 +61,10 @@ void Chest::move() {
 
 		//See if the user pressed the key to teleport
 		if (m_pKeyboard->Down('E')) {
-			m_pPlayer->DecreaseEnergy(openCost);
-			open();
+			if (m_pPlayer->hasBatteries()) {
+				m_pPlayer->consumeBattery();
+				open();
+			}
 		}
 	}
 }

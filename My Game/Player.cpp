@@ -281,3 +281,12 @@ void Player::slow() {
     slowTimer = 0.0;
     m_f4Tint = Vector4(0.0, 1.0, 0.0, 1.0);
 }
+bool Player::hasBatteries() const {
+    return energyrecharge > 0;
+}
+void Player::consumeBattery() {
+    if (energyrecharge > 0) {
+        energyrecharge--;
+
+    }
+}
