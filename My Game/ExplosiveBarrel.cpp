@@ -3,7 +3,7 @@
 #include "ParticleManager.h"
 #include <Sound.h>
 
-ExplosiveBarrel::ExplosiveBarrel(const Vector2 pos) : LivingEntity(15.0f, 0.0, 0.0, pos, eSprite::ExplosiveBarrel) {
+ExplosiveBarrel::ExplosiveBarrel(const Vector2 pos) : LivingEntity(10.0f, 0.0, 0.0, pos, eSprite::ExplosiveBarrel) {
 }
 
 void ExplosiveBarrel::takeDamage(float amount) {
@@ -11,7 +11,7 @@ void ExplosiveBarrel::takeDamage(float amount) {
 	//Get the health percentage
 	const float f = 0.5f + 0.5f * (float)m_health / m_maxHealth;
 	//Make it red to indicate damage
-	m_f4Tint = XMFLOAT4(1.0f, f, f, 0);
+	defaultTint = XMFLOAT4(f, f, f, 0);
 
 }
 void ExplosiveBarrel::onDeath() {

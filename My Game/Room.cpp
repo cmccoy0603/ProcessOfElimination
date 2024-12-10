@@ -152,7 +152,7 @@ void Room::UpdateBoundingBox() {
 }
 
 void Room::FinalizeRoom() {
-    //Also close doors and make the physics doors
+    //Also close doors and make the doors :(
     MakeDoors();
 
     //Add extra walls and hazards
@@ -169,7 +169,7 @@ void Room::FinalizeRoom() {
         m_pObjectManager->create(eGameObjects::BossTeleporter, centerPos);
     }
 
-    //Also update the bounding box (for player detection) to be one tile smaller (so the doors don't close until after the player leaves
+    //Also update the bounding box (for player detection) to be two tiles smaller (so the doors don't close until after the player leaves
     m_aAbb.Extents.x -= 2 * m_pRoomManager->getTileSize();
     m_aAbb.Extents.y -= 2 * m_pRoomManager->getTileSize();
 }
@@ -485,6 +485,10 @@ void Room::MakeObstacles(int numWalls) {
         int i = std::get<0>(startIndex);
         int j = std::get<1>(startIndex);
 
+        if (closeToDoor(i, j)) {
+            continue;
+        }
+
         int posLength = 0;
         int negLength = 0;
         int posHeight = 0;
@@ -789,6 +793,7 @@ void Room::MakeWalls() {
         b2ShapeDef wallShape = b2DefaultShapeDef();
         wallShape.filter.categoryBits = collisionTypes::Environment;
         b2CreatePolygonShape(wallId, &wallShape, &wallBox);
+        wallIds.push_back(wallId);
     }
 }
 
@@ -802,13 +807,24 @@ void Room::EnterRoom() {
             m_pWaveController->startWave(this);
 
             Lockdown();
+
+            if (m_pRandom->randn(0, 100) <= 30) {
+                roomChest = (Chest*)m_pObjectManager->createPickup(eGameObjects::Chest, *getFloorPos());
+            }
         }
 
+        //Oh boy the boss has started
+        if (type == roomTypes::BOSS_ROOM) {
+            Lockdown();
+        }
+
+        /*
         //If its a boss room spawn the boss in the center and yeah
         if (type == roomTypes::BOSS) {
             m_pWaveController->startBoss(eGameObjects::Rat_Boss, centerPos);
             Lockdown();
         }
+        */
     }
 }
 
@@ -874,6 +890,38 @@ Vector2* Room::getFloorPos() {
     }
 
     Vector2* pos = isValid ? getWorldCoord(randomRow, randomCol) : nullptr;
+
+    return pos;
+}
+
+//Gets a random position in the tile map that is a floor position far enough away from the player (so enemies don't spawn ontop of them)
+Vector2* Room::getFloorPosEnemy() {
+    bool isValid = false;
+    int count = 100;
+    int randomRow;
+    int randomCol;
+    Vector2* pos = nullptr;
+    float distance = 0;
+    do {
+        do {
+            randomRow = m_pRandom->randn(0, m_rHeight - 1);
+            randomCol = m_pRandom->randn(0, m_rWidth - 1);
+            if (m_chMap[randomRow][randomCol] == 'F') {
+                isValid = true;
+            }
+            count--;
+
+        } while (!isValid && count > 0);
+
+        pos = isValid ? getWorldCoord(randomRow, randomCol) : nullptr;
+        if (pos == nullptr) {
+            return nullptr;
+        }
+        distance = pos->Distance(*pos, m_pPlayer->m_vPos);
+        isValid = false;
+        count = 100;
+    } while (distance < 64);
+    //Try to get a valid location for count number of times
 
     return pos;
 }
@@ -1005,7 +1053,13 @@ void Room::OpenUpFBI() {
     //Open up the doors
     //Delete the wallIds I guess
     for (b2BodyId wallId : placedDoors) {
-        b2DestroyBody(wallId);
+        if (b2Body_IsValid(wallId)) {
+            b2DestroyBody(wallId);
+        }
+        else {
+            printf("Why isn't the ID valid, who knows\n");
+        }
+        
     }
     //And open up the walls
     for (auto it = usedDoors.begin(); it != usedDoors.end(); it++) {
@@ -1057,4 +1111,19 @@ unique_ptr<Vector2> Room::getClosestDoor(Vector2 pos) {
     closestDoor->y = tempdoor.y;
     return closestDoor;
 
+}
+
+bool Room::closeToDoor(int i, int j) {
+    Vector2 currPos = *getWorldCoord(i, j);
+
+    for (const auto& door : usedDoors) {
+        tuple<int, int> doorCoord = door.first;
+        Vector2 doorPos = *getWorldCoord(std::get<0>(doorCoord), std::get<1>(doorCoord));
+
+        if (doorPos.Distance(doorPos, currPos) < 96) {
+            return true;
+        }
+    }
+
+    return false;
 }

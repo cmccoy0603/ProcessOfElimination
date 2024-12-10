@@ -148,7 +148,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>false</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\box2d-main\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -156,7 +156,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <AdditionalDependencies>Engine.lib;d3d12.lib;dxgi.lib;dxguid.lib;uuid.lib;runtimeobject.lib;DirectXTK12.lib;xinput.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\..\box2d-main\build\src\Debug;..\..\box2d-main\build\src\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <OutputFile>$(OutDir)Game.exe</OutputFile>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
@@ -172,12 +172,15 @@
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
     <ClCompile Include="BigBattery.cpp" />
+    <ClCompile Include="Bird.cpp" />
+    <ClCompile Include="BossRoom.cpp" />
     <ClCompile Include="BossTeleporter.cpp" />
     <ClCompile Include="BurstRifle.cpp" />
     <ClCompile Include="Chest.cpp" />
     <ClCompile Include="Common.cpp" />
     <ClCompile Include="CurrencyDrop.cpp" />
     <ClCompile Include="DamageUp.cpp" />
+    <ClCompile Include="ExplosiveFrog.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
@@ -190,6 +193,7 @@
     <ClCompile Include="PelletGun.cpp" />
     <ClCompile Include="PickupableObject.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="RapidRifle.cpp" />
     <ClCompile Include="RatBoss.cpp" />
     <ClCompile Include="RenewableBattery.cpp" />
     <ClCompile Include="Rifle.cpp" />
@@ -211,6 +215,7 @@
     <ClCompile Include="SpeedUp.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TileManager.cpp" />
+    <ClCompile Include="TubeBoss.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="WallShape.cpp" />
     <ClCompile Include="WaveController.cpp" />
@@ -224,12 +229,15 @@
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
     <ClInclude Include="BigBattery.h" />
+    <ClInclude Include="Bird.h" />
+    <ClInclude Include="BossRoom.h" />
     <ClInclude Include="BossTeleporter.h" />
     <ClInclude Include="BurstRifle.h" />
     <ClInclude Include="Chest.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="CurrencyDrop.h" />
     <ClInclude Include="DamageUp.h" />
+    <ClInclude Include="ExplosiveFrog.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="Hallway.h" />
     <ClInclude Include="ExplosiveBarrel.h" />
@@ -242,6 +250,7 @@
     <ClInclude Include="PelletGun.h" />
     <ClInclude Include="PickupableObject.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="RapidRifle.h" />
     <ClInclude Include="RatBoss.h" />
     <ClInclude Include="RenewableBattery.h" />
     <ClInclude Include="resource.h" />
@@ -264,12 +273,16 @@
     <ClInclude Include="SpeedUp.h" />
     <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TileManager.h" />
+    <ClInclude Include="TubeBoss.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="WallShape.h" />
     <ClInclude Include="WaveController.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Game.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

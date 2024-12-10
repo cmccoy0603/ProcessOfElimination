@@ -14,7 +14,7 @@
 
 enum class eSprite: UINT{
 	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
-	Splat, Splat_fragment, Frog, RadFrog, Mucus, TeleportTile,
+	Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube,
 	Size  //MUST BE LAST
 }; //eSprite
 
@@ -23,17 +23,19 @@ enum class eSound {
 	Clang, Grunt,
 	Background_music,
 	Burst, Explosion,
+	RoomClear, Block, Crash,
+	Door_close,
 	Size //MUST BE LAST
 }; //eSound
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
-	Roach, Rat, BossTeleporter, FloorTeleporter,
+	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
-	Basic, Piercing, BigPiercing, Small, Blue, KindaBig, Green, Size
+	Basic, Piercing, BigPiercing, Small, Blue, KindaBig, Green, Feather, TubeRadial, Big, KindaBigNonPiercing, Size
 };
 
 enum eNumTypes {
@@ -70,7 +72,7 @@ enum hallwayType {
 };
 
 enum roomTypes {
-	START, NORMAL, LARGE, BOSS
+	START, NORMAL, LARGE, BOSS, BOSS_ROOM
 };
 
 enum roomEdges {
@@ -78,7 +80,7 @@ enum roomEdges {
 };
 
 enum difficultyLevel {
-	EASY, REGULAR
+	EASY, REGULAR, HARD, BOSSDIFFICULTY
 };
 
 #endif //__L4RC_GAME_GAMEDEFINES_H__

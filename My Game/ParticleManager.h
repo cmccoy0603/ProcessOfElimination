@@ -13,6 +13,7 @@ public:
     ParticleManager();
     void PlayExplosion(const Vector2 center, float radius);
     void PlaySplat(const Vector2 center);
+    void PlayTubeExplode(const Vector2 center);
 };
 
 class Decal : public CObject {
