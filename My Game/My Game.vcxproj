@@ -207,6 +207,7 @@
     <ClCompile Include="Room.cpp" />
     <ClCompile Include="RoomManager.cpp" />
     <ClCompile Include="RoomNode.cpp" />
+    <ClCompile Include="Shop.cpp" />
     <ClCompile Include="Shotgun.cpp" />
     <ClCompile Include="ShotPattern.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Room.h" />
     <ClInclude Include="RoomManager.h" />
     <ClInclude Include="RoomNode.h" />
+    <ClInclude Include="Shop.h" />
     <ClInclude Include="Shotgun.h" />
     <ClInclude Include="ShotPattern.h" />
     <ClInclude Include="Game.h" />

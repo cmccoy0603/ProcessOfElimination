@@ -13,7 +13,9 @@
 /// memory. `Size` must be last.
 
 enum class eSprite: UINT{
-	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot, Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube, Rocket, Cage, Dog, Playerbarsheet, Playerhealthbarsheet, Playerenergybarsheet, Batterybarsheet, Playerbatterybarsheet, Page1, Page2, Page3, Page4, Page5, Pausemenu, EnergyPotion,
+	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
+	Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube, 
+	Shop, Rocket, Cage, Dog, Playerbarsheet, Playerhealthbarsheet, Playerenergybarsheet, Batterybarsheet, Playerbatterybarsheet, Page1, Page2, Page3, Page4, Page5, Pausemenu, EnergyPotion,
 	Size  //MUST BE LAST
 }; //eSprite
 
@@ -30,7 +32,9 @@ enum class eSound {
 }; //eSound
 
 enum class eGameObjects : UINT {
-	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp, Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, Cage, Dog, EnergyPotion, FireRateUp,
+	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
+	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, Shop, Dog, EnergyPotion, FireRateUp, Cage,
+	Shotgun, Sniper, PelletGun, BurstRifle, BetterRifle, MachineGun, RocketLauncher,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 

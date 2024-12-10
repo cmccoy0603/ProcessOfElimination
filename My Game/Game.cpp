@@ -172,6 +172,8 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('C'))
       m_pObjectManager->createPickup(eGameObjects::Chest, *m_mousePos);
 
+  if (m_pKeyboard->TriggerDown('M'))
+      m_pObjectManager->createPickup(eGameObjects::Shop, *m_mousePos);
   if (m_pKeyboard->TriggerDown('T'))
       m_pObjectManager->create(eGameObjects::Cage, *m_mousePos);
 

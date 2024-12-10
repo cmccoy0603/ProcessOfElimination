@@ -19,6 +19,7 @@ Room::Room(char* mapFile) {
     m_aAbb = BoundingBox();
 	MakeRoom();
     roomChest = nullptr;
+    roomShop = nullptr;
 }
 
 Room::~Room() {
@@ -819,6 +820,10 @@ void Room::EnterRoom() {
 
             if (m_pRandom->randn(0, 100) <= 30) {
                 roomChest = (Chest*)m_pObjectManager->createPickup(eGameObjects::Chest, *getFloorPos());
+            }
+
+            if (m_pRandom->randn(0, 100) <= 30) {
+                roomShop = (Shop*)m_pObjectManager->createPickup(eGameObjects::Shop, *getFloorPos());
             }
         }
 

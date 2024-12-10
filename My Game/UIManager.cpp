@@ -21,6 +21,11 @@ void UIManager::draw() {
         drawPopup();
         showInteractPopup = false;
     }
+
+    if (showShop) {
+        drawShop();
+        showShop = false;
+    }
     //m_pRenderer->DrawBox(m_vWinCenter, 50);
     //drawShop();
 
@@ -80,7 +85,7 @@ void UIManager::drawScrap() {
     float rightPadding = (m_nWinWidth - width) - 40;    ///<Get how far from the right side to start displaying. And some other arbitrary padding
    
 
-    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::Black); //draw to screen and set text color to white
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 1.0f, Colors::White); //draw to screen and set text color to white
 }
 
 
@@ -295,7 +300,24 @@ void UIManager::drawPopup() {
     m_pRenderer->DrawScreenTextScaled(wideString.c_str(), startPos, scale, Colors::White); // Draw to screen and set text color to white
 }
 
+void UIManager::drawShop() {
+    int lineNum = 0;
+    for (auto const& l : shopLines) {
+        // Create the wide string we want to display
+        std::wstring wideString = converter.from_bytes(l);
+        //Get how wide it'd be if we displayed it
+        //float scale = m_pRenderer->GetTextScale(600, 400, wideString);
+        //Calculate where we want to place it?
 
+        //Start pos
+        Vector2 startPos = m_vWinCenter;
+        startPos.y += (lineNum*80.0) - (shopLines.size()*80.0/2.0);
+        startPos.x -= 300;
+
+        m_pRenderer->DrawScreenTextScaled(wideString.c_str(), startPos, 2.0, Colors::White); // Draw to screen and set text color to white
+        lineNum++;
+    }
+}
 
 
 /*
@@ -374,13 +396,13 @@ void UIManager::drawBattery() {
     float topPadding = 65;   ///< Just some arbitrary number for how far from the top it should be
     float rightPadding = (m_nWinWidth - width) - 875;    ///< Get how far from the right side to start displaying. And some other arbitrary padding
 
-    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 0.8f, Colors::Black); // Draw to screen and set text color to white
+    m_pRenderer->DrawScreenTextScaled(wideString.c_str(), Vector2(rightPadding, topPadding), 0.8f, Colors::White); // Draw to screen and set text color to white
 }
 
 
 //This function initializes the shop basically. Any changes made to the shop UI need to be made here
 //This is currently just a wireframe function that isn't what we want to do later, just for milestone 1
-void UIManager::calcShop() {
+/*void UIManager::calcShop() {
     shopElements = 4;   ///<If you want to add more items to the shop just edit this and add on an aditional box in the bottom
     shopPadding = 35;         ///<The amount of padding inbetween each box element
     
@@ -410,9 +432,9 @@ void UIManager::calcShop() {
     itemsInShop.push_back(fireRate);
     itemsInShop.push_back(shotGunTurret);
     itemsInShop.push_back(sniperTurret);
-}
+}*/
 
-void UIManager::drawShop() {
+/*void UIManager::drawShop() {      //old
     Vector2 drawPos = bottomOfScreen;   ///<The position we're currently drawing at for each shop item
     drawPos.y -= shopYPadding;
     drawPos.x += shopXOffset;
@@ -429,7 +451,7 @@ void UIManager::drawShop() {
         //Update the pos
         drawPos.x += (shopItemWidth)+(shopPadding);
     }
-}
+}*/
 
 
 ShopItem::ShopItem(const wstring text, float padding, Vector2 constraints) {

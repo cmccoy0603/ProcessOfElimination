@@ -58,6 +58,7 @@
   <sprite name="rocket" file="rocket.png"/>
   <sprite name="dog" file="dog.png"/>
   <sprite name="dog_cage" file="dog_cage.png"/>
+  <sprite name="shop" file="shop.png"/>
 
 	<sprite name="playerbarsheet" file="playerbars.png"/>
 	<sprite name="playerhealthbarsheet" sheet="playerbarsheet" frames="7">
