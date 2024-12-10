@@ -14,28 +14,22 @@ CObject(eSprite::Chest, pos) {
 void Chest::setContents(int count) {
 	for (int i = 0; i < count; i++) {
 		
-		if (rand()%10 <= 2) {
+		if (rand()%6 <= 1) {
 			contents.push_back(eGameObjects::SpeedUp);
 		}
-		else if (rand() % 10 <= 3) {
+		else if (rand() % 6 <= 2) {
 			contents.push_back(eGameObjects::RenewableBattery);
 		}
-		else if (rand() % 10 <= 4) {
+		else if (rand() % 6 <= 3) {
 			contents.push_back(eGameObjects::Bigbattery);
 		}
-		else if (rand() % 10 <= 5) {
+		else if (rand() % 6 <= 4) {
 			contents.push_back(eGameObjects::HealthUp);
 		}
-		else if (rand() % 10 <= 6) {
-			contents.push_back(eGameObjects::HealingPot);
-		}
-		else if (rand() % 10 <= 7) {
-			contents.push_back(eGameObjects::Battery);
-		}
-		else if (rand() % 10 <= 8) {
+		else if (rand() % 6 <= 5) {
 			contents.push_back(eGameObjects::FireRateUp);
 		}
-		else {
+		else if (rand() % 6 <= 6) {
 			contents.push_back(eGameObjects::DamageUp);
 		}
 

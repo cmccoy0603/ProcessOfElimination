@@ -9,7 +9,7 @@ BigBattery::BigBattery(const Vector2& pos) :
 	m_fXScale = 0.3f;
 	m_fYScale = 0.3f;
     //m_f4Tint = XMFLOAT4(Colors::Blue); //Make it green
-	isPulled = false;
+	isPulled = true;
 }
 
 void BigBattery::onPickup() {

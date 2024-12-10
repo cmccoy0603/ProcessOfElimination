@@ -8,7 +8,7 @@ BatteryDrop::BatteryDrop(const Vector2& pos) :
     PickupableObject(eSprite::Battery_Icon, pos, true, 100, 10) {
 	m_fXScale = 0.3f;
 	m_fYScale = 0.3f;
-
+    isPulled = true;
     m_f4Tint = Vector4(0.4,1.0,0.4,1.0); //Make it green
 }
 

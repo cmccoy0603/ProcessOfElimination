@@ -6,7 +6,7 @@
 HealthUp::HealthUp(const Vector2& pos) :
     PickupableObject(eSprite::Ball, pos, true, 100, 10) {
     m_f4Tint = XMFLOAT4(Colors::Red); //Make it green
-    isPulled = false;
+    isPulled = true;
 }
 
 void HealthUp::onPickup() {
