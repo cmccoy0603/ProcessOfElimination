@@ -21,7 +21,7 @@ void Shop::setContents() {
 		}
 		else if (rand() % 4 <= 1) {
 			contents.push_back(eGameObjects::Sniper);
-			lines.push_back(to_string(i + 1) + ": Sniper, 15 Scrap");
+			lines.push_back(to_string(i + 1) + ": Sniper Rifle, 15 Scrap");
 			priceTable[i] = 15;
 		}
 		else if (rand() % 4 <= 2) {
