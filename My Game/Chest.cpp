@@ -32,6 +32,9 @@ void Chest::setContents(int count) {
 		else if (rand() % 10 <= 7) {
 			contents.push_back(eGameObjects::Battery);
 		}
+		else if (rand() % 10 <= 8) {
+			contents.push_back(eGameObjects::FireRateUp);
+		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);
 		}
