@@ -48,6 +48,7 @@
   <sprite name="mucus" file="mucus.png"/>
   <sprite name="teleport_tile" file="teleporter.png"/>
   <sprite name="health_potion" file="health_potion.png"/>
+  <sprite name="energy_potion" file="energy_potion.png"/>
   <sprite name="bird" file="bird.png"/>
   <sprite name="feather" file="feather_proj.png"/>
   <sprite name="boss_tube" file="mewtwo" ext ="png" frames="2"/>
