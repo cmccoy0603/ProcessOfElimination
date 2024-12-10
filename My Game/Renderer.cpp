@@ -71,7 +71,7 @@ void CRenderer::LoadImages() {
     Load(eSprite::Page5, "page5");
     Load(eSprite::Pausemenu, "pausemenu");
     Load(eSprite::HealthPotion, "health_potion");
-	Load(eSprite::EnergyPotion, "Energy_potion");
+	Load(eSprite::EnergyPotion, "energy_potion");
     Load(eSprite::Bird, "bird");
     Load(eSprite::Feather, "feather");
     Load(eSprite::Tube, "boss_tube");

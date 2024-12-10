@@ -111,7 +111,6 @@ void Player::move() {
     if (m_pKeyboard->TriggerDown('5')) {
         ChangeHeldWeapon(5);
     }
-<<<<<<< My Game/Player.cpp
 
     if (m_pKeyboard->TriggerDown('6')) {
         ChangeHeldWeapon(6);
@@ -129,11 +128,6 @@ void Player::move() {
         ChangeHeldWeapon(9);
     }
 
-=======
-    if (m_pKeyboard->TriggerDown('6')) {
-        ChangeHeldWeapon(6);
-    }
->>>>>>> My Game/Player.cpp
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
