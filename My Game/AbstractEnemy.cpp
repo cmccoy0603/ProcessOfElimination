@@ -108,7 +108,7 @@ void AbstractEnemy::dropEnergy() {
 }
 void AbstractEnemy::dropstuff(int count) {
     for (int i = 0; i < count; i++) {
-        if (m_pRandom->randn(1, 100) <= 50) { // 50% chance to drop an item
+        if (m_pRandom->randn(1, 100) <= 25) { // 50% chance to drop an item
             int itemChance = m_pRandom->randn(1, 100);
             if (itemChance <= 40) { // 40% chance for HealingPot
                 dropHealth();
