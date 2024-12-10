@@ -26,6 +26,11 @@
 #include "BossTeleporter.h"
 #include "ExplosiveFrog.h"
 #include "TubeBoss.h"
+#include "Shop.h"
+#include "Shotgun.h"
+#include "Sniper.h"
+#include "PelletGun.h"
+#include "BurstRifle.h"
 
 CObjectManager::CObjectManager() {
 
@@ -133,6 +138,7 @@ CObject* CObjectManager::create(eGameObjects t, Vector2& v) {
 
 CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     CObject* obj = nullptr;
+    AbstractWeapon* gun = nullptr;
     switch (t) {
     case eGameObjects::Scrap:
         obj = new CurrencyDrop(v);
@@ -161,6 +167,27 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     case eGameObjects::SpeedUp:
         obj = new SpeedUp(v);
         break;
+    case eGameObjects::Shop:
+        obj = new Shop(v);
+        break;
+
+    case eGameObjects::Shotgun:
+        gun = new Shotgun(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::Sniper:
+        gun = new Sniper(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::PelletGun:
+        gun = new PelletGun(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+    case eGameObjects::BurstRifle:
+        gun = new BurstRifle(m_pPlayer->m_vPos);
+        m_pPlayer->EquipWeapon(gun);
+        return gun;
+
     default:
         break;
     }

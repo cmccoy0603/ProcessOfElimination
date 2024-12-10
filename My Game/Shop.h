@@ -12,9 +12,19 @@ public:
 
 private:
     vector<eGameObjects> contents;
+    vector<string> lines;
+    bool open = false;
+
+    static const int pickupCount = 3;
+    static const int weaponCount = 2;
+
+    const int weaponPrice = 14;
+    const int pickupPrice = 4;
+
+    int priceTable[pickupCount + weaponCount];
 
 protected:
-    void setContents(int count); //populates the content vector with the specified number of objects chosen randomly
+    void setContents(); //populates the content vector with the specified number of objects chosen randomly
 };
 
 #pragma once

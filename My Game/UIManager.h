@@ -31,20 +31,19 @@ class UIManager :
 
 private:
     void drawScrap();
-    void calcShop();
-    void drawShop();
+    //void calcShop();
     Vector2 bottomOfScreen;
 
     std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
 
     //All the variables for drawing the shop. This is funky
-    int shopElements;               ///<Number of elements in the shop
-    float shopPadding;              ///<Padding between each item in shop
-    float shopWidth;                ///<Total screen width of shop
-    float shopItemWidth;            ///<Width of each item in shop (The box)
-    vector<ShopItem*> itemsInShop;  ///<All the items in shop
-    const float shopYPadding = 90; ///<The amount of padding from the bottom of the screen that the shop displays at.
-    float shopXOffset;
+    //int shopElements;               ///<Number of elements in the shop
+    //float shopPadding;              ///<Padding between each item in shop
+    //float shopWidth;                ///<Total screen width of shop
+    //float shopItemWidth;            ///<Width of each item in shop (The box)
+    //vector<ShopItem*> itemsInShop;  ///<All the items in shop
+    //const float shopYPadding = 90; ///<The amount of padding from the bottom of the screen that the shop displays at.
+    //float shopXOffset;
     float textScale = 1;
     float currHealthPercentage = 1.0f;
     float currEnergyPercentage = 1.0f;
@@ -53,12 +52,15 @@ private:
     void drawHealth();
     void drawBattery();
     void drawPopup();
+    void drawShop();
 public:
     UIManager(); ///< Constructor.
     ~UIManager(); ///< Destructor.
 
     bool showInteractPopup = false;
     string interactText = "";
+    bool showShop = false;
+    vector<string> shopLines;
 
     float shakeTime;
     float shakeAmplitude = 0.0f;

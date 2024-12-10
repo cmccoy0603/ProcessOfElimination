@@ -54,6 +54,7 @@
   <sprite name="destroyed_tube" file="tube.png"/>
   <sprite name="glass_fragment" file="glass_fragment" ext ="png" frames="3"/>
   <sprite name="liquid_fragment" file="liquid_fragment" ext ="png" frames="3"/>
+  <sprite name="shop" file="shop.png"/>
   </sprites>
 
   <!-- sound -->
