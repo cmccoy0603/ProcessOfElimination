@@ -81,6 +81,10 @@ void CGame::LoadSounds() {
     m_pAudio->Load(eSound::Background_music, "Background_music");
     m_pAudio->Load(eSound::Burst, "Burst");
     m_pAudio->Load(eSound::Explosion, "Explosion");
+    m_pAudio->Load(eSound::RoomClear, "Room_clear");
+    m_pAudio->Load(eSound::Block, "Block");
+    m_pAudio->Load(eSound::Crash, "Crash");
+    m_pAudio->Load(eSound::Door_close, "Door_close");
 } //LoadSounds
 
 /// Release all of the DirectX12 objects by deleting the renderer.
@@ -153,6 +157,13 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('C'))
       m_pObjectManager->createPickup(eGameObjects::Chest, *m_mousePos);
 
+ 
+  if (m_pKeyboard->TriggerDown('H')) {
+      m_pRoomManager->currFloor = 2;
+      m_pRoomManager->startBoss();
+  }
+      
+
   if(m_pKeyboard->TriggerDown(VK_BACK)) //restart game
     BeginGame(); //restart game
 } //KeyboardHandler
@@ -172,8 +183,14 @@ void CGame::RenderMenu() {
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
 
+
+
     // Display menu title
-    const std::wstring title = L"King Mecha-Cobra";
+    const std::wstring title1 = L"Process of Elimination";
+    m_pRenderer->DrawScreenTextScaled(title1.c_str(), Vector2(m_nWinWidth / 2 - 247, m_nWinHeight / 4 + 2), 2, Colors::Black);
+
+    // Display menu title
+    const std::wstring title = L"Process of Elimination";
     m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
 
     // Display play button instructions

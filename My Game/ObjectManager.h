@@ -20,6 +20,7 @@
 #include "BatteryDrop.h"
 #include "Chest.h"
 #include "RatBoss.h"
+#include "AbstractBoss.h"
 using namespace std;
 
 /// \brief The object manager.
@@ -37,9 +38,17 @@ private:
     list<CObject*> m_decalList;     ///<The list of decals
     vector<AbstractEnemy*> m_enemyList; ///< Enemy list.
 
+    bool changed = false;
+    
 public:
     CObjectManager(); ///< Constructor.
     ~CObjectManager(); ///< Destructor.
+
+    void clearObjects();    ///<Clears all physics objects and everything but the player...
+    void clearTerrain();
+
+    bool isBoss = true;
+    AbstractBoss* currBoss = nullptr;     ///<Sometimes we want a pointer to the current boss. So here it is
 
     CObject* create(eGameObjects, Vector2&); ///< Creates a new object
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object

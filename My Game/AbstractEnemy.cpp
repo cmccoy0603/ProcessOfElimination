@@ -38,7 +38,7 @@ void AbstractEnemy::createShape() {
 
 void AbstractEnemy::onDeath() {
 
-    dropstuff(2);
+    dropstuff(1);
 
    
     //Burst
@@ -86,13 +86,14 @@ void AbstractEnemy::move() {
 }
 
 void AbstractEnemy::dropScrap() {
-    //Drop scrap at position
-    CObject* object = m_pObjectManager->createPickup(eGameObjects::Scrap, m_vPos);
-    CurrencyDrop* scrapDrop = dynamic_cast<CurrencyDrop*>(object);
-    if (scrapDrop != nullptr) {
-        scrapDrop->scrapAmt = m_scrapAmt;
+    //A chance to not drop scrap at all
+    if (m_pRandom->randn(1, 10) > 7) {
+        return;
     }
-    //TODO: Play a sound
+    //Drop scrap at position
+    for (int i = 0; i < m_scrapAmt; i++) {
+        CObject* object = m_pObjectManager->createPickup(eGameObjects::Scrap, randomNearbyPos());
+    }
 }
 
 void AbstractEnemy::dropBattery() {
@@ -100,21 +101,27 @@ void AbstractEnemy::dropBattery() {
     CObject* object = m_pObjectManager->createPickup(eGameObjects::Battery, m_vPos);
     BatteryDrop* batteryDrop = dynamic_cast<BatteryDrop*>(object);
 }
-
+void AbstractEnemy::dropEnergy() {
+    //Drop battery at position
+    CObject* object = m_pObjectManager->createPickup(eGameObjects::EnergyPotion, m_vPos);
+  
+}
 void AbstractEnemy::dropstuff(int count) {
     for (int i = 0; i < count; i++) {
-
-        if (rand() % 10 <= 2) {
-            contents.push_back(eGameObjects::SpeedUp);
-        }
-        else if (rand() % 10 <= 3) {
-            dropHealth();
-        }
-        else {
-			dropBattery();
+        if (m_pRandom->randn(1, 100) <= 25) { // 50% chance to drop an item
+            int itemChance = m_pRandom->randn(1, 100);
+            if (itemChance <= 40) { // 40% chance for HealingPot
+                dropHealth();
+            }
+            else if (itemChance <= 80) { // 40% chance for EnergyPotion
+                dropEnergy();
+            }
+            else if (itemChance <= 100) { // 20% chance for Battery
+                dropBattery();
+            }
         }
     }
-    dropScrap();
+    dropScrap(); // Always drop scrap
 }
 void AbstractEnemy::dropHealth() {
     //Drop battery at position
@@ -134,4 +141,14 @@ void AbstractEnemy::CollisionResponse(CObject* obj) {
         }
     }
 
+}
+
+Vector2 AbstractEnemy::randomNearbyPos() {
+    float randOffsetX = (m_pRandom->randf() * 64) - 32;  ///<Random float from [-32-32]
+
+    float randOffsetY = (m_pRandom->randf() * 64) - 32;  ///<Random float from [-32-32]
+
+    Vector2 newPos = m_vPos + Vector2(randOffsetX, randOffsetY);
+
+    return newPos;
 }

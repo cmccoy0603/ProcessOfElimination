@@ -41,7 +41,7 @@ void Projectile::createShape() {
 
 void Projectile::move() {
     //Delete the projectile after 10 seconds of being on the screen
-    if (m_pTimer->GetTime() - lifeTime > 5) {
+    if (m_pTimer->GetTime() - lifeTime > maxLife) {
         onDeath();
     }
 

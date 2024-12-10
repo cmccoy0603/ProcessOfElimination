@@ -21,6 +21,8 @@ public:
 
     void SetVelocity(Vector2 vel);
 
+    float maxLife = 5.0f;
+
     void createShape();
 protected:
    void CollisionResponse(CObject*);

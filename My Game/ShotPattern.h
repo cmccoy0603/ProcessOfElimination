@@ -46,6 +46,15 @@ protected:
 	void shoot();
 };
 
+class IncreasingSpreadPattern : public RiflePattern {
+public:
+	IncreasingSpreadPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, float spreadFactor, AbstractWeapon* owner, projectileTypes type = projectileTypes::Basic);
+	void move();
+protected:
+	float heldDownStartTime;
+	void shoot();
+};
+
 class ShotgunPattern : public ShotPattern {
 	public:
 		ShotgunPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type = projectileTypes::Basic);

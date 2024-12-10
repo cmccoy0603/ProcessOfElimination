@@ -16,11 +16,12 @@ ShotPattern::ShotPattern(float cooldown, float energyCost, float projectileSpeed
 	this->cooldown = cooldown;
 	this->energyCost = energyCost;
 	shotTime = m_pTimer->GetTime();
+	//this->cooldown; //= cooldown * m_pPlayer->getCoolDownModifier(); // Apply cooldown modifier
 }
 
 //Moving the move away from the weapon itself. So it can have multiple shots all on seperate timers
 void ShotPattern::move() {
-	if (m_pKeyboard->Down(VK_LBUTTON) && shotTime + (cooldown) <= m_pTimer->GetTime()) {
+	if (m_pKeyboard->Down(VK_LBUTTON) && shotTime + (cooldown * m_pPlayer->getCoolDownModifier()) <= m_pTimer->GetTime()) {
 		shoot();
 	}
 }
@@ -30,7 +31,7 @@ void ShotPattern::shoot() {
 		return;
 	}
 
-	//Reset the shot time (they have shot, no longer can they shoot)
+	// Reset the shot time (they have shot, no longer can they shoot)
 	shotTime = m_pTimer->GetTime();
 
 	// Get the vector to the mouse position
@@ -73,7 +74,8 @@ void ShotPattern::onShoot(float rad) {
 	//Should be overriden by children
 }
 
-RiflePattern::RiflePattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, AbstractWeapon* owner, projectileTypes type) : ShotPattern(cooldown, energyCost, projectileSpeed, projectileDamage, owner, type) {
+RiflePattern::RiflePattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, AbstractWeapon* owner, projectileTypes type)
+	: ShotPattern(cooldown* m_pPlayer->getCoolDownModifier(), energyCost, projectileSpeed, projectileDamage, owner, type) {
 	this->innacuracy = inaccuracy;
 }
 
@@ -101,9 +103,10 @@ void RiflePattern::onShoot(float rad) {
 }
 
 
-BurstPattern::BurstPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, float burstCooldown, int numShots, AbstractWeapon* owner, projectileTypes type) : RiflePattern(cooldown, energyCost, projectileSpeed, projectileDamage, inaccuracy, owner, type) {
+BurstPattern::BurstPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float inaccuracy, float burstCooldown, int numShots, AbstractWeapon* owner, projectileTypes type)
+	: RiflePattern(cooldown* m_pPlayer->getCoolDownModifier(), energyCost, projectileSpeed, projectileDamage, inaccuracy, owner, type) {
 	this->numShots = numShots;
-	this->burstCooldown = burstCooldown;
+	this->burstCooldown = burstCooldown * m_pPlayer->getCoolDownModifier();
 	isBursting = false;
 }
 
@@ -176,8 +179,11 @@ void BurstPattern::shoot() {
 	}
 }
 
+//The class for the increasing innacuracy class. This just means that as you hold down shoot, the innacuracy of the shot increases
 
-ShotgunPattern::ShotgunPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type) : ShotPattern(cooldown, energyCost, projectileSpeed, projectileDamage, owner, type) {
+
+ShotgunPattern::ShotgunPattern(float cooldown, float energyCost, float projectileSpeed, float projectileDamage, float spread, float numShots, AbstractWeapon* owner, projectileTypes type)
+	: ShotPattern(cooldown* m_pPlayer->getCoolDownModifier(), energyCost, projectileSpeed, projectileDamage, owner, type) {
 	this->spread = spread;
 	this->numShots = numShots;
 }

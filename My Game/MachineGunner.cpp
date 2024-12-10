@@ -3,9 +3,9 @@
 #include "Player.h"
 
 MachineGun::MachineGun(const Vector2& pos)
-    : AbstractEnemy(15, 5, 175, pos, eSprite::Enemy_Roach, 5) {
-    m_fXScale = 0.3;
-    m_fYScale = 0.3;
+    : AbstractEnemy(30, 5, 175, pos, eSprite::Enemy_Roach, 5) {
+    m_fXScale = 0.4;
+    m_fYScale = 0.4;
 
     //Add linear shoot
     Behavior* newBehavior = new LinearShoot(.2,.1, 400, 6, this);
@@ -20,7 +20,7 @@ MachineGun::MachineGun(const Vector2& pos)
         firePos = m_pPlayer->m_vPos;
         lockRotation = true; }));
     startFiring->AddCondition([&]() { return !isFiring && !isCooldown; });
-    startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 200; });
+    startFiring->AddCondition([&]() { return m_vPos.Distance(m_vPos, m_pPlayer->m_vPos) < 250; });
     behaviors.push_back(startFiring);
 
     OperationBehavior* stopFiring = new OperationBehavior(.75, 0, this, ([&]() { isFiring = false; lockRotation = false; }));
@@ -40,7 +40,7 @@ MachineGun::MachineGun(const Vector2& pos)
     behaviors.push_back(stopCooldown);
 
     //Testing stayInRange behavior
-    Behavior* stayInRange = new StayInRangeBehavior(275, 50, 800, this);
+    Behavior* stayInRange = new StayInRangeBehavior(300, 50, 800, this);
     stayInRange->SetTarget([&]() {return m_pPlayer->m_vPos; });
     stayInRange->AddCondition([&]() {return !isFiring; });
     behaviors.push_back(stayInRange);

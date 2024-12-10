@@ -1,6 +1,7 @@
 #include "Chest.h"
 #include <random>
 #include "ComponentIncludes.h"
+#include "UIManager.h"
 
 Chest::Chest(const Vector2& pos) :
 CObject(eSprite::Chest, pos) {
@@ -31,6 +32,9 @@ void Chest::setContents(int count) {
 		else if (rand() % 10 <= 7) {
 			contents.push_back(eGameObjects::Battery);
 		}
+		else if (rand() % 10 <= 8) {
+			contents.push_back(eGameObjects::FireRateUp);
+		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);
 		}
@@ -54,17 +58,16 @@ void Chest::move() {
 	CObject::move();
 	float distance = m_vPos.Distance(m_vPos, m_pPlayer->m_vPos);
 
-	if (distance < openRadius && m_pPlayer->energy > 0) {
-		storedEnergy += drainRate * m_pTimer->GetFrameTime();
-		m_pPlayer->DecreaseEnergy(drainRate * m_pTimer->GetFrameTime());
+	if (distance < openRadius && m_pPlayer->energy > openCost) {
+		//Display little popup
+		m_pUIManager->showInteractPopup = true;
 
-		if (m_pPlayer->energy < 0) { m_pPlayer->energy = 0; }
-
-	}
-
-	m_f4Tint = Vector4::Lerp(Vector4(1.0, 1.0, 1.0, 1.0), Vector4(0.75, 0.75, 1.0, 1.0), (storedEnergy / openCost));	//causes the chest to turn blue as it gains energy
-
-	if (storedEnergy >= openCost) {
-		open();
+		//See if the user pressed the key to teleport
+		if (m_pKeyboard->Down('E')) {
+			if (m_pPlayer->hasBatteries()) {
+				m_pPlayer->consumeBattery();
+				open();
+			}
+		}
 	}
 }

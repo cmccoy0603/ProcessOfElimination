@@ -10,6 +10,8 @@
 #include "Settings.h"
 #include <iostream>
 #include "Player.h"
+#include <locale>
+#include <codecvt>
 
 using namespace std;
 
@@ -32,6 +34,8 @@ private:
     void calcShop();
     void drawShop();
     Vector2 bottomOfScreen;
+
+    std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
 
     //All the variables for drawing the shop. This is funky
     int shopElements;               ///<Number of elements in the shop
@@ -60,6 +64,7 @@ public:
 
     void drawBattery();
     bool showInteractPopup = false;
+    string interactText = "";
 
     float shakeTime;
     float shakeAmplitude = 0.0f;

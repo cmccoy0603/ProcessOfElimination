@@ -2,7 +2,7 @@
 <!-- Game settings -->
 
 <settings>
-  <game name="Blank 2D Game" />
+  <game name="Process of Elimination" />
   <renderer width="1024  " height="768"/> 
    
   <font file="Media\Fonts\AverageSans_24.spritefont"/>
@@ -47,6 +47,14 @@
 	<sprite name="rad_frog" file="radioactiveFrog.png"/>
 	<sprite name="mucus" file="mucus.png"/>
 	<sprite name="teleport_tile" file="teleporter.png"/>
+	<sprite name="health_potion" file="health_potion.png"/>
+	<sprite name="Energy_potion" file="energy-potion.png"/>
+	<sprite name="bird" file="bird.png"/>
+	<sprite name="feather" file="feather_proj.png"/>
+	<sprite name="boss_tube" file="mewtwo" ext ="png" frames="2"/>
+	<sprite name="destroyed_tube" file="tube.png"/>
+	<sprite name="glass_fragment" file="glass_fragment" ext ="png" frames="3"/>
+	<sprite name="liquid_fragment" file="liquid_fragment" ext ="png" frames="3"/>
 
 	<sprite name="playerbarsheet" file="playerbars.png"/>
 	<sprite name="playerhealthbarsheet" sheet="playerbarsheet" frames="7">
@@ -96,5 +104,9 @@
 		<sound name="Background_music" file="background_music.wav" instances="8"/>
 		<sound name="Burst" file="burst.wav" instances="1"/>
 		<sound name="Explosion" file="explosion.wav" instances="4"/>
+		<sound name="Room_clear" file="room_clear.wav" instances="1"/>
+		<sound name="Block" file="block.wav" instances="1"/>
+		<sound name="Crash" file="crash.wav" instances="1"/>
+		<sound name="Door_close" file="door_close.wav" instances="1"/>
 	</sounds>
 </settings>

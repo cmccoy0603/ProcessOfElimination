@@ -3,7 +3,7 @@
 #include "Player.h"
 
 SniperE::SniperE(const Vector2& pos)
-    : AbstractEnemy(25, 5, 150, pos, eSprite::Rat, 5) {
+    : AbstractEnemy(25, 5, 150, pos, eSprite::Rat, 3) {
     m_fXScale = 0.5;
     m_fYScale = 0.5;
 
