@@ -64,6 +64,9 @@ void CGame::Initialize(){
   m_eGameState = GameState::Menu;
   CCommon::InitGameState(&m_eGameState); // Initialize the static pointer
 
+  volumeLevel = 0.3f; // Default to 30%
+  m_ePreviousGameState = GameState::Menu;
+  m_nCurrentTutorialPage = 1;
   //m_eGameState = GameState::Menu; // Initialize game state to Menu
   //m_pGameState = &m_eGameState; // Set the pointer in CCommon
 
@@ -187,9 +190,7 @@ void CGame::DisplayPos() {
 
 
 void CGame::RenderMenu() {
-    m_pRenderer->BeginFrame(); // Required before rendering
-
-    
+    m_pRenderer->BeginFrame();
 
     // Draw the main menu background image
     m_pRenderer->Draw(eSprite::Main_menu_image, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
@@ -204,18 +205,15 @@ void CGame::RenderMenu() {
     const std::wstring title = L"Process of Elimination";
     m_pRenderer->DrawScreenTextScaled(title.c_str(), Vector2(m_nWinWidth / 2 - 250, m_nWinHeight / 4), 2, Colors::Gold);
 
-
     // Display play button instructions
     const std::wstring playText = L"Press Enter to Play";
-    m_pRenderer->DrawScreenTextScaled(playText.c_str(), Vector2(m_nWinWidth / 2 - 147, m_nWinHeight / 2 + 2), 1, Colors::Black);
+    m_pRenderer->DrawScreenTextScaled(playText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2), 1, Colors::White);
 
-    // Display play button instructions
-    const std::wstring playText1 = L"Press Enter to Play";
-    m_pRenderer->DrawScreenTextScaled(playText1.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2), 1, Colors::White);
+    // Add tutorial button instructions
+    const std::wstring tutorialText = L"Press T for Tutorial";
+    m_pRenderer->DrawScreenTextScaled(tutorialText.c_str(), Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 + 50), 1, Colors::White);
 
-    //m_pRenderer->DrawBox(Vector2(0, 0), 100);
-
-    m_pRenderer->EndFrame(); // Required after rendering
+    m_pRenderer->EndFrame();
 }
 
 void CGame::RenderGameOver() {
@@ -266,15 +264,17 @@ void CGame::RenderVictory() {
 
 
 void CGame::RenderPause() {
-    m_pRenderer->BeginFrame(); // Required before rendering
+    m_pRenderer->BeginFrame();
 
-    
+    // Draw the pause menu background
+    m_pRenderer->Draw(eSprite::Pausemenu, Vector2(m_nWinWidth / 2, m_nWinHeight / 2));
+    m_pRenderer->Draw(eSprite::Pausemenu, Vector2(m_vWinCenter.x, m_vWinCenter.y));
 
     // Display "Paused" text
     const std::wstring pausedText = L"PAUSED";
     m_pRenderer->DrawScreenTextScaled(
         pausedText.c_str(),
-        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 - 50),
+        Vector2(m_nWinWidth / 2 - 150, m_nWinHeight / 2 - 100),
         2.0f,
         Colors::Black
     );
@@ -283,12 +283,71 @@ void CGame::RenderPause() {
     const std::wstring resumeText = L"Press ESC to Resume";
     m_pRenderer->DrawScreenTextScaled(
         resumeText.c_str(),
-        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 60),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 20),
         1.0f,
         Colors::Black
     );
 
-    m_pRenderer->EndFrame(); // Required after rendering
+    // Volume control instructions
+    const std::wstring volumeText = L"Volume: Up/Down Arrow Keys";
+    m_pRenderer->DrawScreenTextScaled(volumeText.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 60),
+        0.75f,
+        Colors::Black);
+
+    // Display current volume
+    const std::wstring volumeDisplay = L"Current Volume: " + std::to_wstring(static_cast<int>(volumeLevel * 100)) + L"%";
+    m_pRenderer->DrawScreenTextScaled(volumeDisplay.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 100),
+        0.75f,
+        Colors::Black);
+    /*
+    // Add tutorial button instructions
+    const std::wstring tutorialText = L"Press T for Tutorial";
+    m_pRenderer->DrawScreenTextScaled(
+        tutorialText.c_str(),
+        Vector2(m_nWinWidth / 2 - 180, m_nWinHeight / 2 + 140),
+        0.75f,
+        Colors::Black
+    );
+    */
+
+    m_pRenderer->EndFrame();
+}
+
+
+void CGame::RenderTutorial() {
+    m_pRenderer->BeginFrame();
+
+    // Draw the current tutorial page
+    switch (m_nCurrentTutorialPage) {
+    case 1:
+        m_pRenderer->Draw(eSprite::Page1, Vector2(m_vWinCenter.x, m_vWinCenter.y));
+        break;
+    case 2:
+        m_pRenderer->Draw(eSprite::Page2, Vector2(m_vWinCenter.x, m_vWinCenter.y));
+        break;
+    case 3:
+        m_pRenderer->Draw(eSprite::Page3, Vector2(m_vWinCenter.x, m_vWinCenter.y));
+        break;
+    case 4:
+        m_pRenderer->Draw(eSprite::Page4, Vector2(m_vWinCenter.x, m_vWinCenter.y));
+        break;
+    case 5:
+        m_pRenderer->Draw(eSprite::Page5, Vector2(m_vWinCenter.x, m_vWinCenter.y));
+        break;
+    }
+
+    // Add navigation instructions
+    const std::wstring navText = L"Left/Right Arrow to Navigate | ESC to Exit";
+    m_pRenderer->DrawScreenTextScaled(
+        navText.c_str(),
+        Vector2(m_nWinWidth / 2 - 250, m_nWinHeight - 50),
+        0.75f,
+        Colors::White
+    );
+
+    m_pRenderer->EndFrame();
 }
 
 /// Make the camera follow the player, but don't let it get too close to the
@@ -354,7 +413,29 @@ void CGame::RenderFrame(){
 
 
 void CGame::ProcessFrame() {
+    
+
+
     KeyboardHandler(); //handle keyboard input
+
+    // Volume control for menus and pause state
+    if (m_eGameState == GameState::Menu || m_eGameState == GameState::Paused) {
+        // Increase volume
+        if (m_pKeyboard->TriggerDown(VK_UP)) {
+            volumeLevel = std::clamp(volumeLevel + 0.1f, 0.0f, 1.0f);
+            m_pAudio->setVolume(eSound::Background_music, volumeLevel);
+            std::cout << "Volume increased to: " << volumeLevel << std::endl;
+        }
+
+        // Decrease volume
+        if (m_pKeyboard->TriggerDown(VK_DOWN)) {
+            volumeLevel = std::clamp(volumeLevel - 0.1f, 0.0f, 1.0f);
+            m_pAudio->setVolume(eSound::Background_music, volumeLevel);
+            std::cout << "Volume decreased to: " << volumeLevel << std::endl;
+        }
+    }
+
+
 
     if (m_eGameState == GameState::Menu) {
         RenderMenu(); // Render the main menu
@@ -362,13 +443,38 @@ void CGame::ProcessFrame() {
             m_eGameState = GameState::Playing;
             BeginGame(); // Start a new game
         }
+
+        // Open Tutorial on 'T'
+        if (m_pKeyboard->TriggerDown('T')) {
+            m_ePreviousGameState = m_eGameState;
+            m_eGameState = GameState::Tutorial;
+            m_nCurrentTutorialPage = 1; // Start on first page
+        }
+    }
+    else if (m_eGameState == GameState::Tutorial) {
+        RenderTutorial();
+
+        // Navigate tutorial pages
+        if (m_pKeyboard->TriggerDown(VK_RIGHT)) {
+            // Move to next page, max out at 5
+            m_nCurrentTutorialPage = (m_nCurrentTutorialPage + 1 > 5) ? 5 : m_nCurrentTutorialPage + 1;
+        }
+
+        if (m_pKeyboard->TriggerDown(VK_LEFT)) {
+            // Move to previous page, min out at 1
+            m_nCurrentTutorialPage = (m_nCurrentTutorialPage - 1 < 1) ? 1 : m_nCurrentTutorialPage - 1;
+        }
+
+        // Exit tutorial on Escape
+        if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
+            m_eGameState = m_ePreviousGameState;
+        }
     }
     else if (m_eGameState == GameState::Playing) {
         // Check for pause input
         //m_pAudio->play(eSound::Background_music, true);
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Paused;
-
             m_pAudio->stop(eSound::Background_music); // Stop background music when paused
             return;
         }
@@ -385,13 +491,19 @@ void CGame::ProcessFrame() {
         RenderFrame(); // Render a frame of animation
     }
     else if (m_eGameState == GameState::Paused) {
+        
         RenderPause();
-
         // Unpause on Escape
         if (m_pKeyboard->TriggerDown(VK_ESCAPE)) {
             m_eGameState = GameState::Playing;
+           m_pAudio->loop(eSound::Background_music);  // or use loop() if you prefer
+        }
 
-           m_pAudio->play(eSound::Background_music, true);  // or use loop() if you prefer
+        // Open Tutorial from Pause menu
+        if (m_pKeyboard->TriggerDown('T')) {
+            m_ePreviousGameState = m_eGameState;
+            m_eGameState = GameState::Tutorial;
+            m_nCurrentTutorialPage = 1; // Start on first page
         }
     }
     else if (m_eGameState == GameState::GameOver) {

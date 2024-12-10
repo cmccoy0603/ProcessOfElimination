@@ -1,4 +1,5 @@
 #include "BigBattery.h"
+#include "UIManager.h"
 #include "PickupableObject.h"
 #include "ObjectManager.h"
 #include "ComponentIncludes.h"
@@ -13,6 +14,7 @@ BigBattery::BigBattery(const Vector2& pos) :
 
 void BigBattery::onPickup() {
     m_pPlayer->IncEnergycap();
+    //m_pUIManager->drawBattery(); // Ensure UIManager updates the battery display
         PickupableObject::onPickup();
 
     }

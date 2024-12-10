@@ -13,6 +13,7 @@
 #include "BurstRifle.h"
 #include "RapidRifle.h"
 #include "RocketLauncher.h"
+#include "BetterRifle.h"
 #include "Common.h"
 #include "UIManager.h"
 
@@ -49,6 +50,8 @@ Player::Player(const Vector2& pos) :
     RocketLauncher* rocketLauncher = new RocketLauncher(m_vPos);
     EquipWeapon(rocketLauncher);
 
+	BetterRifle* Brifle = new BetterRifle(m_vPos);
+	EquipWeapon(Brifle);
     
 } //constructor
 
@@ -109,6 +112,7 @@ void Player::move() {
     if (m_pKeyboard->TriggerDown('5')) {
         ChangeHeldWeapon(5);
     }
+<<<<<<< My Game/Player.cpp
 
     if (m_pKeyboard->TriggerDown('6')) {
         ChangeHeldWeapon(6);
@@ -126,6 +130,11 @@ void Player::move() {
         ChangeHeldWeapon(9);
     }
 
+=======
+    if (m_pKeyboard->TriggerDown('6')) {
+        ChangeHeldWeapon(6);
+    }
+>>>>>>> My Game/Player.cpp
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
@@ -225,23 +234,30 @@ float Player::gethealth() const {
 void Player::Healing() {
 	m_health += 10;
 }
+void Player::Energypot() {
+	energy += 10;
+}
 int Player::getrecharge() const {
 	return energyrecharge;
 }
 void Player::incrementrecharge() {
     if (energyrecharge < 3) {
         energyrecharge++;
+        //m_pUIManager->drawBattery();
     }
 }
 void Player::IncEnergycap() {
     energycap += 10;
+    m_pUIManager->showUpgradeNotification(L"Energy Capacity Increased!");
     
 }
 void Player::upgradeHealthCap(float amount) {
     increaseHealthCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Max Health Increased!");
 }
 void Player::Speedup(float amount) {
     increaseSpeedCap(amount);
+    m_pUIManager->showUpgradeNotification(L"Movement Speed Increased!");
 }
 float Player::getMaxHealth() const {
     return m_maxHealth;
@@ -254,8 +270,14 @@ void Player::setDamageModifier(float modifier) {
 }
 float Player::getDamageModifier() const {
     return damageModifier;
+    m_pUIManager->showUpgradeNotification(L"Damage Increased!");
 }
-
+void Player::setCoolDownModifier(float modifier) {
+    CooldownModifier = std::max(0.1f, modifier); // Ensure the cooldown modifier is at least 0.1f
+}
+float Player::getCoolDownModifier() const {
+    return CooldownModifier;
+}
 //Teleports the player to a certain position
 //Should be used rarely (if at all (DONT DO IT))
 void Player::Teleport(Vector2 pos) {
@@ -304,4 +326,13 @@ void Player::slow() {
     slowed = true;
     slowTimer = 0.0;
     m_f4Tint = Vector4(0.0, 1.0, 0.0, 1.0);
+}
+bool Player::hasBatteries() const {
+    return energyrecharge > 0;
+}
+void Player::consumeBattery() {
+    if (energyrecharge > 0) {
+        energyrecharge--;
+
+    }
 }

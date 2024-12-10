@@ -24,6 +24,7 @@ class CGame:
   public LComponent, 
   public LWindow,
   public CCommon{ 
+  float volumeLevel;
 
   private:
     void BeginGame(); ///< Begin playing the game.
@@ -36,6 +37,8 @@ class CGame:
     Vector3* cameraVelocity;    ///<Just a value to update the camera velocity
     void RenderMenu();
     GameState m_eGameState = GameState::Menu;
+    GameState m_ePreviousGameState; // To track the state before entering tutorial
+    int m_nCurrentTutorialPage; // To track the current tutorial page
 
   public:
     ~CGame(); ///< Destructor.
@@ -46,6 +49,8 @@ class CGame:
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.
     void Release(); ///< Release the renderer.
+
+    void RenderTutorial();
     //GameState m_eGameState; ///< Current game state.
 
 }; //CGame

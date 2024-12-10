@@ -57,9 +57,46 @@
   <sprite name="rocket" file="rocket.png"/>
   <sprite name="dog" file="dog.png"/>
   <sprite name="dog_cage" file="dog_cage.png"/>
-  </sprites>
 
-  <!-- sound -->
+	<sprite name="playerbarsheet" file="playerbars.png"/>
+	<sprite name="playerhealthbarsheet" sheet="playerbarsheet" frames="7">
+		<frame index="0" left="490"  top="0" right="960"  bottom="160"/>
+		<frame index="1" left="960"  top="0" right="1440" bottom="160"/>
+		<frame index="2" left="1440" top="0" right="1920" bottom="160"/>
+		<frame index="3" left="1920" top="0" right="2400" bottom="160"/>
+		<frame index="4" left="2400" top="0" right="2880" bottom="160"/>
+		<frame index="5" left="2880" top="0" right="3360" bottom="160"/>
+		<frame index="6" left="3360" top="0" right="3840" bottom="160"/>
+	</sprite>
+		
+	<sprite name="playerenergybarsheet" sheet="playerbarsheet" frames="7">
+		<frame index="0" left="490"  top="320" right="960"  bottom="480"/>
+		<frame index="1" left="960"  top="320" right="1440" bottom="480"/>
+		<frame index="2" left="1440" top="320" right="1920" bottom="480"/>
+		<frame index="3" left="1920" top="320" right="2400" bottom="480"/>
+		<frame index="4" left="2400" top="320" right="2880" bottom="480"/>
+		<frame index="5" left="2880" top="320" right="3360" bottom="480"/>
+		<frame index="6" left="3360" top="320" right="3840" bottom="480"/>
+	</sprite>
+
+	<sprite name="batterybarsheet" file="batterybars.png"/>
+	<sprite name="playerbatterybarsheet" sheet="batterybarsheet" frames="3">
+		<frame index="0" left="0"  top="0" right="1600"  bottom="1120"/>
+		<frame index="1" left="1600"  top="0" right="3200" bottom="1120"/>
+		<frame index="2" left="3200" top="0" right="4800" bottom="1120"/>
+	</sprite>
+
+	<sprite name="page1" file="page1.png"/>
+	<sprite name="page2" file="page2.png"/>
+	<sprite name="page3" file="page3.png"/>
+	<sprite name="page4" file="page4.png"/>
+	<sprite name="page5" file="page5.png"/>
+	<sprite name="pausemenu" file="pausemenu.png"/>
+		
+	</sprites>
+
+
+	<!-- sound -->
 
 	<sounds path="Media\Sounds">
 		<sound name="Damage" file="Damage.wav" instances="8"/>

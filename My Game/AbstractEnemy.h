@@ -18,6 +18,7 @@ public:
     void dropstuff(int count);
     void createShape();
 	void dropHealth();
+	void dropEnergy();
 protected:
     float m_scrapAmt;
     list<Behavior*> behaviors;

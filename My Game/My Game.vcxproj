@@ -171,6 +171,7 @@
     <ClCompile Include="BasicRat.cpp" />
     <ClCompile Include="BatteryDrop.cpp" />
     <ClCompile Include="Behavior.cpp" />
+    <ClCompile Include="BetterRifle.cpp" />
     <ClCompile Include="BigBattery.cpp" />
     <ClCompile Include="Bird.cpp" />
     <ClCompile Include="BossRoom.cpp" />
@@ -182,7 +183,9 @@
     <ClCompile Include="DamageUp.cpp" />
     <ClCompile Include="Dog.cpp" />
     <ClCompile Include="DogCage.cpp" />
+    <ClCompile Include="EnergyPot.cpp" />
     <ClCompile Include="ExplosiveFrog.cpp" />
+    <ClCompile Include="FireRate.cpp" />
     <ClCompile Include="Goop.cpp" />
     <ClCompile Include="Hallway.cpp" />
     <ClCompile Include="ExplosiveBarrel.cpp" />
@@ -230,6 +233,7 @@
     <ClInclude Include="BasicRat.h" />
     <ClInclude Include="BatteryDrop.h" />
     <ClInclude Include="Behavior.h" />
+    <ClInclude Include="BetterRifle.h" />
     <ClInclude Include="BigBattery.h" />
     <ClInclude Include="Bird.h" />
     <ClInclude Include="BossRoom.h" />
@@ -241,7 +245,9 @@
     <ClInclude Include="DamageUp.h" />
     <ClInclude Include="Dog.h" />
     <ClInclude Include="DogCage.h" />
+    <ClInclude Include="EnergyPot.h" />
     <ClInclude Include="ExplosiveFrog.h" />
+    <ClInclude Include="FireRate.h" />
     <ClInclude Include="Goop.h" />
     <ClInclude Include="Hallway.h" />
     <ClInclude Include="ExplosiveBarrel.h" />

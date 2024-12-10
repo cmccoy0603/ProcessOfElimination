@@ -32,6 +32,9 @@ void Chest::setContents(int count) {
 		else if (rand() % 10 <= 7) {
 			contents.push_back(eGameObjects::Battery);
 		}
+		else if (rand() % 10 <= 8) {
+			contents.push_back(eGameObjects::FireRateUp);
+		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);
 		}
@@ -61,8 +64,10 @@ void Chest::move() {
 
 		//See if the user pressed the key to teleport
 		if (m_pKeyboard->Down('E')) {
-			m_pPlayer->DecreaseEnergy(openCost);
-			open();
+			if (m_pPlayer->hasBatteries()) {
+				m_pPlayer->consumeBattery();
+				open();
+			}
 		}
 	}
 }
