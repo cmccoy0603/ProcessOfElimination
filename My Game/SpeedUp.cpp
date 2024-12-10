@@ -6,11 +6,11 @@
 SpeedUp::SpeedUp(const Vector2& pos) :
     PickupableObject(eSprite::Ball, pos, true, 100, 10) {
     m_f4Tint = XMFLOAT4(Colors::Yellow); //Make it green
-    isPulled = false;
+    isPulled = true;
 }
 
 void SpeedUp::onPickup() {
-    m_pPlayer->Speedup(20.0f);
+    m_pPlayer->Speedup(30.0f);
     PickupableObject::onPickup();
 
 }

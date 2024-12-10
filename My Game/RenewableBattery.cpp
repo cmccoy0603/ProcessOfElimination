@@ -7,11 +7,11 @@ RenewableBattery::RenewableBattery(const Vector2& pos) :
     m_fXScale = 0.3f;
     m_fYScale = 0.3f;
     m_f4Tint = XMFLOAT4(Colors::Red); //Make it green
-    isPulled = false;
+    isPulled = true;
 }
 
 void RenewableBattery::onPickup() {
-    m_pPlayer->changeEnergyModifier(-.1f);
+    m_pPlayer->changeEnergyModifier(-.2f);
     m_pUIManager->showUpgradeNotification(L"Energy Costs Reduced!");
     PickupableObject::onPickup();
 

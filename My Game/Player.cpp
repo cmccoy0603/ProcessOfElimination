@@ -240,7 +240,7 @@ void Player::incrementrecharge() {
     }
 }
 void Player::IncEnergycap() {
-    energycap += 10;
+    energycap += 20;
     m_pUIManager->showUpgradeNotification(L"Energy Capacity Increased!");
     
 }
