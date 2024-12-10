@@ -11,6 +11,7 @@
 #include "Sniper.h"
 #include "PelletGun.h"
 #include "BurstRifle.h"
+#include "BetterRifle.h"
 #include "Common.h"
 #include "UIManager.h"
 
@@ -41,6 +42,8 @@ Player::Player(const Vector2& pos) :
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
     
+	BetterRifle* Brifle = new BetterRifle(m_vPos);
+	EquipWeapon(Brifle);
     
 } //constructor
 
@@ -101,7 +104,9 @@ void Player::move() {
     if (m_pKeyboard->TriggerDown('5')) {
         ChangeHeldWeapon(5);
     }
-
+    if (m_pKeyboard->TriggerDown('6')) {
+        ChangeHeldWeapon(6);
+    }
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
