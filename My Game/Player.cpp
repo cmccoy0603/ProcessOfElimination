@@ -11,6 +11,7 @@
 #include "Sniper.h"
 #include "PelletGun.h"
 #include "BurstRifle.h"
+#include "BetterRifle.h"
 #include "Common.h"
 #include "UIManager.h"
 
@@ -41,6 +42,8 @@ Player::Player(const Vector2& pos) :
     BurstRifle* Bgun = new BurstRifle(m_vPos);
     EquipWeapon(Bgun);
     
+	BetterRifle* Brifle = new BetterRifle(m_vPos);
+	EquipWeapon(Brifle);
     
 } //constructor
 
@@ -101,7 +104,9 @@ void Player::move() {
     if (m_pKeyboard->TriggerDown('5')) {
         ChangeHeldWeapon(5);
     }
-
+    if (m_pKeyboard->TriggerDown('6')) {
+        ChangeHeldWeapon(6);
+    }
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
@@ -201,6 +206,9 @@ float Player::gethealth() const {
 void Player::Healing() {
 	m_health += 10;
 }
+void Player::Energypot() {
+	energy += 10;
+}
 int Player::getrecharge() const {
 	return energyrecharge;
 }
@@ -231,7 +239,12 @@ void Player::setDamageModifier(float modifier) {
 float Player::getDamageModifier() const {
     return damageModifier;
 }
-
+void Player::setCoolDownModifier(float modifier) {
+    CooldownModifier = std::max(0.1f, modifier); // Ensure the cooldown modifier is at least 0.1f
+}
+float Player::getCoolDownModifier() const {
+    return CooldownModifier;
+}
 //Teleports the player to a certain position
 //Should be used rarely (if at all (DONT DO IT))
 void Player::Teleport(Vector2 pos) {
@@ -280,4 +293,13 @@ void Player::slow() {
     slowed = true;
     slowTimer = 0.0;
     m_f4Tint = Vector4(0.0, 1.0, 0.0, 1.0);
+}
+bool Player::hasBatteries() const {
+    return energyrecharge > 0;
+}
+void Player::consumeBattery() {
+    if (energyrecharge > 0) {
+        energyrecharge--;
+
+    }
 }
