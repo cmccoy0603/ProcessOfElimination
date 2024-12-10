@@ -14,7 +14,7 @@
 
 enum class eSprite: UINT{
 	NoSprite, Player, LogoSprite,Ball,Line,Rat,Snake_head,Snake_tail, Snake_body, Background_image, Main_menu_image, Victory_menu_image, GreenLine, BlueLine, RedLine, Tile, Smoke, Spark, Enemy_Roach, Enemy_Snake, Chest, Death_Image, Battery_Icon, Goop, HallwayTile, Fragment, ExplosiveBarrel, BlueShot,
-	Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube,
+	Splat, Splat_fragment, Glass_fragment, Liquid_fragment, Frog, RadFrog, Mucus, TeleportTile, HealthPotion, Bird, Feather, Tube, Destroyed_tube, Rocket, Cage, Dog,
 	Size  //MUST BE LAST
 }; //eSprite
 
@@ -24,18 +24,20 @@ enum class eSound {
 	Background_music,
 	Burst, Explosion,
 	RoomClear, Block, Crash,
+	DogBark0, DogBark1, DogBark2,
+	DogGroan, DogGrowl, DogWhine,
 	Door_close,
 	Size //MUST BE LAST
 }; //eSound
 
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
-	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss,
+	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, Cage, Dog,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 
 enum class projectileTypes : UINT {	//Projectile types, can be used to match with constructor
-	Basic, Piercing, BigPiercing, Small, Blue, KindaBig, Green, Feather, TubeRadial, Big, KindaBigNonPiercing, Size
+	Basic, Piercing, BigPiercing, Small, Blue, KindaBig, Green, Feather, TubeRadial, Big, KindaBigNonPiercing, Rocket, Size
 };
 
 enum eNumTypes {

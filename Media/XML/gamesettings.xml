@@ -54,6 +54,9 @@
   <sprite name="destroyed_tube" file="tube.png"/>
   <sprite name="glass_fragment" file="glass_fragment" ext ="png" frames="3"/>
   <sprite name="liquid_fragment" file="liquid_fragment" ext ="png" frames="3"/>
+  <sprite name="rocket" file="rocket.png"/>
+  <sprite name="dog" file="dog.png"/>
+  <sprite name="dog_cage" file="dog_cage.png"/>
   </sprites>
 
   <!-- sound -->
@@ -69,5 +72,12 @@
 		<sound name="Block" file="block.wav" instances="1"/>
 		<sound name="Crash" file="crash.wav" instances="1"/>
 		<sound name="Door_close" file="door_close.wav" instances="1"/>
+		
+		<sound name="Dog_bark0" file="dog_bark0.wav" instances="1"/>
+		<sound name="Dog_bark1" file="dog_bark1.wav" instances="1"/>
+		<sound name="Dog_bark2" file="dog_bark2.wav" instances="1"/>
+		<sound name="Dog_groan" file="dog_groan.wav" instances="1"/>
+		<sound name="Dog_growl" file="dog_growl.wav" instances="1"/>
+		<sound name="Dog_whine" file="dog_whine.wav" instances="1"/>
 	</sounds>
 </settings>

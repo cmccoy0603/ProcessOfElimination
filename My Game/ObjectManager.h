@@ -54,6 +54,8 @@ public:
     CObject* createPickup(eGameObjects, Vector2&); ///< Creates a new pickup object
     CObject* createDecal(float, Vector2&, eSprite);
 
+    int getEnemyListSize() { return m_enemyList.size(); }
+
     //Projectile functions
     Projectile* spawnProjectile(projectileTypes type, Vector2& pos, CObject* spawner, Vector2& velocity, float damage);
 
@@ -69,6 +71,7 @@ public:
     //Functions to get enemies
     AbstractEnemy* getRandomEnemy();  ///< Get a random enemy from the enemy list
     AbstractEnemy* getRandomEnemy(Vector2, float);   ///<Gets a random enemy in a certain range to a point
+    AbstractEnemy* getClosestEnemy(Vector2);        ///<Gets the closest enemy to a certain position
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
     vector<LivingEntity*> getLivingEntitiesInRange(Vector2, float); ///<Gets all living entities in a certain range to a point :3
     vector<LivingEntity*> getLivingEntitiesInRange(CObject*, float); ///<Gets all living entities in a certain range to a point :3

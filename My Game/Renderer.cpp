@@ -64,6 +64,9 @@ void CRenderer::LoadImages() {
     Load(eSprite::Feather, "feather");
     Load(eSprite::Tube, "boss_tube");
     Load(eSprite::Destroyed_tube, "destroyed_tube");
+    Load(eSprite::Rocket, "rocket");
+    Load(eSprite::Cage, "dog_cage");
+    Load(eSprite::Dog, "dog");
 
 	EndResourceUpload();
 } //LoadImages

@@ -62,6 +62,11 @@ void Projectile::SetVelocity(Vector2 vel) {
 void Projectile::CollisionResponse(CObject* pObj) {
     CObject::CollisionResponse(pObj);
 
+    //On hit effect needs to be activated
+    for (std::function<void(CObject*, Vector2)> hitEffect : onHitEffects) {
+        hitEffect(pObj, m_vPos);    ///<Call each one and pass the pObj. WARNING: Can be null
+    }
+
     //If it is piercing and it isn't colliding with a wall
     if (isPiercing && pObj != nullptr) {
         return;

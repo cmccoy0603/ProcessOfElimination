@@ -11,6 +11,8 @@
 #include "Sniper.h"
 #include "PelletGun.h"
 #include "BurstRifle.h"
+#include "RapidRifle.h"
+#include "RocketLauncher.h"
 #include "Common.h"
 #include "UIManager.h"
 
@@ -38,15 +40,21 @@ Player::Player(const Vector2& pos) :
     PelletGun* Pgun = new PelletGun(m_vPos);
     EquipWeapon(Pgun);
 
-    BurstRifle* Bgun = new BurstRifle(m_vPos);
-    EquipWeapon(Bgun);
+    //BurstRifle* Bgun = new BurstRifle(m_vPos);
+    //EquipWeapon(Bgun);
     
+    RapidRifle* rapidGun = new RapidRifle(m_vPos);
+    EquipWeapon(rapidGun);
+
+    RocketLauncher* rocketLauncher = new RocketLauncher(m_vPos);
+    EquipWeapon(rocketLauncher);
+
     
 } //constructor
 
 void Player::createShape() {
     bodyId = b2CreateBody(worldId, &bodyDef);
-    b2Circle circle = { {0, 0}, 20.0 };
+    b2Circle circle = { {0, 0}, 15.0f };
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.filter.categoryBits = collisionTypes::PlayerLayer;
     shapeDef.filter.maskBits = collisionTypes::Enemies | collisionTypes::EnemyProjectiles | collisionTypes::ActivePath | collisionTypes::Environment | collisionTypes::Sensor;    //the player collides with enviornment, enemies, and enemy projectiles
@@ -100,6 +108,22 @@ void Player::move() {
 
     if (m_pKeyboard->TriggerDown('5')) {
         ChangeHeldWeapon(5);
+    }
+
+    if (m_pKeyboard->TriggerDown('6')) {
+        ChangeHeldWeapon(6);
+    }
+
+    if (m_pKeyboard->TriggerDown('7')) {
+        ChangeHeldWeapon(7);
+    }
+
+    if (m_pKeyboard->TriggerDown('8')) {
+        ChangeHeldWeapon(8);
+    }
+
+    if (m_pKeyboard->TriggerDown('9')) {
+        ChangeHeldWeapon(9);
     }
 
     if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
@@ -235,7 +259,7 @@ float Player::getDamageModifier() const {
 //Teleports the player to a certain position
 //Should be used rarely (if at all (DONT DO IT))
 void Player::Teleport(Vector2 pos) {
-    m_pPlayer->m_vPos = pos;
+    m_vPos = pos;
     b2Vec2 b2Pos = { pos.x, pos.y };
     b2Rot rot = b2Body_GetRotation(bodyId);
     b2Body_SetTransform(bodyId, b2Pos, rot);
