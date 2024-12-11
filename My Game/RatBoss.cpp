@@ -3,7 +3,7 @@
 #include "Player.h"
 #include <iostream>
 RatBoss::RatBoss(const Vector2& pos)
-    : AbstractBoss(150, 5, 150, pos, eSprite::Rat, 5) {
+    : AbstractBoss(250, 5, 150, pos, eSprite::Rat, 5) {
     m_fXScale = 0.8;
     m_fYScale = 0.8;
 

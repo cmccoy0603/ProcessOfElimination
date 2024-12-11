@@ -98,7 +98,7 @@ bool RoomManager::GenerateFloor() {
 	SetCurrentRoom(start);
 
 	//And teleport the player (we don't need to do this for the first floor, but for every other floor
-	if (m_pPlayer) {
+	if (m_pPlayer && currFloor == 2) {
 		m_pPlayer->Teleport(start->centerPos);
 	}
 
@@ -1017,6 +1017,7 @@ void RoomManager::nextFloor() {
 void RoomManager::finalizeFloor() {
 	//Increment the floor we're on
 	int tempFloor = currFloor + 1;
+	currFloor = tempFloor;
 
 	m_pAudio->stop();
 

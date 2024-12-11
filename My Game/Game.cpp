@@ -175,10 +175,10 @@ void CGame::KeyboardHandler(){
 
   if (m_pKeyboard->TriggerDown('M'))
       m_pObjectManager->createPickup(eGameObjects::Shop, *m_mousePos);
-      */
+      
   if (m_pKeyboard->TriggerDown('T'))
       m_pObjectManager->create(eGameObjects::Cage, *m_mousePos);
-
+      */
   if (m_pKeyboard->TriggerDown('H')) {
       m_pRoomManager->currFloor = 2;
       m_pRoomManager->startBoss();

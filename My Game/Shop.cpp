@@ -26,13 +26,13 @@ void Shop::setContents() {
 		}
 		else if (rand() % 7 <= 2) {
 			contents.push_back(eGameObjects::PelletGun);
-			lines.push_back(to_string(i + 1) + ": Pellet Gun, 30 Scrap");
-			priceTable[i] = 30;
+			lines.push_back(to_string(i + 1) + ": Pellet Gun, 25 Scrap");
+			priceTable[i] = 25;
 		}
 		else if (rand() % 7 <= 3) {
 			contents.push_back(eGameObjects::BetterRifle);
-			lines.push_back(to_string(i + 1) + ": Assault Rifle, 30 Scrap");
-			priceTable[i] = 30;
+			lines.push_back(to_string(i + 1) + ": Assault Rifle, 15 Scrap");
+			priceTable[i] = 15;
 		}
 		else if (rand() % 7 <= 4) {
 			contents.push_back(eGameObjects::MachineGun);
@@ -53,30 +53,35 @@ void Shop::setContents() {
 
 	for (int i = 0; i < pickupCount; i++) {
 
-		if (rand() % 6 <= 0) {
+		if (rand() % 7 <= 0) {
 			contents.push_back(eGameObjects::SpeedUp);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Speed Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 6 <= 1) {
+		else if (rand() % 7 <= 1) {
 			contents.push_back(eGameObjects::Bigbattery);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Big Battery, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 6 <= 2) {
+		else if (rand() % 7 <= 2) {
 			contents.push_back(eGameObjects::HealthUp);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Health Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 6 <= 3) {
+		else if (rand() % 7 <= 3) {
 			contents.push_back(eGameObjects::FireRateUp);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Fire Rate Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 6 <= 4) {
+		else if (rand() % 7 <= 4) {
 			contents.push_back(eGameObjects::RenewableBattery);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Energy Reduction Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
+		}
+		else if (rand() % 7 <= 5) {
+			contents.push_back(eGameObjects::Battery);
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Battery, 10 Scrap");
+			priceTable[i + weaponCount] = 10;
 		}
 		else {
 			contents.push_back(eGameObjects::DamageUp);

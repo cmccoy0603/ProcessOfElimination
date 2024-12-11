@@ -16,7 +16,7 @@ void UIManager::draw() {
     drawEnergy();
 	drawHealth();
 	drawBattery();
-    drawCurrentWeapon();
+    //drawCurrentWeapon();
 
     if (showInteractPopup) {
         drawPopup();
@@ -325,6 +325,10 @@ void UIManager::drawCurrentWeapon() {
     //Get the width
     // Create the wide string we want to display
     std::wstring wideString = L"Weapon";
+
+    if (m_pPlayer->getHeldWeapon() == nullptr) {
+        return;
+    }
 
     switch (m_pPlayer->getHeldWeapon()->weaponType) {
         case eGameObjects::Rifle:

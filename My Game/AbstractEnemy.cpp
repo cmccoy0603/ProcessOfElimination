@@ -91,7 +91,8 @@ void AbstractEnemy::dropScrap() {
         return;
     }
     //Drop scrap at position
-    for (int i = 0; i < m_scrapAmt; i++) {
+    int scrapDropAmt = m_pRandom->randn(1, m_scrapAmt);
+    for (int i = 0; i < scrapDropAmt; i++) {
         CObject* object = m_pObjectManager->createPickup(eGameObjects::Scrap, randomNearbyPos());
     }
 }
@@ -110,13 +111,13 @@ void AbstractEnemy::dropstuff(int count) {
     for (int i = 0; i < count; i++) {
         if (m_pRandom->randn(1, 100) <= 25) { // 50% chance to drop an item
             int itemChance = m_pRandom->randn(1, 100);
-            if (itemChance <= 40) { // 40% chance for HealingPot
+            if (itemChance <= 35) { // 40% chance for HealingPot
                 dropHealth();
             }
-            else if (itemChance <= 80) { // 40% chance for EnergyPotion
+            else if (itemChance <= 65) { // 40% chance for EnergyPotion
                 dropEnergy();
             }
-            else if (itemChance <= 100) { // 20% chance for Battery
+            else if (itemChance <= 100) { // 30% chance for Battery
                 dropBattery();
             }
         }

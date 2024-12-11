@@ -22,11 +22,11 @@ void DogCage::move() {
 
 		//See if the user pressed the key to teleport
 		if (m_pKeyboard->TriggerDown('E')) {
-			if (m_pPlayer->getrecharge() < 0) {
+			if (!m_pPlayer->hasBatteries()) {
 				//If the player doesn't have enough energy
 				return;
 			}
-			m_pPlayer->decrementRecharge();	///<Get rid of a battery
+			m_pPlayer->consumeBattery();
 			//Spawn a dog
 			m_pObjectManager->create(eGameObjects::Dog, m_vPos);
 			//Give a little notification

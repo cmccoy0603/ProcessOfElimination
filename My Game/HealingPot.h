@@ -9,5 +9,5 @@ protected:
     void onPickup() override;
 
 private:
-    float healAmount = 20.0f; // Amount to heal
+    float healAmount = 30.0f; // Amount to heal
 };
