@@ -39,11 +39,7 @@ Player::Player(const Vector2& pos) :
     PelletGun* Pgun = new PelletGun(m_vPos);
     EquipWeapon(Pgun);
 
-    //BurstRifle* Bgun = new BurstRifle(m_vPos);
-    //EquipWeapon(Bgun);
     
-    RapidRifle* rapidGun = new RapidRifle(m_vPos);
-    EquipWeapon(rapidGun);
 
     
 
@@ -327,4 +323,17 @@ void Player::consumeBattery() {
         energyrecharge--;
 
     }
+}
+
+void Player::buff() {
+    BurstRifle* Bgun = new BurstRifle(m_vPos);
+    EquipWeapon(Bgun);
+
+    RapidRifle* rapidGun = new RapidRifle(m_vPos);
+    EquipWeapon(rapidGun);
+
+    incrementrecharge();
+    Speedup(30);
+    IncEnergycap();
+    increaseHealthCap(20);
 }

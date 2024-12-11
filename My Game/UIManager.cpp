@@ -16,7 +16,7 @@ void UIManager::draw() {
     drawEnergy();
 	drawHealth();
 	drawBattery();
-    //drawCurrentWeapon();
+    drawCurrentWeapon();
 
     if (showInteractPopup) {
         drawPopup();
@@ -326,7 +326,11 @@ void UIManager::drawCurrentWeapon() {
     // Create the wide string we want to display
     std::wstring wideString = L"Weapon";
 
-    if (m_pPlayer->getHeldWeapon() == nullptr) {
+    if (!m_pPlayer) {
+        return;
+    }
+
+    if (m_pPlayer->getHeldWeapon() == nullptr || m_pPlayer->isDead()) {
         return;
     }
 

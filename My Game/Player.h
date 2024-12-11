@@ -94,9 +94,11 @@ public:
     void setDamageModifier(float modifier);
     float getCoolDownModifier() const;
     void setCoolDownModifier(float modifier);
-    void changeEnergyModifier(float amt) { energyModifier = std::fmax(0, energyModifier += amt); }
+    void changeEnergyModifier(float amt) { energyModifier = std::fmax(.1, energyModifier += amt); }
     void onDeath();
 
     void Teleport(Vector2 pos);
     void slow();
+
+    void buff();
 }; //Player

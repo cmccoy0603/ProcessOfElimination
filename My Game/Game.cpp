@@ -167,9 +167,6 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('B'))
       m_pObjectManager->create(eGameObjects::Rat_Boss, *(m_pRoomManager->GetCurrentRoom()->getFloorPos()));
 
-  if (m_pKeyboard->TriggerDown('M'))
-      *m_scrapAmt += 20;
-
   if (m_pKeyboard->TriggerDown('C'))
       m_pObjectManager->createPickup(eGameObjects::Chest, *m_mousePos);
 
@@ -182,7 +179,11 @@ void CGame::KeyboardHandler(){
   if (m_pKeyboard->TriggerDown('H')) {
       m_pRoomManager->currFloor = 2;
       m_pRoomManager->startBoss();
+      m_pPlayer->buff();
   }
+
+  if (m_pKeyboard->TriggerDown('M'))
+      *m_scrapAmt += 20;
 
       
 
