@@ -39,12 +39,14 @@ class CGame:
     GameState m_eGameState = GameState::Menu;
     GameState m_ePreviousGameState; // To track the state before entering tutorial
     int m_nCurrentTutorialPage; // To track the current tutorial page
+    int m_nCurrentCreditPage = 0;
 
   public:
     ~CGame(); ///< Destructor.
     void RenderGameOver();
     void RenderPause();
     void RenderVictory();
+    void RenderCredits();
     void LoadSounds(); ///< Load sounds.
     void Initialize(); ///< Initialize the game.
     void ProcessFrame(); ///< Process an animation frame.

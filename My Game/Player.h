@@ -28,11 +28,15 @@ private:
     bool dashing = false;   //currently performing a dash
     float dashSpeed = 900.0;   //speed while dashing
     float dashDuration = 0.25;   //time that a dash is active for
-    float dashCooldown = 2.0;   //minimum time between dashes
+    float dashCooldown = 1.25;   //minimum time between dashes
     float dashTimer = dashCooldown; //time since last dash
 
+    float scrollCooldown = .5f;
+    float scrollTimer = scrollCooldown;
+    int currSlot = 0;
+
     bool iFrame = false;
-    float iFrameDuration = 0.3;
+    float iFrameDuration = 0.6;
     float iFrameTimer = iFrameDuration;
 
     float slowFactor = 0.5f;

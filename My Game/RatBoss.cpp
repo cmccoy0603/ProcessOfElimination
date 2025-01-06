@@ -7,7 +7,6 @@ RatBoss::RatBoss(const Vector2& pos)
     m_fXScale = 0.8;
     m_fYScale = 0.8;
 
-
     //Add linear shoot
     SniperBehavior = new LinearShoot(1.25, 1.0, 560, 30, this, projectileTypes::BigPiercing);
     //newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 400; });

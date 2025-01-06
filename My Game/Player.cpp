@@ -65,6 +65,7 @@ void Player::createShape() {
 
 void Player::move() {
     dashTimer += m_pTimer->GetFrameTime();
+    scrollTimer += m_pTimer->GetFrameTime();
     iFrameTimer += m_pTimer->GetFrameTime();
     slowTimer += m_pTimer->GetFrameTime();
 
@@ -89,41 +90,59 @@ void Player::move() {
     }
 
     if (m_pKeyboard->TriggerDown('1')) {
-        ChangeHeldWeapon(1);
+        ChangeHeldWeapon(0);
     }
     if (m_pKeyboard->TriggerDown('2')) {
-        ChangeHeldWeapon(2);
+        ChangeHeldWeapon(1);
     }
 
     if (m_pKeyboard->TriggerDown('3')) {
-        ChangeHeldWeapon(3);
+        ChangeHeldWeapon(2);
     }
 
     if (m_pKeyboard->TriggerDown('4')) {
-        ChangeHeldWeapon(4);
+        ChangeHeldWeapon(3);
     }
 
     if (m_pKeyboard->TriggerDown('5')) {
-        ChangeHeldWeapon(5);
+        ChangeHeldWeapon(4);
     }
 
     if (m_pKeyboard->TriggerDown('6')) {
-        ChangeHeldWeapon(6);
+        ChangeHeldWeapon(5);
     }
 
     if (m_pKeyboard->TriggerDown('7')) {
-        ChangeHeldWeapon(7);
+        ChangeHeldWeapon(6);
     }
 
     if (m_pKeyboard->TriggerDown('8')) {
-        ChangeHeldWeapon(8);
+        ChangeHeldWeapon(7);
     }
 
     if (m_pKeyboard->TriggerDown('9')) {
-        ChangeHeldWeapon(9);
+        ChangeHeldWeapon(8);
     }
 
-    if (m_pKeyboard->TriggerDown('Q') && energyrecharge > 0) {
+    if (m_pKeyboard->ScrollDown() || m_pKeyboard->ScrollUp()) {
+        //We swap weapon
+        if(scrollTimer >= scrollCooldown) {
+            int slot;
+            if (m_pKeyboard->ScrollUp()) {
+                //either go currSlot -1 or equippedweapons.size()
+                slot = currSlot - 1;
+                slot = slot < 0 ? equippedWeapons.size() - 1 : slot;
+            }
+            else {
+                //either go to currslot + 1 or 0
+                slot = currSlot + 1;
+                slot = slot >= equippedWeapons.size() ? 0 : slot;
+            }
+            ChangeHeldWeapon(slot);
+        }
+    }
+
+    if ((m_pKeyboard->TriggerDown('Q') || m_pKeyboard->TriggerDown(VK_RBUTTON)) && energyrecharge > 0) {
         energy = energycap;
         energyrecharge--;
     }
@@ -209,12 +228,12 @@ void Player::onDeath() {
 }
 
 void Player::ChangeHeldWeapon(int slot) {
-    if (slot > equippedWeapons.size()) {
+    if (slot >= equippedWeapons.size()) {
         printf("No weapon in this slot");
         return;
     }
-    int index = slot - 1;
-    heldItem = equippedWeapons.at(index);
+    currSlot = slot;
+    heldItem = equippedWeapons.at(slot);
 }
 float Player::gethealth() const {
 	return m_health;

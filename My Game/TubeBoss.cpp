@@ -180,7 +180,7 @@ void TubeBoss::onDeath() {
 
     m_pAudio->play(eSound::Crash, .75f);
 
-    LivingEntity::onDeath();
+    AbstractBoss::onDeath();
 }
 
 Vector2 TubeBoss::getPosNearBoss() {

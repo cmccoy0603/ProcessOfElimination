@@ -99,3 +99,6 @@ float CCommon::lerp(float a, float b, float t) {
 	return (a * (1.0 - t)) + (b * t);
 }
 
+Vector2 CCommon::toVector(b2Vec2 in) {
+	return Vector2(in.x, in.y);
+}

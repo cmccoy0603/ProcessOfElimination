@@ -58,10 +58,11 @@ void LivingEntity::heal(float healAmt) {
 }
 
 void LivingEntity::setHealth(float healthAmt) {
-    m_health = std::max(healthAmt, m_maxHealth);
+    m_health = std::min(healthAmt, m_maxHealth);
 }
 void LivingEntity::increaseHealthCap(float amount) {
     m_maxHealth += amount;
+    heal(amount);
 }
 void LivingEntity::increaseSpeedCap(float amount) {
     m_speed += amount;

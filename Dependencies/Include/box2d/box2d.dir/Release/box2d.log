@@ -1,0 +1,46 @@
+﻿  Building Custom Rule G:/Documents/Game/box2d-main/src/CMakeLists.txt
+  Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+  Copyright (C) Microsoft Corporation.  All rights reserved.
+  Experimental features are provided as a preview of proposed language features,
+  and we're eager to hear about bugs and suggestions for improvements. However,
+  note that these experimental features are non-standard, provided as-is without
+  support, and subject to breaking changes or removal without notice. See
+  http://go.microsoft.com/fwlink/?LinkID=691081 for details.
+  cl /c /I"G:\Documents\Game\box2d-main\src\..\include" /I"G:\Documents\Game\box2d-main\build\src" /I"G:\Documents\Game\box2d-main\src" /W4 /WX /diagnostics:column /O2 /Ob2 /D _MBCS /D WIN32 /D _WINDOWS /D NDEBUG /D BOX2D_ENABLE_SIMD /D "CMAKE_INTDIR=\"Release\"" /MT /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c17 /Fo"box2d.dir\Release\\" /Fd"G:\Documents\Game\box2d-main\build\src\Release\box2d.pdb" /external:W4 /Gd /TC /errorReport:prompt  /experimental:c11atomics "G:\Documents\Game\box2d-main\src\aabb.c" "G:\Documents\Game\box2d-main\src\array.c" "G:\Documents\Game\box2d-main\src\bitset.c" "G:\Documents\Game\box2d-main\src\body.c" "G:\Documents\Game\box2d-main\src\broad_phase.c" "G:\Documents\Game\box2d-main\src\constraint_graph.c" "G:\Documents\Game\box2d-main\src\contact.c" "G:\Documents\Game\box2d-main\src\contact_solver.c" "G:\Documents\Game\box2d-main\src\core.c" "G:\Documents\Game\box2d-main\src\distance.c" "G:\Documents\Game\box2d-main\src\distance_joint.c" "G:\Documents\Game\box2d-main\src\dynamic_tree.c" "G:\Documents\Game\box2d-main\src\geometry.c" "G:\Documents\Game\box2d-main\src\hull.c" "G:\Documents\Game\box2d-main\src\id_pool.c" "G:\Documents\Game\box2d-main\src\island.c" "G:\Documents\Game\box2d-main\src\joint.c" "G:\Documents\Game\box2d-main\src\manifold.c" "G:\Documents\Game\box2d-main\src\math_functions.c" "G:\Documents\Game\box2d-main\src\motor_joint.c" "G:\Documents\Game\box2d-main\src\mouse_joint.c" "G:\Documents\Game\box2d-main\src\prismatic_joint.c" "G:\Documents\Game\box2d-main\src\revolute_joint.c" "G:\Documents\Game\box2d-main\src\shape.c" "G:\Documents\Game\box2d-main\src\solver.c" "G:\Documents\Game\box2d-main\src\solver_set.c" "G:\Documents\Game\box2d-main\src\stack_allocator.c" "G:\Documents\Game\box2d-main\src\table.c" "G:\Documents\Game\box2d-main\src\timer.c" "G:\Documents\Game\box2d-main\src\types.c" "G:\Documents\Game\box2d-main\src\weld_joint.c" "G:\Documents\Game\box2d-main\src\wheel_joint.c" "G:\Documents\Game\box2d-main\src\world.c"
+  aabb.c
+  array.c
+  bitset.c
+  body.c
+  broad_phase.c
+  constraint_graph.c
+  contact.c
+  contact_solver.c
+  core.c
+  distance.c
+  distance_joint.c
+  dynamic_tree.c
+  geometry.c
+  hull.c
+  id_pool.c
+  island.c
+  joint.c
+  manifold.c
+  math_functions.c
+  motor_joint.c
+  Generating Code...
+  Compiling...
+  mouse_joint.c
+  prismatic_joint.c
+  revolute_joint.c
+  shape.c
+  solver.c
+  solver_set.c
+  stack_allocator.c
+  table.c
+  timer.c
+  types.c
+  weld_joint.c
+  wheel_joint.c
+  world.c
+  Generating Code...
+  box2d.vcxproj -> G:\Documents\Game\box2d-main\build\src\Release\box2d.lib

@@ -20,6 +20,8 @@ class PickupableObject :
         bool isPulled;
         float lifeTime;
         virtual void onPickup();
+        bool isLeeway = true;
+        float leeway = 25;
         //Something
 };
 

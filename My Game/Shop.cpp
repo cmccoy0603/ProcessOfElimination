@@ -12,82 +12,140 @@ Shop::Shop(const Vector2& pos) :
 }
 
 void Shop::setContents() {
-	for (int i = 0; i < weaponCount; i++) {
+	for (int i = 0; i < weaponCount;) {
+		//Set to a nonsense value first
+		eGameObjects weapon = eGameObjects::Rat;
 		
 		if (rand() % 7 <= 0) {
-			contents.push_back(eGameObjects::Shotgun);
+			weapon = eGameObjects::Shotgun;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Shotgun, 30 Scrap");
 			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 1) {
-			contents.push_back(eGameObjects::Sniper);
+			weapon = eGameObjects::Sniper;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Sniper Rifle, 30 Scrap");
 			priceTable[i] = 30;
 		}
 		else if (rand() % 7 <= 2) {
-			contents.push_back(eGameObjects::PelletGun);
+			weapon = eGameObjects::PelletGun;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Pellet Gun, 25 Scrap");
 			priceTable[i] = 25;
 		}
 		else if (rand() % 7 <= 3) {
-			contents.push_back(eGameObjects::BetterRifle);
+			weapon = eGameObjects::BetterRifle;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Assault Rifle, 15 Scrap");
 			priceTable[i] = 15;
 		}
 		else if (rand() % 7 <= 4) {
-			contents.push_back(eGameObjects::MachineGun);
+			weapon = eGameObjects::MachineGun;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Machine Gun, 40 Scrap");
 			priceTable[i] = 40;
 		}
 		else if (rand() % 7 <= 5) {
-			contents.push_back(eGameObjects::RocketLauncher);
+			weapon = eGameObjects::RocketLauncher;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Rocket Launcher, 50 Scrap");
 			priceTable[i] = 50;
 		}
 		else {
-			contents.push_back(eGameObjects::BurstRifle);
+			weapon = eGameObjects::BurstRifle;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), weapon) != contents.end()) continue;
+			contents.push_back(weapon);
 			lines.push_back(to_string(i + 1) + ": Burst Rifle, 30 Scrap");
 			priceTable[i] = 30;
 		}
+
+		i++;
 	}
 
-	for (int i = 0; i < pickupCount; i++) {
+	for (int i = 0; i < pickupCount;) {
 
-		if (rand() % 7 <= 0) {
-			contents.push_back(eGameObjects::SpeedUp);
+		eGameObjects pickup = eGameObjects::Rat;
+
+		if (rand() % 8 <= 0) {
+			pickup = eGameObjects::SpeedUp;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Speed Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 7 <= 1) {
-			contents.push_back(eGameObjects::Bigbattery);
+		else if (rand() % 8 <= 1) {
+			pickup = eGameObjects::Bigbattery;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Big Battery, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 7 <= 2) {
-			contents.push_back(eGameObjects::HealthUp);
+		else if (rand() % 8 <= 2) {
+			pickup = eGameObjects::HealthUp;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Health Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 7 <= 3) {
-			contents.push_back(eGameObjects::FireRateUp);
+		else if (rand() % 8 <= 3) {
+			pickup = eGameObjects::FireRateUp;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Fire Rate Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 7 <= 4) {
-			contents.push_back(eGameObjects::RenewableBattery);
+		else if (rand() % 8 <= 4) {
+			pickup = eGameObjects::RenewableBattery;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Energy Reduction Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
-		else if (rand() % 7 <= 5) {
-			contents.push_back(eGameObjects::Battery);
+		else if (rand() % 8 <= 5) {
+			pickup = eGameObjects::Battery;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Battery, 10 Scrap");
 			priceTable[i + weaponCount] = 10;
 		}
+		else if (rand() % 8 <= 6) {
+			pickup = eGameObjects::FullHeal;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
+			lines.push_back(to_string(i + 1 + weaponCount) + ": Full Heal, 20 Scrap");
+			priceTable[i + weaponCount] = 20;
+		}
 		else {
-			contents.push_back(eGameObjects::DamageUp);
+			pickup = eGameObjects::DamageUp;
+			//Check to see if the shop already contains this item
+			if (std::find(contents.begin(), contents.end(), pickup) != contents.end()) continue;
+			contents.push_back(pickup);
 			lines.push_back(to_string(i + 1 + weaponCount) + ": Damage Upgrade, 15 Scrap");
 			priceTable[i + weaponCount] = 15;
 		}
+
+		i++;
 	}
 }
 

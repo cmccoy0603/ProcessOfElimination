@@ -40,7 +40,6 @@ void AbstractEnemy::onDeath() {
 
     dropstuff(1);
 
-   
     //Burst
     m_pAudio->play(eSound::Burst, Vector2::Zero);
     m_pParticleManager->PlaySplat(m_vPos);
@@ -122,7 +121,7 @@ void AbstractEnemy::dropstuff(int count) {
             }
         }
     }
-    dropScrap(); // Always drop scrap
+    dropScrap(); //Always drop scrap
 }
 void AbstractEnemy::dropHealth() {
     //Drop battery at position

@@ -47,7 +47,7 @@ void WaveController::initializeMap() {
 	hardWeights.emplace(eGameObjects::MachineGunner, 25);
 	hardWeights.emplace(eGameObjects::Roach, 10);
 	hardWeights.emplace(eGameObjects::Rat, 25);
-	hardWeights.emplace(eGameObjects::Bird, 15);
+	hardWeights.emplace(eGameObjects::Bird, 10);
 	hardWeights.emplace(eGameObjects::RadFrog, 20);
 
 	bossWeights.emplace(eGameObjects::SnakeEnemy, 25);
@@ -168,15 +168,15 @@ void WaveController::startWave(Room* room) {
 	{
 		case EASY:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 20 : 0;
-			waveCost = std::min(60, largeRoomOffset + (numRoomsExplored * 10));
+			waveCost = std::min(60, largeRoomOffset + (numRoomsExplored * 5));
 			break;
 		case NORMAL:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 40 : 0;
-			waveCost = std::min(120, (numRoomsExplored * 15));
+			waveCost = std::min(100, (numRoomsExplored * 10));
 			break;
 		case HARD:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 60 : 0;
-			waveCost = std::min(180, (numRoomsExplored * 15));
+			waveCost = std::min(160, (numRoomsExplored * 15));
 			break;
 		default:
 			largeRoomOffset = room->type == roomTypes::LARGE ? 40 : 0;
@@ -209,14 +209,15 @@ void WaveController::startBoss(eGameObjects type, Vector2& pos) {
 
 	if (type == eGameObjects::Rat_Boss) {
 		m_pAudio->loop(eSound::Blueshift);
+		bossCount = 1;
 	}
 	else {
-		m_pAudio->loop(eSound::Necromancer);
+		m_pAudio->loop(eSound::Blueshift);
+		bossCount = 1;
 	}
 
 
 	m_pObjectManager->create(type, pos);
-	bossCount++;
 	bossActive = true;
 }
 
@@ -257,5 +258,8 @@ void WaveController::bossDeath() {
 	bossCount--;
 	if (bossCount <= 0) {
 		m_pRoomManager->OnRoomClear();
+		m_pObjectManager->isBoss = false;
+		bossActive = false;
+		bossCount = 0;
 	}
 }

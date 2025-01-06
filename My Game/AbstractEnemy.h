@@ -29,12 +29,11 @@ protected:
     bool isMelee = false;
     int setcontents = 0;
     virtual void CollisionResponse(CObject*);
+    Vector2 randomNearbyPos();
 private:
     vector<eGameObjects> contents;
     bool AIEnabled = true;
     //bool isMelee = false;
     float recuperateTime;
     LEventTimer * recuperateTimer = nullptr; ///< Frame event timer.
-    Vector2 randomNearbyPos();
-
 };

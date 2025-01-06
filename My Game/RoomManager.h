@@ -40,6 +40,7 @@ public:
 	Hallway* getPath(Vector2& pos);
 
 	int currFloor;
+	bool dogSpawnedOnFloor = false;
 
 	//Stuff to handle changing of floors
 	void startBoss();

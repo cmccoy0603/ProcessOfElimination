@@ -34,7 +34,7 @@ enum class eSound {
 enum class eGameObjects : UINT {
 	Player, Projectile, HeadComp, BasicTurret, CooldownComp, SnakeEnemy, SniperEnemy, MachineGunner, Rat_Boss, Scrap, Battery, Chest, Bigbattery,HealthUp,HealingPot, DamageUp, Goop, ExplosiveBarrel, RenewableBattery,SpeedUp,
 	Roach, Rat, BossTeleporter, FloorTeleporter, Bird, RadFrog, TubeBoss, Shop, Dog, EnergyPotion, FireRateUp, Cage,
-	Shotgun, Sniper, PelletGun, BurstRifle, BetterRifle, MachineGun, RocketLauncher, Rifle,
+	Shotgun, Sniper, PelletGun, BurstRifle, BetterRifle, MachineGun, RocketLauncher, Rifle, FullHeal,
 	Size
 };	//pass into objectmanager create() to specify which object to make
 
@@ -69,6 +69,7 @@ enum class GameState {
 	Paused,
 	Victory,
 	Tutorial,
+	Credits,
 };
 
 enum hallwayType {

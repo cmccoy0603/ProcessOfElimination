@@ -179,6 +179,10 @@ CObject* CObjectManager::createPickup(eGameObjects t, Vector2& v) {
     case eGameObjects::HealingPot:
         obj = new HealthPot(v);
         break;
+    case eGameObjects::FullHeal:
+        obj = new HealthPot(v);
+        dynamic_cast<HealthPot*>(obj)->SetHealAmount(20000);
+        break;
     case eGameObjects::DamageUp:
         obj = new DamageUpgrade(v);
         break;
@@ -653,4 +657,17 @@ vector<LivingEntity*> CObjectManager::getLivingEntitiesInRange(CObject* obj, flo
     return temp;
 }
 
-//Do collisions for dynamic shapes with everything else
+//Gets the floors teleporter
+CObject* CObjectManager::getTeleporter() {
+    for (auto i = m_stdObjectList.begin(); i != m_stdObjectList.end(); i++) {
+        if ((*i)->isDead()) {
+            continue;
+        }
+        BossTeleporter* te = dynamic_cast<BossTeleporter*>((*i));
+        if (te == nullptr) {
+            continue;
+        }
+        return *i;
+    }
+}
+

@@ -66,4 +66,5 @@ public:
     static void SetGameState(GameState state) { if (m_pGameState) *m_pGameState = state; }
     static GameState GetGameState() { return m_pGameState ? *m_pGameState : GameState::Playing; }
     static void InitGameState(GameState* pGameState) { m_pGameState = pGameState; }
+    static Vector2 toVector(b2Vec2 vec);
 }; //CCommon

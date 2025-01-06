@@ -2,6 +2,7 @@
 
 #include "Object.h"
 #include "ObjectManager.h"
+#include <vector>
 
 class Shop :
     public CObject

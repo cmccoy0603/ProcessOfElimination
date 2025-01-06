@@ -24,7 +24,7 @@ void PickupableObject::move() {
     float distance = m_vPos.Distance(m_vPos, m_pPlayer->m_vPos);
 
     //See if the object should be picked up. Then see if the object is in the pull radius and move it to the player
-    if (distance < pickupRadius) {
+    if (distance < pickupRadius || (isLeeway && distance < pickupRadius + leeway)) {
         onPickup();
     }
     else if (isPulled && distance < pullRadius) {

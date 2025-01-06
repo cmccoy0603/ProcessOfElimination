@@ -75,4 +75,6 @@ public:
     vector<AbstractEnemy*> getEnemiesInRange(Vector2, float);   ///<Gets all enemies in a certain range to a point
     vector<LivingEntity*> getLivingEntitiesInRange(Vector2, float); ///<Gets all living entities in a certain range to a point :3
     vector<LivingEntity*> getLivingEntitiesInRange(CObject*, float); ///<Gets all living entities in a certain range to a point :3
+
+    CObject* getTeleporter();
 }; //CObjectManager

@@ -15,6 +15,8 @@ public:
     Vector2 hallwayStart;
     Vector2 hallwayEnd;
 
+    XMFLOAT4 exploredTint = XMFLOAT4(.5f, 1.25f, .5f, 1.0);
+
     vector<b2ShapeId> getShapes() { return hallwayShapes; }
 
     void Draw();
@@ -32,6 +34,9 @@ private:
     bool isValid(Vector2& pos);
     float maxDistance;
     Vector2 midpoint;
+    string roomEdgeToString(roomEdges edge);
+    LSpriteDesc2D getTileClosestTo(Vector2 pos);
+    bool isSegmentValid(Vector2 pt1, Vector2 pt2);
 
 };
 

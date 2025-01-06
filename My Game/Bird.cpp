@@ -3,7 +3,7 @@
 #include "Player.h"
 
 Bird::Bird(const Vector2& pos)
-    : AbstractEnemy(125.0f, 5, 150, pos, eSprite::Bird, 8) {
+    : AbstractEnemy(100.0f, 5, 150, pos, eSprite::Bird, 8) {
 
     m_fXScale = 1.25f;
     m_fYScale = 1.25f;
@@ -13,7 +13,7 @@ Bird::Bird(const Vector2& pos)
     maxFloat = std::numeric_limits<float>::max();
 
     //Add linear shoot
-    Behavior* newBehavior = new ShotgunShoot(.5f, 0, 425, 15, 6, 25, this, projectileTypes::Feather);
+    Behavior* newBehavior = new ShotgunShoot(.75f, 0, 425, 15, 6, 25, this, projectileTypes::Feather);
     newBehavior->AddCondition([&]() {return m_vPos.Distance(m_pPlayer->m_vPos, m_vPos) < 700 && isBursting; });
     //Set the target so its directions (top, left, right, bottom) of the enemy
     newBehavior->SetTarget([&]() { 

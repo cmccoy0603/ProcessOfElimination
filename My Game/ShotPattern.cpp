@@ -190,7 +190,6 @@ void IncreasingSpreadPattern::move() {
 	//Lerp the start time down to zero so 
 	if ((m_pKeyboard->Down(VK_LBUTTON) && shotTime + (cooldown) <= time)) {
 		heldDownTime += cooldown;	///<Increase the amount of "time" held down based off of the cooldown
-		printf("Held down time: %f\n", heldDownTime);
 		shoot();
 		lastShotTime = time;
 	}

@@ -107,6 +107,7 @@ bool RoomManager::GenerateFloor() {
 	graphStart = nullptr;
 
 	currFloor = 1;
+	dogSpawnedOnFloor = false;
 
 	return true;
 }
@@ -1010,7 +1011,6 @@ void RoomManager::nextFloor() {
 	}
 
 	//We also need to delete every physics object (and goop and barrels) except for the player. This is uh... wack
-	m_pObjectManager->isBoss = false;
 	m_pObjectManager->clearObjects();
 }
 

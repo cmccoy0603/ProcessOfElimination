@@ -380,11 +380,17 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 
 	//We also have to make more line segments to prevent the player from leaving the bounds. So... yeah...These need to be done oddly
 	//Get the first and lest segment and get their edges (based off if the edge is left, right, top, or bottom
-	LSpriteDesc2D firstSeg = hallwayTiles.at(0);
-	LSpriteDesc2D lastSeg = hallwayTiles.at(hallwayTiles.size() - 1);
+	LSpriteDesc2D firstSeg = getTileClosestTo(hallwayStart);
+	LSpriteDesc2D lastSeg = getTileClosestTo(hallwayEnd);
+
+	firstSeg.m_f4Tint = XMFLOAT4(5.0f, 5.0f, 5.0f, 1.0);;
+	lastSeg.m_f4Tint = XMFLOAT4(5.0f, 5.0f, 5.0f, 1.0);;
+
 	//Then get the edges of the doorway (based on the same)
-	roomEdges startEdge = roomOne->edgeMap[posOne];
-	roomEdges endEdge = roomTwo->edgeMap[posTwo];
+	roomEdges startEdge = roomOne->edgeMap[hallwayStart];
+	roomEdges endEdge = roomTwo->edgeMap[hallwayEnd];
+
+	float adjustedHalfWidth = m_pRoomManager->getTileSize() / 2;
 
 	//Get the positions that we can change
 	Vector2 firstPosOne;
@@ -402,42 +408,48 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 
 	//Handle the first segment
 	if (startEdge == roomEdges::TOP || startEdge == roomEdges::BOTTOM) {
-		firstPosOne = Vector2(startPos.x - (t * 3), startPos.y);
-		firstPosTwo = Vector2(startPos.x + (t * 3), startPos.y);
+		float yDelta = startEdge == roomEdges::TOP ? adjustedHalfWidth : -adjustedHalfWidth;
+		firstPosOne = Vector2(hallwayStart.x - (adjustedHalfWidth * 3), hallwayStart.y + yDelta);
+		firstPosTwo = Vector2(hallwayStart.x + (adjustedHalfWidth * 3), hallwayStart.y + yDelta);
 
 		//The left edge
-		firstEdgeFirst = Vector2(firstSeg.m_vPos.x - halfWidth, firstSeg.m_vPos.y);
-		//The firght edge
-		secondEdgeFirst = Vector2(firstSeg.m_vPos.x + halfWidth, firstSeg.m_vPos.y);
+		firstEdgeFirst = Vector2(firstSeg.m_vPos.x - halfWidth, firstPosOne.y);
+		//The right edge
+		secondEdgeFirst = Vector2(firstSeg.m_vPos.x + halfWidth, firstPosTwo.y);
 	}
 	else {
-		firstPosOne = Vector2(startPos.x, startPos.y - (t * 3));
-		firstPosTwo = Vector2(startPos.x, startPos.y + (t * 3));
+		float xDelta = startEdge == LEFT ? -adjustedHalfWidth : adjustedHalfWidth;
+		//The edges of the door way (calculated properly)
+		firstPosOne = Vector2(hallwayStart.x + xDelta, hallwayStart.y - (adjustedHalfWidth * 3));
+		firstPosTwo = Vector2(hallwayStart.x + xDelta, hallwayStart.y + (adjustedHalfWidth * 3));
 
+		//Something that isn't working for some reason
 		//The bottom edge
-		firstEdgeFirst = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y - halfWidth);
+		firstEdgeFirst = Vector2(firstPosOne.x, firstSeg.m_vPos.y - halfWidth);
 		//The top edge
-		secondEdgeFirst = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y + halfWidth);
+		secondEdgeFirst = Vector2(firstPosTwo.x, firstSeg.m_vPos.y + halfWidth);
 	}
 
 	//Handle the second segment
 	if (endEdge == roomEdges::TOP || endEdge == roomEdges::BOTTOM) {
-		lastPosOne = Vector2(endPos.x - (t * 3), endPos.y);
-		lastPosOne = Vector2(endPos.x + (t * 3), endPos.y);
+		float yDelta = endEdge == roomEdges::TOP ? adjustedHalfWidth : -adjustedHalfWidth;
+		lastPosOne = Vector2(hallwayEnd.x - (adjustedHalfWidth * 3), hallwayEnd.y + yDelta);
+		lastPosTwo = Vector2(hallwayEnd.x + (adjustedHalfWidth * 3), hallwayEnd.y + yDelta);
 
 		//The left edge
-		firstEdgeEnd = Vector2(firstSeg.m_vPos.x - halfWidth, firstSeg.m_vPos.y);
+		firstEdgeEnd = Vector2(lastSeg.m_vPos.x - halfWidth, lastPosOne.y);
 		//The firght edge
-		secondEdgeEnd = Vector2(firstSeg.m_vPos.x + halfWidth, firstSeg.m_vPos.y);
+		secondEdgeEnd = Vector2(lastSeg.m_vPos.x + halfWidth, lastPosTwo.y);
 	}
 	else {
-		lastPosOne = Vector2(endPos.x, endPos.y - (t * 3));
-		lastPosOne = Vector2(endPos.x, endPos.y + (t * 3));
+		float xDelta = endEdge == LEFT ? -adjustedHalfWidth : adjustedHalfWidth;
+		lastPosOne = Vector2(hallwayEnd.x + xDelta, hallwayEnd.y - (adjustedHalfWidth * 3));
+		lastPosTwo = Vector2(hallwayEnd.x + xDelta, hallwayEnd.y + (adjustedHalfWidth * 3));
 
 		//The bottom edge
-		firstEdgeEnd = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y - halfWidth);
+		firstEdgeEnd = Vector2(lastPosOne.x, lastSeg.m_vPos.y - halfWidth);
 		//The top edge
-		secondEdgeEnd = Vector2(firstSeg.m_vPos.x, firstSeg.m_vPos.y + halfWidth);
+		secondEdgeEnd = Vector2(lastPosTwo.x, lastSeg.m_vPos.y + halfWidth);
 	}
 	
 	//Then make a segment to fill that up
@@ -445,27 +457,33 @@ void Hallway::CreatePath(Vector2 posOne, Room* roomOne, Vector2 posTwo, Room* ro
 	b2BodyId segmentId = b2CreateBody(worldId, &segmentDef);
 
 	b2ShapeDef segmentShape = b2DefaultShapeDef();
-	segmentShape.filter.categoryBits = collisionTypes::Environment;
+	segmentShape.filter.categoryBits = collisionTypes::InactivePath;
 
-	/*
-	//Create the 1-1 first segment
 	b2Segment segmentLineOne = { {firstPosOne.x, firstPosOne.y}, {firstEdgeFirst.x, firstEdgeFirst.y} };
-	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
-
-	//Create the 2-2 first segment
-	b2Segment segmentLineTwo = { {firstPosTwo.x, firstPosTwo.y}, {secondEdgeFirst.x, firstEdgeFirst.y} };
-	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
-
-	//Create the 1-1 end segment
+	b2Segment segmentLineTwo = { {firstPosTwo.x, firstPosTwo.y}, {secondEdgeFirst.x, secondEdgeFirst.y} };
 	b2Segment segmentLineThree = { {lastPosOne.x, lastPosOne.y}, {firstEdgeEnd.x, firstEdgeEnd.y} };
-	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineThree));
+	b2Segment segmentLineFour = { {lastPosTwo.x, lastPosTwo.y}, {secondEdgeEnd.x, secondEdgeEnd.y} };
 
-	//Create the 2-2 end segment
-	b2Segment segmentLineFour = { {lastPosTwo.x, lastPosTwo.y}, {secondEdgeEnd.x, firstEdgeEnd.y} };
-	hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineFour));
-	*/
+	if (isSegmentValid(firstPosOne, firstEdgeFirst)) {
+		//Create the 1-1 first segment
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineOne));
+	}
 
+	if (isSegmentValid(firstPosTwo, secondEdgeFirst)) {
+		//Create the 2-2 first segment
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineTwo));
+	}
+	
 
+	if (isSegmentValid(lastPosOne, firstEdgeEnd)) {
+		//Create the 1-1 end segment
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineThree));
+	}
+
+	if (isSegmentValid(lastPosTwo, secondEdgeEnd)) {
+		//Create the 2-2 end segment
+		hallwayShapes.push_back(b2CreateSegmentShape(segmentId, &segmentShape, &segmentLineFour));
+	}
 }
 
 //Gets the shortest path by using a BFS. Yeah
@@ -586,7 +604,7 @@ void Hallway::DeActivatePath() {
 	}
 	//Now brighten the path
 	for (LSpriteDesc2D& shape : hallwayTiles) {
-		shape.m_f4Tint = XMFLOAT4(.5f, .5f, .5f, 1.0);
+		shape.m_f4Tint = exploredTint;
 	}
 }
 
@@ -667,4 +685,46 @@ void Hallway::Draw() {
 	for (const auto &sprite : hallwayTiles) {
 		m_pRenderer->Draw(&sprite);
 	}
+	/*
+	for (const b2ShapeId& id : hallwayShapes) {
+		b2Segment segment = b2Shape_GetSegment(id);
+		m_pRenderer->DrawLine(eSprite::GreenLine, Vector2(segment.point1.x, segment.point2.y), Vector2(segment.point2.x, segment.point2.y));
+	}
+	*/
+}
+
+string Hallway::roomEdgeToString(roomEdges edge) {
+	switch (edge) {
+	case roomEdges::TOP:
+		return "Top";
+	case roomEdges::BOTTOM:
+		return "Bottom";
+	case roomEdges::LEFT:
+		return "Left";
+	case roomEdges::RIGHT:
+		return "Right";
+	default:
+		return "";
+
+	}
+	
+}
+
+LSpriteDesc2D Hallway::getTileClosestTo(Vector2 pos) {
+	LSpriteDesc2D closestTile;
+	float currDistance = numeric_limits<float>::max();
+	for (LSpriteDesc2D& curr : hallwayTiles) {
+		float distance = curr.m_vPos.Distance(curr.m_vPos, pos);
+		if (distance < currDistance) {
+			currDistance = distance;
+			closestTile = curr;
+		}
+	}
+
+	return closestTile;
+}
+
+bool Hallway::isSegmentValid(Vector2 pt1, Vector2 pt2) {
+	float length = pt1.DistanceSquared(pt1, pt2);
+	return length > (.005f * .005f);
 }

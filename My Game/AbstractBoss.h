@@ -10,5 +10,5 @@ public:
     void onDeath();
 
 protected:
-
+    void bossDrop();
 };

@@ -24,16 +24,16 @@ void CRenderer::LoadImages() {
 	BeginResourceUpload();
 
     //Place to add images for sprites
-	Load(eSprite::LogoSprite, "logo");
+	//Load(eSprite::LogoSprite, "logo");
 	Load(eSprite::Ball, "ball");
 	Load(eSprite::Rat, "rat");
-	Load(eSprite::Snake_head, "snake_head");
-	Load(eSprite::Snake_tail, "snake_tail");
-    Load(eSprite::Snake_body, "snake_body");
+	//Load(eSprite::Snake_head, "snake_head");
+	//Load(eSprite::Snake_tail, "snake_tail");
+    //Load(eSprite::Snake_body, "snake_body");
     Load(eSprite::Line, "line");
     Load(eSprite::Background_image, "background_image");
     Load(eSprite::Main_menu_image, "main_menu_image");
-    Load(eSprite::Victory_menu_image, "victory_menu_image");
+    //Load(eSprite::Victory_menu_image, "victory_menu_image");
     Load(eSprite::Death_Image, "death_image");
     Load(eSprite::Tile, "tile");
     Load(eSprite::Smoke, "smoke");
@@ -59,11 +59,11 @@ void CRenderer::LoadImages() {
     Load(eSprite::RadFrog, "rad_frog");
     Load(eSprite::Mucus, "mucus");
     Load(eSprite::TeleportTile, "teleport_tile");
-    Load(eSprite::Playerbarsheet, "playerbarsheet");
-    Load(eSprite::Playerhealthbarsheet, "playerhealthbarsheet");
-    Load(eSprite::Playerenergybarsheet, "playerenergybarsheet");
-    Load(eSprite::Batterybarsheet, "batterybarsheet");
-    Load(eSprite::Playerbatterybarsheet, "playerbatterybarsheet");
+    //Load(eSprite::Playerbarsheet, "playerbarsheet");
+    //Load(eSprite::Playerhealthbarsheet, "playerhealthbarsheet");
+    //Load(eSprite::Playerenergybarsheet, "playerenergybarsheet");
+    //Load(eSprite::Batterybarsheet, "batterybarsheet");
+    //Load(eSprite::Playerbatterybarsheet, "playerbatterybarsheet");
     Load(eSprite::Page1, "page1");
     Load(eSprite::Page2, "page2");
     Load(eSprite::Page3, "page3");

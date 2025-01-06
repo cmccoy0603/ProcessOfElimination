@@ -59,6 +59,9 @@
     <ClCompile Include="RocketLauncher.cpp" />
     <ClCompile Include="DogCage.cpp" />
     <ClCompile Include="Dog.cpp" />
+    <ClCompile Include="BetterRifle.cpp" />
+    <ClCompile Include="EnergyPot.cpp" />
+    <ClCompile Include="FireRate.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -120,6 +123,9 @@
     <ClInclude Include="RocketLauncher.h" />
     <ClInclude Include="DogCage.h" />
     <ClInclude Include="Dog.h" />
+    <ClInclude Include="BetterRifle.h" />
+    <ClInclude Include="EnergyPot.h" />
+    <ClInclude Include="FireRate.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="My Game.rc" />
